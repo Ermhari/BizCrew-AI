@@ -235,6 +235,7 @@ class GLMClient:
         allowed_capabilities: Optional[List[str]] = None,
     ) -> str:
         g_lower = goal.lower()
+        constrained = allowed_capabilities is not None
         allowed = set(allowed_capabilities or BUSINESS_CAPABILITIES)
         tasks = []
 
@@ -262,7 +263,8 @@ class GLMClient:
                 ["t1", "t2"],
             )
             add("send_message_batch", {"batch_id": "$t3.batch_id", "channel": "email"}, ["t3"])
-            add("check_delivery_status", {"send_receipt": "$t4"}, ["t4"])
+            if constrained:
+                add("check_delivery_status", {"send_receipt": "$t4"}, ["t4"])
         elif "stock" in g_lower or "inventory" in g_lower or "reorder" in g_lower:
             add("detect_low_stock", {"buffer_percentage": 10.0}, [])
             add("prepare_reorder_list", {"items": "$t1.critical_items"}, ["t1"])
