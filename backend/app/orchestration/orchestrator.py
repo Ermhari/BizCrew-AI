@@ -103,6 +103,7 @@ class Orchestrator:
                 "capabilities": selection.capabilities,
                 "agents": selection.selected_agents,
                 "tools": selection.selected_tools(),
+                "default_tools": selection.selected_default_tools(),
                 "prompt_hash": selection.prompt_hash,
                 "response_hash": selection.response_hash,
             },
