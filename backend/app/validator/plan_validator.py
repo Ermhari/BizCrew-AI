@@ -197,7 +197,7 @@ class PlanValidator:
             # V017, V018, V019, V020, V025: Deterministic Code Enrichment
             # ------------------------------------------------------------------
             agent_id = registry_engine.resolve_agent_for_capability(cap_id)
-            tools = registry_engine.resolve_tools_for_capability(cap_id)
+            tools = registry_engine.resolve_active_tools_for_capability(cap_id)
             action_class = registry_engine.get_action_class(cap_id)
             req_approval = registry_engine.requires_approval(cap_id)
             verif_rule = registry_engine.get_verification_rule(cap_id)
@@ -206,7 +206,7 @@ class PlanValidator:
                 "task_id": t_id,
                 "capability_id": cap_id,
                 "agent_id": agent_id,
-                "tool_id": tools[0],
+                "tool_id": registry_engine.select_default_tool_for_capability(cap_id),
                 "action_class": action_class,
                 "requires_approval": req_approval,
                 "verification_rule": verif_rule,
