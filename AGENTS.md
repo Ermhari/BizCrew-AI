@@ -32,9 +32,14 @@ Natural-Language Goal
   - Capability identification
   - DAG proposal
   - Permitted re-plan proposal
-- **Deterministic Control Layer (The Orchestrator):**
+- **Orchestrator Agent (reasoning-based coordinator):**
+  - Coordinates the six-agent workforce
+  - Uses selected capabilities to determine which predefined agents participate
+  - Coordinates dependencies and workflow progress
+  - Requests clarification or bounded re-planning when authorized
+- **Deterministic Orchestration Control Layer (Python):**
   - Capability registry matching
-  - Agent selection
+  - Agent selection enforcement
   - Permission-filtered tool selection
   - Schema validation
   - DAG validation
