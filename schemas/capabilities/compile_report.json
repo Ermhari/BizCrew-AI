@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "compile_report",
+  "version": "1.0.0",
+  "owning_agent": "orchestrator",
+  "action_class": "draft",
+  "requires_approval": false,
+  "required_permissions": ["reports:compile"],
+  "allowed_tools": ["report_builder"],
+  "tenant_scope": "business_id",
+  "verification_rule": "schema_validation",
+  "side_effect_behavior": "stages_draft_in_memory",
+  "retry_policy": {
+    "max_retries": 2,
+    "backoff": "exponential",
+    "error_categories": ["schema_validation_error"]
+  },
+  "allowed_feeders": [
+    "analyze_sales",
+    "compute_revenue_trend",
+    "summarize_expenses",
+    "list_pending_payments",
+    "analyze_profit",
+    "detect_inactive_customers",
+    "detect_low_stock",
+    "predict_stockout",
+    "rank_product_movement",
+    "measure_campaign_response",
+    "check_delivery_status"
+  ],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "report_title": {
+        "type": "string"
+      },
+      "report_type": {
+        "type": "string",
+        "enum": ["sales_summary", "financial_health", "inventory_health", "customer_retention", "campaign_performance", "executive_briefing"]
+      },
+      "sections_data": {
+        "type": "object",
+        "description": "Composite metrics and tables assembled from upstream tasks"
+      },
+      "format": {
+        "type": "string",
+        "enum": ["markdown", "json", "html"],
+        "default": "markdown"
+      }
+    },
+    "required": ["report_title", "report_type", "sections_data"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "report_id": {
+        "type": "string"
+      },
+      "report_title": {
+        "type": "string"
+      },
+      "generated_content": {
+        "type": "string",
+        "description": "Formatted report body"
+      },
+      "key_findings": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Bullet point executive takeaways"
+      },
+      "generated_at": {
+        "type": "string"
+      }
+    },
+    "required": ["report_id", "report_title", "generated_content", "key_findings", "generated_at"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "report_id",
+    "report_title",
+    "generated_content",
+    "key_findings",
+    "generated_at"
+  ]
+}

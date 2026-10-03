@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg-ivory: #F7F6F1;
+    --color-bg-surface: #FFFFFF;
+    --color-bg-sage: #E8F1EE;
+    --color-brand-navy: #123B3A;
+    --color-action-teal: #087F73;
+    --color-ink-charcoal: #182326;
+    --color-ink-slate: #667477;
+    --color-border-warm: #E3E5E0;
+    --color-status-green: #2F6B57;
+    --color-status-amber: #A77A2B;
+    --color-status-red: #A84B4B;
+    --color-accent-gold: #C89B4C;
+  }
+
+  html {
+    font-size: 13.5px;
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (min-width: 1536px) {
+    html {
+      font-size: 14px;
+    }
+  }
+
+  body {
+    background-color: var(--color-bg-ivory);
+    color: var(--color-ink-charcoal);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100%;
+  }
+
+  /* Quiet luxury scrollbar */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #D9DCD6;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #B5BBB2;
+  }
+}
+
+@layer utilities {
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-action-teal/20 focus:border-action-teal;
+  }
+}

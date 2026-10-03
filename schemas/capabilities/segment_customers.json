@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "segment_customers",
+  "version": "1.0.0",
+  "owning_agent": "customer_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["customers:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": ["detect_inactive_customers", "get_purchase_history"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "segment_criteria": {
+        "type": "string",
+        "enum": ["rfm_vip", "frequent_buyers", "high_spenders", "at_risk", "churned", "bargain_hunters"],
+        "description": "Target behavioral segment definition"
+      },
+      "custom_thresholds": {
+        "type": "object",
+        "properties": {
+          "min_spend": { "type": "number" },
+          "min_orders": { "type": "integer" },
+          "max_days_since_order": { "type": "integer" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": ["segment_criteria"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "segment_name": {
+        "type": "string"
+      },
+      "matched_customer_count": {
+        "type": "integer"
+      },
+      "customer_ids": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "segment_characteristics": {
+        "type": "object",
+        "properties": {
+          "avg_lifetime_value": { "type": "number" },
+          "avg_order_frequency": { "type": "number" }
+        },
+        "required": ["avg_lifetime_value", "avg_order_frequency"],
+        "additionalProperties": false
+      }
+    },
+    "required": ["segment_name", "matched_customer_count", "customer_ids", "segment_characteristics"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "segment_name",
+    "matched_customer_count",
+    "customer_ids",
+    "segment_characteristics"
+  ]
+}

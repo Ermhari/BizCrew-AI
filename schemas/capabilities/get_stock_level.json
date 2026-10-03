@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "get_stock_level",
+  "version": "1.0.0",
+  "owning_agent": "inventory_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["inventory:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": [],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "product_ids": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Optional specific product IDs to query; if omitted, queries all active products"
+      },
+      "category_id": {
+        "type": "string"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "total_products_checked": {
+        "type": "integer"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "product_id": { "type": "string" },
+            "product_name": { "type": "string" },
+            "current_stock": { "type": "integer" },
+            "reorder_threshold": { "type": "integer" },
+            "unit_cost": { "type": "number" }
+          },
+          "required": ["product_id", "product_name", "current_stock", "reorder_threshold", "unit_cost"]
+        }
+      }
+    },
+    "required": ["total_products_checked", "items"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "total_products_checked",
+    "items"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "publish_social_post",
+  "version": "1.0.0",
+  "owning_agent": "communication_agent",
+  "action_class": "send",
+  "requires_approval": true,
+  "required_permissions": ["communication:social:publish"],
+  "allowed_tools": ["meta_simulator"],
+  "tenant_scope": "business_id",
+  "verification_rule": "simulator_ledger",
+  "side_effect_behavior": "publishes_external_post",
+  "retry_policy": {
+    "max_retries": 2,
+    "backoff": "exponential",
+    "error_categories": ["provider_rate_limit", "transient_network_timeout"]
+  },
+  "allowed_feeders": ["generate_ad_copy", "create_offer"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "platform": {
+        "type": "string",
+        "enum": ["instagram", "facebook"]
+      },
+      "post_text": {
+        "type": "string",
+        "maxLength": 2200
+      },
+      "media_url": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "required": ["platform", "post_text"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "post_id": {
+        "type": "string"
+      },
+      "platform": {
+        "type": "string"
+      },
+      "published_url": {
+        "type": "string"
+      },
+      "publication_status": {
+        "type": "string",
+        "enum": ["PUBLISHED", "FAILED"]
+      }
+    },
+    "required": ["post_id", "platform", "published_url", "publication_status"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "post_id",
+    "platform",
+    "published_url",
+    "publication_status"
+  ]
+}

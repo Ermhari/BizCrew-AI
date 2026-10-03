@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "get_purchase_history",
+  "version": "1.0.0",
+  "owning_agent": "customer_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["customers:orders:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": ["detect_inactive_customers", "segment_customers"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "customer_ids": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "List of customer IDs to retrieve history for"
+      },
+      "max_lookback_days": {
+        "type": "integer",
+        "default": 365
+      }
+    },
+    "required": ["customer_ids"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "total_orders_analyzed": {
+        "type": "integer"
+      },
+      "frequently_purchased_product_ids": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "category_preferences": {
+        "type": "object",
+        "additionalProperties": { "type": "number" }
+      }
+    },
+    "required": ["total_orders_analyzed", "frequently_purchased_product_ids", "category_preferences"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "total_orders_analyzed",
+    "frequently_purchased_product_ids",
+    "category_preferences"
+  ]
+}

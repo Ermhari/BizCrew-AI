@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "check_delivery_status",
+  "version": "1.0.0",
+  "owning_agent": "communication_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["communication:status:read"],
+  "allowed_tools": ["smtp_mailpit", "whatsapp_simulator"],
+  "tenant_scope": "business_id",
+  "verification_rule": "simulator_ledger",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["provider_rate_limit", "transient_network_timeout"]
+  },
+  "allowed_feeders": ["send_message_batch"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "dispatch_id": {
+        "type": "string",
+        "description": "Identifier of the dispatch batch to check"
+      }
+    },
+    "required": ["dispatch_id"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "dispatch_id": {
+        "type": "string"
+      },
+      "delivered_count": {
+        "type": "integer"
+      },
+      "bounced_count": {
+        "type": "integer"
+      },
+      "pending_count": {
+        "type": "integer"
+      },
+      "delivery_rate_pct": {
+        "type": "number"
+      },
+      "verification_status": {
+        "type": "string",
+        "enum": ["VERIFIED_SUCCESS", "VERIFIED_PARTIAL", "VERIFIED_FAILURE", "PENDING_UNVERIFIED"]
+      }
+    },
+    "required": ["dispatch_id", "delivered_count", "bounced_count", "pending_count", "delivery_rate_pct", "verification_status"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "dispatch_id",
+    "delivered_count",
+    "bounced_count",
+    "pending_count",
+    "delivery_rate_pct",
+    "verification_status"
+  ]
+}

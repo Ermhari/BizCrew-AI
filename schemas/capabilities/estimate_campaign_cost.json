@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "estimate_campaign_cost",
+  "version": "1.0.0",
+  "owning_agent": "finance_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["finance:budgets:read"],
+  "allowed_tools": ["cost_calculator"],
+  "tenant_scope": "business_id",
+  "verification_rule": "deterministic_calculation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["calculation_error"]
+  },
+  "allowed_feeders": ["detect_inactive_customers", "segment_customers", "prepare_message_batch"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "target_audience_size": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Number of recipients"
+      },
+      "channel": {
+        "type": "string",
+        "enum": ["email", "whatsapp", "sms", "meta_ad"],
+        "description": "Communication channel"
+      },
+      "estimated_discount_cost_per_user": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0
+      }
+    },
+    "required": ["target_audience_size", "channel"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "messaging_fee_estimate": {
+        "type": "number",
+        "description": "Estimated channel dispatch costs"
+      },
+      "discount_liability_estimate": {
+        "type": "number",
+        "description": "Total potential discount expense"
+      },
+      "total_estimated_cost": {
+        "type": "number",
+        "description": "Grand total estimated cost"
+      },
+      "is_within_budget": {
+        "type": "boolean",
+        "description": "Whether estimated cost complies with Business Memory limits"
+      }
+    },
+    "required": ["messaging_fee_estimate", "discount_liability_estimate", "total_estimated_cost", "is_within_budget"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "messaging_fee_estimate",
+    "discount_liability_estimate",
+    "total_estimated_cost",
+    "is_within_budget"
+  ]
+}

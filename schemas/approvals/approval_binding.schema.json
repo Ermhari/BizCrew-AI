@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BizCrewApprovalBindingContract",
+  "description": "Cryptographic binding schema for human operator approvals governing consequential actions (send, money, modify). Any alteration of content, recipient audience, channel, or expiration renders the approval invalid.",
+  "type": "object",
+  "properties": {
+    "approval_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for this approval request."
+    },
+    "business_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Tenant context. Immutable; derived strictly from authenticated operator session."
+    },
+    "workflow_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Active workflow graph identifier."
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^t[1-9][0-9]*$",
+      "description": "Target task identifier requiring human authorization."
+    },
+    "capability": {
+      "type": "string",
+      "enum": [
+        "update_customer_segment",
+        "place_supplier_order",
+        "send_message_batch",
+        "publish_social_post"
+      ],
+      "description": "Consequential capability requiring approval."
+    },
+    "action_class": {
+      "type": "string",
+      "enum": ["send", "money", "modify"],
+      "description": "The authoritative action class of the target capability."
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["email", "whatsapp", "sms", "instagram", "facebook", "supplier_b2b", "internal_db"],
+      "description": "Target communication or execution channel."
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hexadecimal digest of the canonicalized execution payload, message body, or order line-items."
+    },
+    "recipient_list_hash": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hexadecimal digest of the sorted recipient customer IDs or supplier ID."
+    },
+    "single_use_nonce": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{32,64}$",
+      "description": "Cryptographically secure random nonce consumed at execution time to prevent replay attacks."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["WAITING_APPROVAL", "APPROVED", "DENIED", "EXPIRED"],
+      "description": "Current state of the human approval request."
+    },
+    "expiry": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp after which this approval token cannot be used."
+    },
+    "decision_metadata": {
+      "type": ["object", "null"],
+      "properties": {
+        "decided_by_user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "decision_reason": {
+          "type": "string"
+        }
+      },
+      "required": ["decided_by_user_id", "decided_at"],
+      "additionalProperties": false
+    },
+    "is_consumed": {
+      "type": "boolean",
+      "description": "Flag indicating whether this approval token has already been consumed by the tool executor."
+    },
+    "consumed_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "approval_id",
+    "business_id",
+    "workflow_id",
+    "task_id",
+    "capability",
+    "action_class",
+    "channel",
+    "content_hash",
+    "single_use_nonce",
+    "status",
+    "expiry",
+    "is_consumed"
+  ],
+  "additionalProperties": false
+}

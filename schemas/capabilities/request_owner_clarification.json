@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "request_owner_clarification",
+  "version": "1.0.0",
+  "owning_agent": "orchestrator",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["orchestrator:clarification:request"],
+  "allowed_tools": ["ui_prompt"],
+  "tenant_scope": "business_id",
+  "verification_rule": "ui_response_received",
+  "side_effect_behavior": "presents_ui_prompt_to_owner",
+  "retry_policy": {
+    "max_retries": 1,
+    "backoff": "none",
+    "error_categories": ["ui_session_timeout"]
+  },
+  "allowed_feeders": ["analyze_sales", "detect_inactive_customers", "detect_low_stock", "list_pending_payments"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "Specific question or decision requested from the business owner"
+      },
+      "context_summary": {
+        "type": "string",
+        "description": "Contextual background explaining why clarification is required"
+      },
+      "options": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Suggested choices for the operator"
+      }
+    },
+    "required": ["question", "context_summary"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "clarification_id": {
+        "type": "string"
+      },
+      "owner_response": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["ANSWERED", "DISMISSED", "PENDING"]
+      }
+    },
+    "required": ["clarification_id", "owner_response", "status"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "clarification_id",
+    "owner_response",
+    "status"
+  ]
+}

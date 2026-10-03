@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "generate_ad_copy",
+  "version": "1.0.0",
+  "owning_agent": "marketing_agent",
+  "action_class": "draft",
+  "requires_approval": false,
+  "required_permissions": ["marketing:content:draft"],
+  "allowed_tools": ["llm_generate"],
+  "tenant_scope": "business_id",
+  "verification_rule": "schema_validation",
+  "side_effect_behavior": "stages_draft_in_memory",
+  "retry_policy": {
+    "max_retries": 2,
+    "backoff": "exponential",
+    "error_categories": ["schema_validation_error"]
+  },
+  "allowed_feeders": ["create_offer", "detect_inactive_customers", "rank_product_movement"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "enum": ["email", "whatsapp", "instagram", "facebook", "sms"]
+      },
+      "tone": {
+        "type": "string",
+        "enum": ["friendly", "professional", "urgent", "playful"],
+        "default": "friendly"
+      },
+      "promo_details": {
+        "type": "string",
+        "description": "Offer details or terms summary"
+      },
+      "product_focus": {
+        "type": "string"
+      }
+    },
+    "required": ["channel", "promo_details"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "headline": {
+        "type": "string"
+      },
+      "body_text": {
+        "type": "string"
+      },
+      "call_to_action": {
+        "type": "string"
+      },
+      "estimated_character_count": {
+        "type": "integer"
+      }
+    },
+    "required": ["headline", "body_text", "call_to_action", "estimated_character_count"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "headline",
+    "body_text",
+    "call_to_action",
+    "estimated_character_count"
+  ]
+}

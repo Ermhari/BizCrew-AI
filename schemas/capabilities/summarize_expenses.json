@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "summarize_expenses",
+  "version": "1.0.0",
+  "owning_agent": "finance_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["finance:expenses:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": [],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "start_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Start date for expense aggregation (YYYY-MM-DD)"
+      },
+      "end_date": {
+        "type": "string",
+        "format": "date",
+        "description": "End date for expense aggregation (YYYY-MM-DD)"
+      }
+    },
+    "required": ["start_date", "end_date"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "total_expenses": {
+        "type": "number",
+        "description": "Sum total of operating expenses in window"
+      },
+      "expense_breakdown": {
+        "type": "object",
+        "additionalProperties": { "type": "number" },
+        "description": "Category to amount map (e.g. inventory, marketing, shipping)"
+      },
+      "major_cost_category": {
+        "type": "string",
+        "description": "Highest single expenditure category"
+      }
+    },
+    "required": ["total_expenses", "expense_breakdown", "major_cost_category"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "total_expenses",
+    "expense_breakdown",
+    "major_cost_category"
+  ]
+}

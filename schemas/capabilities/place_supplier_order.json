@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "place_supplier_order",
+  "version": "1.0.0",
+  "owning_agent": "inventory_agent",
+  "action_class": "money",
+  "requires_approval": true,
+  "required_permissions": ["inventory:orders:write", "finance:payments:authorize"],
+  "allowed_tools": ["supplier_api", "supplier_simulator"],
+  "tenant_scope": "business_id",
+  "verification_rule": "supplier_ledger",
+  "side_effect_behavior": "transmits_external_supplier_order",
+  "retry_policy": {
+    "max_retries": 1,
+    "backoff": "exponential",
+    "error_categories": ["transient_network_timeout", "supplier_endpoint_503"]
+  },
+  "allowed_feeders": ["prepare_reorder_list"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "reorder_draft_id": {
+        "type": "string",
+        "description": "Identifier of approved reorder draft"
+      },
+      "supplier_orders": {
+        "type": "array",
+        "items": { "type": "object" },
+        "description": "Approved supplier order bundles"
+      },
+      "max_authorized_amount": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Ceiling dollar limit matching approval token"
+      }
+    },
+    "required": ["reorder_draft_id", "supplier_orders", "max_authorized_amount"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "purchase_order_ids": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Created purchase order records"
+      },
+      "total_committed_amount": {
+        "type": "number"
+      },
+      "order_status": {
+        "type": "string",
+        "enum": ["SUBMITTED", "PENDING_CONFIRMATION", "REJECTED"]
+      }
+    },
+    "required": ["purchase_order_ids", "total_committed_amount", "order_status"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "purchase_order_ids",
+    "total_committed_amount",
+    "order_status"
+  ]
+}

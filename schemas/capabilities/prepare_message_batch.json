@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "prepare_message_batch",
+  "version": "1.0.0",
+  "owning_agent": "communication_agent",
+  "action_class": "draft",
+  "requires_approval": false,
+  "required_permissions": ["communication:messages:draft"],
+  "allowed_tools": ["template_renderer"],
+  "tenant_scope": "business_id",
+  "verification_rule": "schema_validation",
+  "side_effect_behavior": "stages_draft_in_memory",
+  "retry_policy": {
+    "max_retries": 2,
+    "backoff": "exponential",
+    "error_categories": ["schema_validation_error"]
+  },
+  "allowed_feeders": ["detect_inactive_customers", "segment_customers", "generate_ad_copy", "create_offer", "list_pending_payments"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "type": "string",
+        "enum": ["email", "whatsapp", "sms"]
+      },
+      "customer_ids": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Pseudonymized recipient IDs"
+      },
+      "template_subject": {
+        "type": "string"
+      },
+      "template_body": {
+        "type": "string",
+        "description": "Message template with placeholders"
+      },
+      "template_variables": {
+        "type": "object",
+        "additionalProperties": { "type": "string" }
+      }
+    },
+    "required": ["channel", "customer_ids", "template_body"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "batch_id": {
+        "type": "string",
+        "description": "Unique draft batch handle"
+      },
+      "channel": {
+        "type": "string"
+      },
+      "recipient_count": {
+        "type": "integer"
+      },
+      "recipient_list_hash": {
+        "type": "string",
+        "description": "SHA-256 digest of audience IDs for approval binding"
+      },
+      "content_hash": {
+        "type": "string",
+        "description": "SHA-256 digest of staged message text"
+      },
+      "preview_sample": {
+        "type": "string",
+        "description": "Rendered sample message text for operator inspection"
+      }
+    },
+    "required": ["batch_id", "channel", "recipient_count", "recipient_list_hash", "content_hash", "preview_sample"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "batch_id",
+    "channel",
+    "recipient_count",
+    "recipient_list_hash",
+    "content_hash",
+    "preview_sample"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "update_customer_segment",
+  "version": "1.0.0",
+  "owning_agent": "customer_agent",
+  "action_class": "modify",
+  "requires_approval": true,
+  "required_permissions": ["customers:segments:write"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "database_reread",
+  "side_effect_behavior": "updates_tenant_records",
+  "retry_policy": {
+    "max_retries": 2,
+    "backoff": "exponential",
+    "error_categories": ["db_lock_timeout", "serialization_failure"]
+  },
+  "allowed_feeders": ["detect_inactive_customers", "segment_customers"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "customer_ids": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Customer IDs to update"
+      },
+      "target_segment_tag": {
+        "type": "string",
+        "description": "Tag or segment name to assign"
+      },
+      "action": {
+        "type": "string",
+        "enum": ["add", "remove", "replace"],
+        "default": "add"
+      }
+    },
+    "required": ["customer_ids", "target_segment_tag"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "updated_customer_count": {
+        "type": "integer",
+        "description": "Number of customer rows modified"
+      },
+      "segment_tag_applied": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["SUCCESS", "PARTIAL", "FAILED"]
+      }
+    },
+    "required": ["updated_customer_count", "segment_tag_applied", "status"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "updated_customer_count",
+    "segment_tag_applied",
+    "status"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "compute_revenue_trend",
+  "version": "1.0.0",
+  "owning_agent": "finance_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["finance:revenue:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": ["analyze_sales"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "interval": {
+        "type": "string",
+        "enum": ["daily", "weekly", "monthly"],
+        "description": "Aggregation bucket interval"
+      },
+      "periods": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 52,
+        "description": "Number of historical periods to analyze"
+      }
+    },
+    "required": ["interval", "periods"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "trend_direction": {
+        "type": "string",
+        "enum": ["growing", "declining", "flat"],
+        "description": "Overall trend slope indicator"
+      },
+      "growth_rate_pct": {
+        "type": "number",
+        "description": "Period-over-period growth rate percentage"
+      },
+      "series_points": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "period": { "type": "string" },
+            "revenue": { "type": "number" }
+          },
+          "required": ["period", "revenue"]
+        },
+        "description": "Time-series points"
+      }
+    },
+    "required": ["trend_direction", "growth_rate_pct", "series_points"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "trend_direction",
+    "growth_rate_pct",
+    "series_points"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "predict_stockout",
+  "version": "1.0.0",
+  "owning_agent": "inventory_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["inventory:read"],
+  "allowed_tools": ["postgres_repo", "moving_average"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "calculation_error"]
+  },
+  "allowed_feeders": ["get_stock_level", "detect_low_stock", "rank_product_movement"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "forecast_horizon_days": {
+        "type": "integer",
+        "minimum": 7,
+        "maximum": 90,
+        "default": 30,
+        "description": "Projection period in days"
+      },
+      "burn_rate_window_days": {
+        "type": "integer",
+        "minimum": 7,
+        "maximum": 180,
+        "default": 30,
+        "description": "Historical sales velocity window"
+      }
+    },
+    "required": ["forecast_horizon_days"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "at_risk_product_count": {
+        "type": "integer"
+      },
+      "predictions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "product_id": { "type": "string" },
+            "product_name": { "type": "string" },
+            "estimated_days_to_stockout": { "type": "integer" },
+            "predicted_stockout_date": { "type": "string" },
+            "daily_sales_velocity": { "type": "number" },
+            "recommended_reorder_quantity": { "type": "integer" }
+          },
+          "required": ["product_id", "product_name", "estimated_days_to_stockout", "predicted_stockout_date", "daily_sales_velocity", "recommended_reorder_quantity"]
+        }
+      }
+    },
+    "required": ["at_risk_product_count", "predictions"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "at_risk_product_count",
+    "predictions"
+  ]
+}

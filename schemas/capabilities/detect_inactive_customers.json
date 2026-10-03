@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "detect_inactive_customers",
+  "version": "1.0.0",
+  "owning_agent": "customer_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["customers:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": [],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "inactive_days": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 60,
+        "description": "Number of days since last order"
+      },
+      "min_prior_orders": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 1,
+        "description": "Minimum historical orders placed"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5000,
+        "default": 500
+      }
+    },
+    "required": ["inactive_days"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "inactive_count": {
+        "type": "integer",
+        "description": "Total count of matching inactive customers"
+      },
+      "customer_ids": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "List of pseudonymized customer IDs"
+      },
+      "average_days_inactive": {
+        "type": "number",
+        "description": "Mean days since last activity"
+      }
+    },
+    "required": ["inactive_count", "customer_ids", "average_days_inactive"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "inactive_count",
+    "customer_ids",
+    "average_days_inactive"
+  ]
+}

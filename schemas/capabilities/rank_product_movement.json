@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "rank_product_movement",
+  "version": "1.0.0",
+  "owning_agent": "inventory_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["inventory:read", "finance:sales:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": ["analyze_sales"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "lookback_days": {
+        "type": "integer",
+        "minimum": 7,
+        "default": 30
+      },
+      "ranking_metric": {
+        "type": "string",
+        "enum": ["units_sold", "revenue_generated", "turnover_ratio"],
+        "default": "units_sold"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 20
+      }
+    },
+    "required": ["ranking_metric"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "fast_movers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "product_id": { "type": "string" },
+            "product_name": { "type": "string" },
+            "metric_value": { "type": "number" },
+            "rank": { "type": "integer" }
+          },
+          "required": ["product_id", "product_name", "metric_value", "rank"]
+        }
+      },
+      "slow_movers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "product_id": { "type": "string" },
+            "product_name": { "type": "string" },
+            "days_since_last_sale": { "type": "integer" },
+            "units_in_stock": { "type": "integer" }
+          },
+          "required": ["product_id", "product_name", "days_since_last_sale", "units_in_stock"]
+        }
+      }
+    },
+    "required": ["fast_movers", "slow_movers"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "fast_movers",
+    "slow_movers"
+  ]
+}

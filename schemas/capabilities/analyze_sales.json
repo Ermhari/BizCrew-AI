@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "analyze_sales",
+  "version": "1.0.0",
+  "owning_agent": "finance_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["finance:sales:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": [],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "start_date": {
+        "type": "string",
+        "format": "date",
+        "description": "Start date for sales analysis window (YYYY-MM-DD)"
+      },
+      "end_date": {
+        "type": "string",
+        "format": "date",
+        "description": "End date for sales analysis window (YYYY-MM-DD)"
+      },
+      "category_id": {
+        "type": "string",
+        "description": "Optional category filter"
+      }
+    },
+    "required": ["start_date", "end_date"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "total_gross_sales": {
+        "type": "number",
+        "description": "Sum of gross sales amount"
+      },
+      "total_net_sales": {
+        "type": "number",
+        "description": "Sum of net sales after discounts"
+      },
+      "total_orders": {
+        "type": "integer",
+        "description": "Total order count"
+      },
+      "average_order_value": {
+        "type": "number",
+        "description": "Net sales divided by order count"
+      },
+      "top_product_ids": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "List of top performing product IDs"
+      }
+    },
+    "required": ["total_gross_sales", "total_net_sales", "total_orders", "average_order_value", "top_product_ids"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "total_gross_sales",
+    "total_net_sales",
+    "total_orders",
+    "average_order_value",
+    "top_product_ids"
+  ]
+}

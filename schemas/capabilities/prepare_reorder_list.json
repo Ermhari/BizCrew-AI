@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "prepare_reorder_list",
+  "version": "1.0.0",
+  "owning_agent": "inventory_agent",
+  "action_class": "draft",
+  "requires_approval": false,
+  "required_permissions": ["inventory:read", "suppliers:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "schema_validation",
+  "side_effect_behavior": "stages_draft_in_memory",
+  "retry_policy": {
+    "max_retries": 2,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout"]
+  },
+  "allowed_feeders": ["detect_low_stock", "predict_stockout", "get_stock_level"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "product_id": { "type": "string" },
+            "recommended_reorder_quantity": { "type": "integer" }
+          },
+          "required": ["product_id"]
+        },
+        "description": "Candidate items from low-stock or stockout prediction"
+      },
+      "target_days_of_stock": {
+        "type": "integer",
+        "minimum": 7,
+        "default": 30
+      }
+    },
+    "required": ["items"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "reorder_draft_id": {
+        "type": "string"
+      },
+      "total_estimated_cost": {
+        "type": "number"
+      },
+      "supplier_orders": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "supplier_id": { "type": "string" },
+            "supplier_name": { "type": "string" },
+            "line_items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "product_id": { "type": "string" },
+                  "product_name": { "type": "string" },
+                  "quantity": { "type": "integer" },
+                  "unit_price": { "type": "number" },
+                  "line_total": { "type": "number" }
+                },
+                "required": ["product_id", "quantity", "unit_price", "line_total"]
+              }
+            },
+            "subtotal": { "type": "number" }
+          },
+          "required": ["supplier_id", "line_items", "subtotal"]
+        }
+      }
+    },
+    "required": ["reorder_draft_id", "total_estimated_cost", "supplier_orders"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "reorder_draft_id",
+    "total_estimated_cost",
+    "supplier_orders"
+  ]
+}

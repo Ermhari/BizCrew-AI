@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "list_pending_payments",
+  "version": "1.0.0",
+  "owning_agent": "finance_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["finance:invoices:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": [],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "days_overdue_threshold": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "Minimum days past due date (0 for all unpaid)"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "default": 100
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "total_outstanding_amount": {
+        "type": "number",
+        "description": "Sum of unpaid balances"
+      },
+      "pending_payment_count": {
+        "type": "integer",
+        "description": "Count of overdue/pending invoices"
+      },
+      "pending_invoices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "invoice_id": { "type": "string" },
+            "customer_id": { "type": "string" },
+            "amount_due": { "type": "number" },
+            "due_date": { "type": "string" },
+            "days_overdue": { "type": "integer" }
+          },
+          "required": ["invoice_id", "customer_id", "amount_due", "due_date", "days_overdue"]
+        }
+      }
+    },
+    "required": ["total_outstanding_amount", "pending_payment_count", "pending_invoices"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "total_outstanding_amount",
+    "pending_payment_count",
+    "pending_invoices"
+  ]
+}

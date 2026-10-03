@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "analyze_profit",
+  "version": "1.0.0",
+  "owning_agent": "finance_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["finance:reports:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": ["analyze_sales", "summarize_expenses"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "start_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "end_date": {
+        "type": "string",
+        "format": "date"
+      }
+    },
+    "required": ["start_date", "end_date"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "gross_revenue": {
+        "type": "number",
+        "description": "Total revenue in period"
+      },
+      "total_costs": {
+        "type": "number",
+        "description": "COGS plus operating expenses"
+      },
+      "net_profit": {
+        "type": "number",
+        "description": "Gross revenue minus total costs"
+      },
+      "profit_margin_pct": {
+        "type": "number",
+        "description": "Profit margin percentage"
+      }
+    },
+    "required": ["gross_revenue", "total_costs", "net_profit", "profit_margin_pct"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "gross_revenue",
+    "total_costs",
+    "net_profit",
+    "profit_margin_pct"
+  ]
+}

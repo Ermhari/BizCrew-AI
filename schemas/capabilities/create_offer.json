@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "create_offer",
+  "version": "1.0.0",
+  "owning_agent": "marketing_agent",
+  "action_class": "draft",
+  "requires_approval": false,
+  "required_permissions": ["marketing:promotions:write"],
+  "allowed_tools": ["llm_generate"],
+  "tenant_scope": "business_id",
+  "verification_rule": "business_rule_validation",
+  "side_effect_behavior": "stages_draft_in_memory",
+  "retry_policy": {
+    "max_retries": 2,
+    "backoff": "exponential",
+    "error_categories": ["schema_validation_error", "business_rule_violation"]
+  },
+  "allowed_feeders": ["detect_inactive_customers", "segment_customers", "detect_low_stock"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "offer_type": {
+        "type": "string",
+        "enum": ["percentage_discount", "fixed_amount", "bogo", "free_shipping"]
+      },
+      "discount_value": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Discount percentage or dollar amount"
+      },
+      "minimum_order_value": {
+        "type": "number",
+        "minimum": 0,
+        "default": 0
+      },
+      "validity_days": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 14
+      },
+      "campaign_theme": {
+        "type": "string",
+        "description": "Theme descriptor, e.g., 'We miss you' or 'Flash Clearance'"
+      }
+    },
+    "required": ["offer_type", "discount_value"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "offer_id": {
+        "type": "string"
+      },
+      "promo_code": {
+        "type": "string"
+      },
+      "terms_summary": {
+        "type": "string"
+      },
+      "discount_value": {
+        "type": "number"
+      },
+      "expires_at": {
+        "type": "string"
+      }
+    },
+    "required": ["offer_id", "promo_code", "terms_summary", "discount_value", "expires_at"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "offer_id",
+    "promo_code",
+    "terms_summary",
+    "discount_value",
+    "expires_at"
+  ]
+}

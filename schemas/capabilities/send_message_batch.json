@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "send_message_batch",
+  "version": "1.0.0",
+  "owning_agent": "communication_agent",
+  "action_class": "send",
+  "requires_approval": true,
+  "required_permissions": ["communication:messages:send"],
+  "allowed_tools": ["smtp_mailpit", "whatsapp_simulator"],
+  "tenant_scope": "business_id",
+  "verification_rule": "simulator_ledger",
+  "side_effect_behavior": "dispatches_external_messages",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["provider_rate_limit", "transient_network_timeout"]
+  },
+  "allowed_feeders": ["prepare_message_batch"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "batch_id": {
+        "type": "string",
+        "description": "Identifier of the prepared and approved message batch"
+      },
+      "channel": {
+        "type": "string",
+        "enum": ["email", "whatsapp", "sms"]
+      },
+      "max_dispatch_rate_per_sec": {
+        "type": "integer",
+        "default": 10
+      }
+    },
+    "required": ["batch_id", "channel"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "dispatch_id": {
+        "type": "string"
+      },
+      "total_queued": {
+        "type": "integer"
+      },
+      "accepted_count": {
+        "type": "integer"
+      },
+      "failed_count": {
+        "type": "integer"
+      },
+      "status": {
+        "type": "string",
+        "enum": ["DISPATCHED", "PARTIAL", "FAILED"]
+      }
+    },
+    "required": ["dispatch_id", "total_queued", "accepted_count", "failed_count", "status"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "dispatch_id",
+    "total_queued",
+    "accepted_count",
+    "failed_count",
+    "status"
+  ]
+}

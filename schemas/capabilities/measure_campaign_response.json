@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "capability": "measure_campaign_response",
+  "version": "1.0.0",
+  "owning_agent": "marketing_agent",
+  "action_class": "read",
+  "requires_approval": false,
+  "required_permissions": ["marketing:campaigns:read"],
+  "allowed_tools": ["postgres_repo"],
+  "tenant_scope": "business_id",
+  "verification_rule": "sql_reaggregation",
+  "side_effect_behavior": "none",
+  "retry_policy": {
+    "max_retries": 3,
+    "backoff": "exponential",
+    "error_categories": ["transient_db_timeout", "connection_error"]
+  },
+  "allowed_feeders": ["send_message_batch", "publish_social_post", "create_offer"],
+  "inputs": {
+    "type": "object",
+    "properties": {
+      "campaign_id": {
+        "type": "string",
+        "description": "Identifier of the campaign or offer to measure"
+      },
+      "measurement_window_days": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 7
+      }
+    },
+    "required": ["campaign_id"],
+    "additionalProperties": false
+  },
+  "outputs": {
+    "type": "object",
+    "properties": {
+      "total_delivered": {
+        "type": "integer"
+      },
+      "redemption_count": {
+        "type": "integer"
+      },
+      "conversion_rate_pct": {
+        "type": "number"
+      },
+      "attributed_revenue": {
+        "type": "number"
+      },
+      "return_on_campaign_spend": {
+        "type": "number"
+      }
+    },
+    "required": ["total_delivered", "redemption_count", "conversion_rate_pct", "attributed_revenue", "return_on_campaign_spend"],
+    "additionalProperties": false
+  },
+  "referenceable_output_fields": [
+    "total_delivered",
+    "redemption_count",
+    "conversion_rate_pct",
+    "attributed_revenue",
+    "return_on_campaign_spend"
+  ]
+}
