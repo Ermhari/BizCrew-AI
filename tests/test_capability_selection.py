@@ -45,11 +45,7 @@ def test_dynamic_task_plan_uses_only_selected_capabilities():
     selection = CapabilitySelector().select(
         "Find customers who haven't paid this month and send them reminders."
     )
-    plan, _, _ = selection and selection.glm_client.plan_goal(
-        "Find customers who haven't paid this month and send them reminders.",
-        allowed_capabilities=selection.capabilities,
-    ) if hasattr(selection, "glm_client") else (None, None, None)
-    # Use the public planner through a fresh selector client so this stays an isolated unit test.
+    # Use the public planner through the existing GLM client so this stays an isolated unit test.
     from backend.app.planner.glm_client import glm_client
     plan, _, _ = glm_client.plan_goal(
         "Find customers who haven't paid this month and send them reminders.",
