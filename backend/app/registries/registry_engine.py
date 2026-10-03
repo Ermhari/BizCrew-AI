@@ -228,8 +228,28 @@ class RegistryEngine:
         return self._capability_to_agent[capability_id]
 
     def resolve_tools_for_capability(self, capability_id: str) -> List[str]:
+        """Return registered tools for a capability, preferring the registry order."""
         self.resolve_capability(capability_id)
         return list(self._capability_to_tools.get(capability_id, []))
+
+    def resolve_active_tools_for_capability(self, capability_id: str) -> List[str]:
+        """Return only active registered tools for deterministic Phase 3 selection."""
+        tools = self.resolve_tools_for_capability(capability_id)
+        active = [tool_id for tool_id in tools if tool_id not in self._tools or self._tools[tool_id].is_active]
+        if not active:
+            raise RuntimeError(
+                f"No active registered tool is available for capability '{capability_id}'."
+            )
+        return active
+
+    def select_default_tool_for_capability(self, capability_id: str) -> str:
+        """Select the first active registered tool; LLM output cannot override this."""
+        return self.resolve_active_tools_for_capability(capability_id)[0]
+
+    def get_agent_definition(self, agent_id: str) -> AgentDefinition:
+        if agent_id not in self._agents:
+            raise KeyError(f"Unknown registered agent: {agent_id}")
+        return self._agents[agent_id]
 
     def get_action_class(self, capability_id: str) -> str:
         return self.resolve_capability(capability_id).action_class
