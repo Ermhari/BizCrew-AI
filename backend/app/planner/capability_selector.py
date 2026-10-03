@@ -36,7 +36,7 @@ class CapabilitySelection:
         return agents
 
     def selected_tools(self, tenant_permissions: Optional[List[str]] = None) -> Dict[str, List[str]]:
-        """Resolve tools deterministically after capability-scope permission filtering."""
+        """Resolve active registered tools after capability-scope permission filtering."""
         registry = get_registry_engine()
         selected: Dict[str, List[str]] = {}
         for capability in self.capabilities:
@@ -47,8 +47,16 @@ class CapabilitySelection:
                     raise PermissionError(
                         f"Tenant lacks required permission scope(s) {missing} for capability '{capability}'."
                     )
-            selected[capability] = registry.resolve_tools_for_capability(capability)
+            selected[capability] = registry.resolve_active_tools_for_capability(capability)
         return selected
+
+    def selected_default_tools(self) -> Dict[str, str]:
+        """Select one authoritative tool per capability using registry order."""
+        registry = get_registry_engine()
+        return {
+            capability: registry.select_default_tool_for_capability(capability)
+            for capability in self.capabilities
+        }
 
 
 class CapabilitySelector:
