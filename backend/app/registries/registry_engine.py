@@ -205,6 +205,25 @@ class RegistryEngine:
         }
         self._capability_to_tools = tool_mappings
 
+        # Static Tool Definitions
+        tool_defs = [
+            ToolDefinition("postgres_repo", "Postgres Repository", "database", False, True, True),
+            ToolDefinition("cost_calculator", "Cost Calculator", "calculator", False, False, True),
+            ToolDefinition("moving_average", "Moving Average", "analytics", False, False, True),
+            ToolDefinition("llm_generate", "LLM Generation Adapter", "llm", False, False, True),
+            ToolDefinition("template_renderer", "Template Renderer", "formatter", False, False, True),
+            ToolDefinition("report_builder", "Report Builder", "builder", False, False, True),
+            ToolDefinition("ui_prompt", "UI Prompt Adapter", "ui", False, False, True),
+            ToolDefinition("supplier_api", "Supplier API Connector", "api", True, True, True),
+            ToolDefinition("supplier_simulator", "Supplier Simulator", "simulator", True, True, True),
+            ToolDefinition("smtp_mailpit", "SMTP Mailpit Connector", "email", False, True, True),
+            ToolDefinition("whatsapp_simulator", "WhatsApp Simulator", "messaging", True, True, True),
+            ToolDefinition("meta_simulator", "Meta Simulator", "social", True, True, True),
+            ToolDefinition("csv_parser", "CSV Parser Adapter", "file", False, False, True),
+        ]
+        for td in tool_defs:
+            self._tools[td.tool_id] = td
+
         self._validate_consistency()
 
     def _validate_consistency(self):
@@ -227,9 +246,61 @@ class RegistryEngine:
         self.resolve_capability(capability_id)
         return self._capability_to_agent[capability_id]
 
+    def resolve_agents_for_capabilities(self, capability_ids: List[str]) -> List[str]:
+        """Resolves unique participating agents for a list of capabilities, preserving deterministic order."""
+        selected_agents: List[str] = []
+        for cap_id in capability_ids:
+            agent = self.resolve_agent_for_capability(cap_id)
+            if agent not in selected_agents:
+                selected_agents.append(agent)
+        return selected_agents
+
     def resolve_tools_for_capability(self, capability_id: str) -> List[str]:
         self.resolve_capability(capability_id)
         return list(self._capability_to_tools.get(capability_id, []))
+
+    def is_tool_active(self, tool_id: str) -> bool:
+        if tool_id not in self._tools:
+            return True  # If not explicitly tracked, default to available
+        return self._tools[tool_id].is_active
+
+    def set_tool_active(self, tool_id: str, is_active: bool):
+        """Toggles active state of a registered tool for testing / outage simulation."""
+        if tool_id in self._tools:
+            td = self._tools[tool_id]
+            self._tools[tool_id] = ToolDefinition(
+                tool_id=td.tool_id,
+                name=td.name,
+                connector_type=td.connector_type,
+                is_simulated=td.is_simulated,
+                supports_failure_injection=td.supports_failure_injection,
+                is_active=is_active
+            )
+        else:
+            self._tools[tool_id] = ToolDefinition(
+                tool_id=tool_id,
+                name=tool_id,
+                connector_type="generic",
+                is_simulated=False,
+                supports_failure_injection=False,
+                is_active=is_active
+            )
+
+    def resolve_active_tools_for_capability(self, capability_id: str) -> List[str]:
+        """Returns all currently active tools for the capability, preserving registry priority."""
+        tools = self.resolve_tools_for_capability(capability_id)
+        active = [t for t in tools if self.is_tool_active(t)]
+        if not active:
+            raise NoActiveToolError(f"No active tools available for capability '{capability_id}'.")
+        return active
+
+    def resolve_tools_for_capabilities(self, capability_ids: List[str]) -> Dict[str, str]:
+        """Resolves authoritative active default tool for each capability in the list."""
+        chosen: Dict[str, str] = {}
+        for cap_id in capability_ids:
+            active = self.resolve_active_tools_for_capability(cap_id)
+            chosen[cap_id] = active[0]
+        return chosen
 
     def get_action_class(self, capability_id: str) -> str:
         return self.resolve_capability(capability_id).action_class
@@ -246,6 +317,11 @@ class RegistryEngine:
 
     def list_agents(self) -> List[str]:
         return sorted(list(self._agents.keys()))
+
+
+class NoActiveToolError(Exception):
+    """Raised when a required capability has no active tool available in registry."""
+    pass
 
 
 # Global default instance

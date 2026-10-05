@@ -11,7 +11,16 @@ class Base(DeclarativeBase):
 
 db_url = settings.DATABASE_URL
 if db_url.startswith("postgresql://"):
-    db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    try:
+        import psycopg2  # noqa
+        db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    except Exception:
+        db_url = db_url.replace("postgresql://", "postgresql+pg8000://", 1)
+elif "postgresql+psycopg2://" in db_url:
+    try:
+        import psycopg2  # noqa
+    except Exception:
+        db_url = db_url.replace("postgresql+psycopg2://", "postgresql+pg8000://", 1)
 
 # Primary Engine
 engine = create_engine(

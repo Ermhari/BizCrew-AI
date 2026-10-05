@@ -1,6 +1,6 @@
 import json
 import hashlib
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Optional, Tuple, List
 import httpx
 from backend.app.core.config import settings
 from backend.app.core.logging import get_logger
@@ -64,7 +64,8 @@ class GLMClient:
     def generate_plan(
         self,
         goal: str,
-        diagnostic_feedback: Optional[str] = None
+        diagnostic_feedback: Optional[str] = None,
+        allowed_capabilities: Optional[List[str]] = None
     ) -> Tuple[Dict[str, Any], str, str]:
         """Proposes a DAG plan for a given natural-language goal.
         
@@ -72,6 +73,8 @@ class GLMClient:
             Tuple of (plan_dict, prompt_hash, response_hash)
         """
         user_prompt = f"Goal: {goal}"
+        if allowed_capabilities:
+            user_prompt += f"\n\nAuthorized Capabilities: You may ONLY use capabilities from this list: {json.dumps(allowed_capabilities)}"
         if diagnostic_feedback:
             user_prompt += f"\n\nPrevious attempt failed validation. Please fix according to this feedback:\n{diagnostic_feedback}"
 
@@ -82,7 +85,7 @@ class GLMClient:
         if self.api_key and not self.api_key.startswith("sk-fe21qb31") and settings.APP_ENV == "production":
             raw_response = self._call_live_api(user_prompt)
         else:
-            raw_response = self._generate_mock_plan(goal, diagnostic_feedback)
+            raw_response = self._generate_mock_plan(goal, diagnostic_feedback, allowed_capabilities)
 
         response_hash = hashlib.sha256(raw_response.encode("utf-8")).hexdigest()
         
@@ -94,8 +97,13 @@ class GLMClient:
 
         return plan_dict, prompt_hash, response_hash
 
-    def plan_goal(self, goal: str, feedback: Optional[str] = None) -> Tuple[Dict[str, Any], str, str]:
-        return self.generate_plan(goal, feedback)
+    def plan_goal(
+        self,
+        goal: str,
+        feedback: Optional[str] = None,
+        allowed_capabilities: Optional[List[str]] = None
+    ) -> Tuple[Dict[str, Any], str, str]:
+        return self.generate_plan(goal, feedback, allowed_capabilities)
 
 
     def _call_live_api(self, user_prompt: str) -> str:
@@ -119,9 +127,193 @@ class GLMClient:
             data = resp.json()
             return data["choices"][0]["message"]["content"]
 
-    def _generate_mock_plan(self, goal: str, feedback: Optional[str] = None) -> str:
+    def _generate_mock_plan(
+        self,
+        goal: str,
+        feedback: Optional[str] = None,
+        allowed_capabilities: Optional[List[str]] = None
+    ) -> str:
         """Deterministic mock planner producing gold plans for vertical slices and tests."""
         g_lower = goal.lower()
+
+        # Check allowed_capabilities specific sets first
+        if allowed_capabilities:
+            caps_set = set(allowed_capabilities)
+
+            # Unpaid customer reminders
+            if caps_set == {"list_pending_payments", "prepare_message_batch", "send_message_batch", "check_delivery_status"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "list_pending_payments",
+                            "inputs": {"days_overdue_threshold": 30},
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "prepare_message_batch",
+                            "inputs": {
+                                "channel": "email",
+                                "customer_ids": ["cust_001", "cust_002"],
+                                "template_body": "Reminder: payment pending."
+                            },
+                            "depends_on": ["t1"]
+                        },
+                        {
+                            "task_id": "t3",
+                            "capability": "send_message_batch",
+                            "inputs": {
+                                "batch_id": "$t2.batch_id",
+                                "channel": "email"
+                            },
+                            "depends_on": ["t2"]
+                        },
+                        {
+                            "task_id": "t4",
+                            "capability": "check_delivery_status",
+                            "inputs": {
+                                "dispatch_id": "$t3.dispatch_id"
+                            },
+                            "depends_on": ["t3"]
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Inventory: detect, reorder, place order
+            if caps_set == {"detect_low_stock", "prepare_reorder_list", "place_supplier_order"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "detect_low_stock",
+                            "inputs": {"buffer_percentage": 10.0},
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "prepare_reorder_list",
+                            "inputs": {"items": "$t1.critical_items"},
+                            "depends_on": ["t1"]
+                        },
+                        {
+                            "task_id": "t3",
+                            "capability": "place_supplier_order",
+                            "inputs": {
+                                "reorder_draft_id": "$t2.reorder_draft_id",
+                                "supplier_orders": [{"supplier_id": "supp_001", "items": [{"product_id": "prod_001", "quantity": 10}]}],
+                                "max_authorized_amount": 500.0
+                            },
+                            "depends_on": ["t2"]
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Inventory: single detect_low_stock
+            if caps_set == {"detect_low_stock"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "detect_low_stock",
+                            "inputs": {"buffer_percentage": 10.0},
+                            "depends_on": []
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Marketing: create_offer and generate_ad_copy
+            if caps_set == {"create_offer", "generate_ad_copy"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "create_offer",
+                            "inputs": {
+                                "offer_type": "percentage_discount",
+                                "discount_value": 15.0
+                            },
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "generate_ad_copy",
+                            "inputs": {
+                                "channel": "email",
+                                "promo_details": "15% off next purchase code $t1.promo_code"
+                            },
+                            "depends_on": ["t1"]
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Single analyze_sales
+            if caps_set == {"analyze_sales"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "analyze_sales",
+                            "inputs": {
+                                "start_date": "2026-09-01",
+                                "end_date": "2026-09-30"
+                            },
+                            "depends_on": []
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+        # Unpaid customer reminders by goal text
+        if ("haven't paid" in g_lower or "unpaid" in g_lower or "pending payment" in g_lower) and ("remind" in g_lower or "customer" in g_lower):
+            plan = {
+                "goal": goal,
+                "tasks": [
+                    {
+                        "task_id": "t1",
+                        "capability": "list_pending_payments",
+                        "inputs": {"days_overdue_threshold": 30},
+                        "depends_on": []
+                    },
+                    {
+                        "task_id": "t2",
+                        "capability": "prepare_message_batch",
+                        "inputs": {
+                            "channel": "email",
+                            "customer_ids": ["cust_001", "cust_002"],
+                            "template_body": "Reminder: payment pending."
+                        },
+                        "depends_on": ["t1"]
+                    },
+                    {
+                        "task_id": "t3",
+                        "capability": "send_message_batch",
+                        "inputs": {
+                            "batch_id": "$t2.batch_id",
+                            "channel": "email"
+                        },
+                        "depends_on": ["t2"]
+                    },
+                    {
+                        "task_id": "t4",
+                        "capability": "check_delivery_status",
+                        "inputs": {
+                            "dispatch_id": "$t3.dispatch_id"
+                        },
+                        "depends_on": ["t3"]
+                    }
+                ]
+            }
+            return json.dumps(plan)
 
         # Vertical Slice A: "How much did I sell last month?" or sales analysis
         if "sell" in g_lower or "sales" in g_lower or "revenue" in g_lower:

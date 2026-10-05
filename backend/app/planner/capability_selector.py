@@ -1,0 +1,339 @@
+import os
+import json
+import hashlib
+from typing import Dict, Any, List, Optional, Tuple
+from dataclasses import dataclass
+import httpx
+from jsonschema import Draft7Validator
+
+from backend.app.core.config import settings
+from backend.app.core.logging import get_logger
+
+logger = get_logger("CapabilitySelector")
+
+FORBIDDEN_FIELDS = {
+    "business_id", "workflow_id", "agent", "agent_id", "tool", "tool_id",
+    "action_class", "requires_approval", "approved_ref", "permission",
+    "permissions", "tenant", "tenant_id", "verification_status", "execution_status"
+}
+
+SYSTEM_CAPABILITY_SELECTION_PROMPT = """You are the capability identification component of the BizCrew AI reasoning layer (GLM-5.3-Flash).
+Your task is to analyze the user's natural-language business goal and select the minimal, necessary business capabilities required to achieve it.
+
+CANONICAL 25-CAPABILITY TAXONOMY (NON-NEGOTIABLE):
+Finance:
+- analyze_sales: Query and aggregate gross sales, net revenue, and order metrics
+- compute_revenue_trend: Calculate period-over-period revenue trajectories
+- summarize_expenses: Aggregate operational expenditures
+- list_pending_payments: Query outstanding unpaid customer invoices and accounts receivable
+- estimate_campaign_cost: Estimate budget and cost for marketing campaigns
+- analyze_profit: Compute gross and net profit margins
+
+Customer:
+- detect_inactive_customers: Identify customers who have not transacted within a time threshold
+- segment_customers: Cluster customer profiles by spending and frequency
+- get_purchase_history: Retrieve historical transactions for a customer
+- update_customer_segment: Modify customer segment tagging
+
+Inventory:
+- get_stock_level: Query current physical inventory counts
+- detect_low_stock: Flag items below reorder points or buffer safety stock
+- predict_stockout: Forecast days until stock depletion
+- rank_product_movement: Analyze sales velocity of inventory SKUs
+- prepare_reorder_list: Compile replenishment purchase order draft
+- place_supplier_order: Dispatch confirmed purchase order to vendor
+
+Marketing:
+- create_offer: Formulate promotional incentive, discount, or coupon code
+- generate_ad_copy: Generate marketing creative and advertising copy
+- measure_campaign_response: Evaluate engagement and conversion metrics
+
+Communication:
+- prepare_message_batch: Render individualized customer communication drafts
+- send_message_batch: Transmit approved customer messages via email or SMS/WhatsApp
+- check_delivery_status: Verify gateway transmission receipts
+- publish_social_post: Publish marketing content to external social channels
+
+Control Plane / Orchestration:
+- request_owner_clarification: Solicit clarifying instructions from store owner
+- compile_report: Assemble multi-agent findings into structured operational summary
+
+STRICT OUTPUT CONTRACT:
+You must output a JSON object adhering exactly to:
+{
+  "goal": "<original goal>",
+  "capabilities": ["<capability_1>", "<capability_2>"],
+  "needs_clarification": false,
+  "clarification_question": null
+}
+
+RULES:
+1. Capabilities must come ONLY from the 25 canonical taxonomy above.
+2. No duplicate capabilities in the list.
+3. If the goal is ambiguous, nonsensical, out-of-scope, or cannot be safely mapped:
+   Set "capabilities": [], "needs_clarification": true, "clarification_question": "<question for owner>".
+4. YOU MUST NOT OUTPUT:
+   - business_id
+   - workflow_id
+   - agent or agent_id
+   - tool or tool_id
+   - action_class
+   - requires_approval
+   - approved_ref
+   - permissions
+   - tenant
+"""
+
+
+@dataclass
+class CapabilitySelectionResult:
+    goal: str
+    capabilities: List[str]
+    needs_clarification: bool
+    clarification_question: Optional[str]
+    prompt_hash: str
+    response_hash: str
+    is_valid: bool
+    errors: List[str]
+    raw_dict: Optional[Dict[str, Any]] = None
+
+
+class CapabilitySelector:
+    """Selects business capabilities from natural-language goals using GLM-5.3-Flash.
+    
+    Enforces the Capability Selection Contract schema and validates that all selected
+    capabilities belong to the 25 fixed taxonomy.
+    """
+
+    def __init__(self):
+        schema_path = os.path.abspath(
+            os.path.join(
+                os.path.dirname(__file__), "..", "..", "..", "schemas", "plans", "capability_selection_contract.schema.json"
+            )
+        )
+        with open(schema_path, "r", encoding="utf-8") as f:
+            self.schema = json.load(f)
+        self.validator = Draft7Validator(self.schema)
+        self.api_key = settings.GLM_API_KEY
+        self.base_url = settings.GLM_API_BASE_URL.rstrip("/")
+        self.model = settings.GLM_MODEL
+        self.timeout = settings.LLM_TIMEOUT_SECONDS
+
+    def select_capabilities(self, goal: str) -> CapabilitySelectionResult:
+        """Selects capabilities for a natural-language goal and validates the output structure."""
+        prompt_str = f"{SYSTEM_CAPABILITY_SELECTION_PROMPT}\nGoal: {goal}"
+        prompt_hash = hashlib.sha256(prompt_str.encode("utf-8")).hexdigest()
+
+        if self.api_key and not self.api_key.startswith("sk-fe21qb31") and settings.APP_ENV == "production":
+            raw_response = self._call_live_api(goal)
+        else:
+            raw_response = self._generate_mock_selection(goal)
+
+        response_hash = hashlib.sha256(raw_response.encode("utf-8")).hexdigest()
+
+        try:
+            raw_dict = json.loads(raw_response)
+        except json.JSONDecodeError as e:
+            logger.error(f"Malformed JSON from capability selection layer: {raw_response}")
+            return CapabilitySelectionResult(
+                goal=goal,
+                capabilities=[],
+                needs_clarification=False,
+                clarification_question=None,
+                prompt_hash=prompt_hash,
+                response_hash=response_hash,
+                is_valid=False,
+                errors=[f"Capability selection returned non-JSON: {e}"],
+                raw_dict=None
+            )
+
+        return self.validate_selection(raw_dict, prompt_hash=prompt_hash, response_hash=response_hash)
+
+    def validate_selection(
+        self,
+        raw_dict: Dict[str, Any],
+        prompt_hash: str = "",
+        response_hash: str = ""
+    ) -> CapabilitySelectionResult:
+        """Validates untrusted capability selection payload against the schema and security rules."""
+        errors: List[str] = []
+
+        if not isinstance(raw_dict, dict):
+            return CapabilitySelectionResult(
+                goal="",
+                capabilities=[],
+                needs_clarification=False,
+                clarification_question=None,
+                prompt_hash=prompt_hash,
+                response_hash=response_hash,
+                is_valid=False,
+                errors=["Capability selection root must be a JSON object."],
+                raw_dict=None
+            )
+
+        # Check for reserved fields immediately
+        for field in FORBIDDEN_FIELDS:
+            if field in raw_dict:
+                errors.append(f"Forbidden reserved field '{field}' injected in capability selection output.")
+
+        # JSON schema validation
+        schema_errors = sorted(self.validator.iter_errors(raw_dict), key=lambda e: e.path)
+        for err in schema_errors:
+            errors.append(f"Schema validation error at {'/'.join(str(p) for p in err.path)}: {err.message}")
+
+        goal = raw_dict.get("goal", "")
+        caps = raw_dict.get("capabilities", [])
+        needs_clarification = raw_dict.get("needs_clarification", False)
+        clarification_question = raw_dict.get("clarification_question")
+
+        # Explicit uniqueness check
+        if isinstance(caps, list) and len(caps) != len(set(caps)):
+            errors.append("Duplicate capabilities found in capability selection list.")
+
+        is_valid = len(errors) == 0
+        return CapabilitySelectionResult(
+            goal=goal,
+            capabilities=caps if is_valid and isinstance(caps, list) else [],
+            needs_clarification=needs_clarification if isinstance(needs_clarification, bool) else False,
+            clarification_question=clarification_question,
+            prompt_hash=prompt_hash,
+            response_hash=response_hash,
+            is_valid=is_valid,
+            errors=errors,
+            raw_dict=raw_dict
+        )
+
+    def _call_live_api(self, goal: str) -> str:
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+        payload = {
+            "model": self.model,
+            "temperature": 0.0,
+            "messages": [
+                {"role": "system", "content": SYSTEM_CAPABILITY_SELECTION_PROMPT},
+                {"role": "user", "content": f"Goal: {goal}"}
+            ],
+            "response_format": {"type": "json_object"}
+        }
+        with httpx.Client(timeout=self.timeout) as client:
+            resp = client.post(f"{self.base_url}/chat/completions", headers=headers, json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+            return data["choices"][0]["message"]["content"]
+
+    def _generate_mock_selection(self, goal: str) -> str:
+        """Deterministic mock selector for tests and development."""
+        g_lower = goal.lower()
+
+        # Unpaid customer reminders
+        if ("haven't paid" in g_lower or "unpaid" in g_lower or "pending payment" in g_lower or "remind" in g_lower) and ("customer" in g_lower or "bill" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "list_pending_payments",
+                    "prepare_message_batch",
+                    "send_message_batch",
+                    "check_delivery_status"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Sales analysis / gross revenue
+        if "how much did i sell" in g_lower or "calculate sales" in g_lower or "analyze sales" in g_lower or "sales performance" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "analyze_sales",
+                    "compile_report"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Pure sales metric
+        if "gross sales" in g_lower or "revenue last month" in g_lower or "sales last month" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "analyze_sales"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Customer win-back
+        if "win back" in g_lower or ("inactive" in g_lower and "customer" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "detect_inactive_customers",
+                    "create_offer",
+                    "prepare_message_batch",
+                    "send_message_batch",
+                    "compile_report"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Low stock and supplier order
+        if ("low stock" in g_lower or "low-stock" in g_lower) and ("order" in g_lower or "supplier" in g_lower or "reorder" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "detect_low_stock",
+                    "prepare_reorder_list",
+                    "place_supplier_order"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Low stock query only
+        if "low stock" in g_lower or "low-stock" in g_lower or "stock level" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "detect_low_stock"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Marketing campaign / offer & ad copy
+        if "ad copy" in g_lower or "promotional discount" in g_lower or ("offer" in g_lower and "ad" in g_lower) or "marketing campaign" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "create_offer",
+                    "generate_ad_copy"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Ambiguous / unsupported / nonsensical goals
+        if "weather" in g_lower or "joke" in g_lower or "quantum" in g_lower or "poem" in g_lower or "recipe" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [],
+                "needs_clarification": True,
+                "clarification_question": f"The goal '{goal}' is outside BizCrew's operational business capabilities. Could you clarify your retail or business operations objective?"
+            })
+
+        # Default fallback: clarification needed
+        return json.dumps({
+            "goal": goal,
+            "capabilities": [],
+            "needs_clarification": True,
+            "clarification_question": f"Could you provide more specific business operations details for: '{goal}'?"
+        })
+
+
+capability_selector = CapabilitySelector()
+
+def get_capability_selector() -> CapabilitySelector:
+    return capability_selector

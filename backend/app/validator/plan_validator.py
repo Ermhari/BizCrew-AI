@@ -48,14 +48,22 @@ class PlanValidator:
     def validate_plan(
         self,
         raw_plan: Dict[str, Any],
-        tenant_context: Optional[Any] = None
+        tenant_context: Optional[Any] = None,
+        allowed_capabilities: Optional[List[str]] = None
     ) -> ValidationResult:
-        return self.validate(raw_plan)
+        perms = None
+        if tenant_context is not None:
+            if hasattr(tenant_context, "get_permissions"):
+                perms = tenant_context.get_permissions()
+            elif hasattr(tenant_context, "permissions"):
+                perms = tenant_context.permissions
+        return self.validate(raw_plan, tenant_permissions=perms, allowed_capabilities=allowed_capabilities)
 
     def validate(
         self,
         raw_plan: Dict[str, Any],
-        tenant_permissions: Optional[List[str]] = None
+        tenant_permissions: Optional[List[str]] = None,
+        allowed_capabilities: Optional[List[str]] = None
     ) -> ValidationResult:
         errors: List[str] = []
 
@@ -131,9 +139,20 @@ class PlanValidator:
                 errors.append(f"[V023] Task '{t_id}' declares duplicate dependency edges in depends_on.")
 
         # ----------------------------------------------------------------------
-        # Capability & Input Validation (V002, V003, V006, V007, V008, V024)
+        # Capability & Input Validation (V002, V003, V006, V007, V008, V024, V027)
         # ----------------------------------------------------------------------
         enriched_tasks: List[Dict[str, Any]] = []
+
+        # V027: Capability Mismatch against Allowed Capabilities (Section 11)
+        if allowed_capabilities is not None:
+            for t in tasks:
+                t_id = t.get("task_id", "")
+                cap_id = t.get("capability", "")
+                if cap_id and cap_id not in allowed_capabilities:
+                    errors.append(
+                        f"[V027] Capability mismatch: Task '{t_id}' uses capability '{cap_id}' "
+                        f"which is not in the authorized capability allow-list: {allowed_capabilities}."
+                    )
 
         for t in tasks:
             t_id = t.get("task_id", "")
@@ -197,7 +216,13 @@ class PlanValidator:
             # V017, V018, V019, V020, V025: Deterministic Code Enrichment
             # ------------------------------------------------------------------
             agent_id = registry_engine.resolve_agent_for_capability(cap_id)
-            tools = registry_engine.resolve_tools_for_capability(cap_id)
+            try:
+                active_tools = registry_engine.resolve_active_tools_for_capability(cap_id)
+                tool_id = active_tools[0]
+            except Exception as e:
+                errors.append(f"[V025] Active tool unavailable for capability '{cap_id}': {e}")
+                tool_id = "unavailable"
+
             action_class = registry_engine.get_action_class(cap_id)
             req_approval = registry_engine.requires_approval(cap_id)
             verif_rule = registry_engine.get_verification_rule(cap_id)
@@ -206,7 +231,7 @@ class PlanValidator:
                 "task_id": t_id,
                 "capability_id": cap_id,
                 "agent_id": agent_id,
-                "tool_id": tools[0],
+                "tool_id": tool_id,
                 "action_class": action_class,
                 "requires_approval": req_approval,
                 "verification_rule": verif_rule,

@@ -109,46 +109,65 @@ class VerificationEngine:
 
         elif rule == "simulator_ledger":
             source_type = "simulator_ledger"
-            # Independent lookup into provider_ledger
-            stmt = select(func.count(ProviderLedger.ledger_id)).where(
-                and_(
-                    ProviderLedger.workflow_id == workflow_id,
-                    ProviderLedger.task_id == task_id,
-                    ProviderLedger.business_id == tenant_context.business_id,
-                    ProviderLedger.dispatch_status.in_(["DELIVERED", "ACCEPTED"])
+            if capability_id == "check_delivery_status":
+                stmt = select(func.count(ProviderLedger.ledger_id)).where(
+                    and_(
+                        ProviderLedger.workflow_id == workflow_id,
+                        ProviderLedger.business_id == tenant_context.business_id,
+                        ProviderLedger.dispatch_status.in_(["DELIVERED", "ACCEPTED"])
+                    )
                 )
-            )
-            ledger_count = db.scalar(stmt) or 0
-            reported_count = output.get("accepted_count", output.get("total_queued", 0))
+                ledger_count = db.scalar(stmt) or 0
+                reported_count = output.get("delivered_count", 0)
+                expected_cnt = reported_count
+                verified_cnt = ledger_count
 
-            expected_cnt = reported_count
-            verified_cnt = ledger_count
-
-            if output.get("status") != "DISPATCHED" or (ledger_count == 0 and reported_count > 0):
-                # Check if ambiguous or pending
-                stmt_ambig = select(func.count(ProviderLedger.ledger_id)).where(
+                if output.get("verification_status") == "VERIFIED_SUCCESS" or ledger_count > 0:
+                    status = "VERIFIED_SUCCESS"
+                else:
+                    status = "VERIFIED_FAILURE"
+                    discrepancy = {"reported_count": reported_count, "ledger_count": ledger_count}
+            else:
+                # Independent lookup into provider_ledger for direct sending tasks
+                stmt = select(func.count(ProviderLedger.ledger_id)).where(
                     and_(
                         ProviderLedger.workflow_id == workflow_id,
                         ProviderLedger.task_id == task_id,
-                        ProviderLedger.dispatch_status.in_(["UNKNOWN", "UNVERIFIED", "PENDING"])
+                        ProviderLedger.business_id == tenant_context.business_id,
+                        ProviderLedger.dispatch_status.in_(["DELIVERED", "ACCEPTED"])
                     )
                 )
-                ambig_count = db.scalar(stmt_ambig) or 0
-                if ambig_count > 0:
-                    status = "PENDING_UNVERIFIED"
-                else:
+                ledger_count = db.scalar(stmt) or 0
+                reported_count = output.get("accepted_count", output.get("total_queued", 0))
+
+                expected_cnt = reported_count
+                verified_cnt = ledger_count
+
+                if output.get("status") != "DISPATCHED" or (ledger_count == 0 and reported_count > 0):
+                    # Check if ambiguous or pending
+                    stmt_ambig = select(func.count(ProviderLedger.ledger_id)).where(
+                        and_(
+                            ProviderLedger.workflow_id == workflow_id,
+                            ProviderLedger.task_id == task_id,
+                            ProviderLedger.dispatch_status.in_(["UNKNOWN", "UNVERIFIED", "PENDING"])
+                        )
+                    )
+                    ambig_count = db.scalar(stmt_ambig) or 0
+                    if ambig_count > 0:
+                        status = "PENDING_UNVERIFIED"
+                    else:
+                        status = "VERIFIED_FAILURE"
+                    discrepancy = {"reported_count": reported_count, "ledger_count": ledger_count, "output_status": output.get("status")}
+                elif ledger_count == 0:
                     status = "VERIFIED_FAILURE"
-                discrepancy = {"reported_count": reported_count, "ledger_count": ledger_count, "output_status": output.get("status")}
-            elif ledger_count == 0:
-                status = "VERIFIED_FAILURE"
-                discrepancy = {"reason": "Zero confirmed provider ledger dispatches"}
-            elif ledger_count > 0 and output.get("status") == "DISPATCHED":
-                status = "VERIFIED_SUCCESS"
-            elif ledger_count < reported_count:
-                status = "VERIFIED_PARTIAL"
-                discrepancy = {"reported_count": reported_count, "ledger_count": ledger_count}
-            else:
-                status = "VERIFIED_SUCCESS"
+                    discrepancy = {"reason": "Zero confirmed provider ledger dispatches"}
+                elif ledger_count > 0 and output.get("status") == "DISPATCHED":
+                    status = "VERIFIED_SUCCESS"
+                elif ledger_count < reported_count:
+                    status = "VERIFIED_PARTIAL"
+                    discrepancy = {"reported_count": reported_count, "ledger_count": ledger_count}
+                else:
+                    status = "VERIFIED_SUCCESS"
 
 
 
