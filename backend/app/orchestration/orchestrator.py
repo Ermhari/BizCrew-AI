@@ -9,6 +9,7 @@ from backend.app.validator.plan_validator import PlanValidator
 from backend.app.db.repositories.workflow_repo import WorkflowRepository
 from backend.app.orchestration.workflow_engine import WorkflowEngine
 from backend.app.orchestration.langgraph_workflow import DynamicWorkflowGraphBuilder
+from backend.app.orchestration.runtime import get_workflow_runtime
 from backend.app.orchestration.plan_repair import PlanRepairService
 from backend.app.registries.registry_engine import registry_engine, NoActiveToolError
 from backend.app.audit.audit_service import AuditService
@@ -35,7 +36,8 @@ class Orchestrator:
         goal: str,
         tenant_context: TenantContext,
         db: Session,
-        use_langgraph: bool = True
+        use_langgraph: Optional[bool] = None,
+        runtime: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Receives natural language goal from operator session.
@@ -229,25 +231,18 @@ class Orchestrator:
 
         wf_repo.create_tasks_with_dependencies(wf_id, validation_result.enriched_tasks)
 
-        # 7. Initiate Execution (Dynamic LangGraph by default)
+        # 7. Initiate Execution via Selected WorkflowRuntime
         wf_repo.update_workflow_status(wf_id, "RUNNING")
-        if use_langgraph:
-            exec_result = self.langgraph_builder.execute_workflow(
-                workflow_id=wf_id,
-                goal=goal,
-                enriched_tasks=validation_result.enriched_tasks,
-                selected_capabilities=selected_capabilities,
-                selected_agents=selected_agents,
-                selected_tools=selected_tools,
-                tenant_context=tenant_context,
-                db=db
-            )
-        else:
-            exec_result = self.engine.run_executable_tasks(
-                workflow_id=wf_id,
-                tenant_context=tenant_context,
-                db=db
-            )
+        rt = runtime
+        if rt is None and use_langgraph is not None:
+            rt = "langgraph" if use_langgraph else "legacy"
+
+        runtime_engine = get_workflow_runtime(rt)
+        exec_result = runtime_engine.run(
+            workflow_id=wf_id,
+            tenant_context=tenant_context,
+            db=db
+        )
         return exec_result
 
     def resume_workflow(
@@ -256,13 +251,24 @@ class Orchestrator:
         approved_tokens: Dict[str, str],
         tenant_context: TenantContext,
         db: Session,
-        use_langgraph: bool = True
+        use_langgraph: Optional[bool] = None,
+        runtime: Optional[str] = None
     ) -> Dict[str, Any]:
         """Resumes a workflow paused at WAITING_APPROVAL using validated approval tokens."""
         wf_repo = WorkflowRepository(db, tenant_context)
         workflow = wf_repo.get_workflow(workflow_id)
         if not workflow:
             raise KeyError(f"Workflow '{workflow_id}' not found.")
+
+        if workflow.status in ("CANCELLED", "FAILED", "COMPLETED"):
+            tasks = wf_repo.get_tasks(workflow_id)
+            return {
+                "status": workflow.status,
+                "workflow_id": str(workflow_id),
+                "error": f"Cannot resume workflow in terminal state '{workflow.status}'",
+                "outputs": wf_repo.get_task_outputs(workflow_id),
+                "task_states": {t.task_id: t.status for t in tasks}
+            }
 
         wf_repo.update_workflow_status(workflow_id, "RUNNING")
         AuditService.log_event(
@@ -275,18 +281,15 @@ class Orchestrator:
             step=5
         )
 
-        if use_langgraph:
-            exec_result = self.langgraph_builder.resume_workflow(
-                workflow_id=workflow_id,
-                approved_tokens=approved_tokens,
-                tenant_context=tenant_context,
-                db=db
-            )
-        else:
-            exec_result = self.engine.run_executable_tasks(
-                workflow_id=workflow_id,
-                tenant_context=tenant_context,
-                db=db,
-                approved_tokens=approved_tokens
-            )
+        rt = runtime
+        if rt is None and use_langgraph is not None:
+            rt = "langgraph" if use_langgraph else "legacy"
+
+        runtime_engine = get_workflow_runtime(rt)
+        exec_result = runtime_engine.resume(
+            workflow_id=workflow_id,
+            approved_tokens=approved_tokens,
+            tenant_context=tenant_context,
+            db=db
+        )
         return exec_result

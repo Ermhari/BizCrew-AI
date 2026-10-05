@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     MAX_TASK_RETRIES: int = Field(default=3)
     MAX_WORKFLOW_REPLANS: int = Field(default=1)
     MAX_WORKFLOW_TASKS: int = Field(default=25)
+    WORKFLOW_RUNTIME: str = Field(default="legacy")  # "legacy" | "langgraph"
 
     model_config = SettingsConfigDict(
         env_file=".env",

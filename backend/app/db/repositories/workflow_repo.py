@@ -65,6 +65,31 @@ class WorkflowRepository(BaseTenantRepository[Workflow]):
         self.db.refresh(wf)
         return wf
 
+    def create_task(
+        self,
+        workflow_id: uuid.UUID,
+        task_id: str,
+        capability_id: str,
+        agent_id: str,
+        action_class: str,
+        input_parameters: Dict[str, Any],
+        status: str = "PENDING"
+    ) -> WorkflowTask:
+        task = WorkflowTask(
+            workflow_id=workflow_id,
+            task_id=task_id,
+            business_id=self.business_id,
+            capability_id=capability_id,
+            agent_id=agent_id,
+            action_class=action_class,
+            status=status,
+            input_parameters=input_parameters
+        )
+        self.db.add(task)
+        self.db.commit()
+        self.db.refresh(task)
+        return task
+
     def create_tasks_with_dependencies(
         self,
         workflow_id: uuid.UUID,
@@ -129,7 +154,8 @@ class WorkflowRepository(BaseTenantRepository[Workflow]):
         status: str,
         error_message: Optional[str] = None,
         approved_ref: Optional[str] = None,
-        increment_retry: bool = False
+        increment_retry: bool = False,
+        retry_at: Optional[datetime] = None
     ) -> Optional[WorkflowTask]:
         task = self.get_task(workflow_id, task_id)
         if not task:
@@ -141,6 +167,8 @@ class WorkflowRepository(BaseTenantRepository[Workflow]):
             task.approved_ref = approved_ref
         if increment_retry:
             task.retry_count += 1
+        if retry_at is not None:
+            task.retry_at = retry_at
         if status == "RUNNING" and not task.started_at:
             task.started_at = datetime.now(timezone.utc)
         elif status in ("COMPLETED", "FAILED"):

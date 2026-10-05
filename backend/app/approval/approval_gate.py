@@ -131,13 +131,13 @@ class ApprovalGate:
         if not approval:
             raise ApprovalSecurityError(f"Approval '{approval_id}' not found for tenant '{tenant_context.business_id}'.")
 
-        if approval.status != "APPROVED":
-            raise ApprovalSecurityError(f"Approval gate locked: Approval status is '{approval.status}', expected 'APPROVED'.")
-
         if approval.expires_at < datetime.now(timezone.utc):
             approval.status = "EXPIRED"
             db.commit()
             raise ApprovalSecurityError(f"Approval token '{approval_id}' has expired.")
+
+        if approval.status != "APPROVED":
+            raise ApprovalSecurityError(f"Approval gate locked: Approval status is '{approval.status}', expected 'APPROVED'.")
 
         binding = repo.get_binding_by_approval_id(approval_id)
         if not binding:

@@ -122,11 +122,26 @@ class VerificationEngine:
                 expected_cnt = reported_count
                 verified_cnt = ledger_count
 
-                if output.get("verification_status") == "VERIFIED_SUCCESS" or ledger_count > 0:
+                if output.get("verification_status") == "VERIFIED_SUCCESS" or (ledger_count > 0 and ledger_count >= reported_count):
                     status = "VERIFIED_SUCCESS"
-                else:
-                    status = "VERIFIED_FAILURE"
+                elif ledger_count > 0 and ledger_count < reported_count:
+                    status = "VERIFIED_PARTIAL"
                     discrepancy = {"reported_count": reported_count, "ledger_count": ledger_count}
+                else:
+                    # Check if ambiguous or pending in provider ledger
+                    stmt_ambig = select(func.count(ProviderLedger.ledger_id)).where(
+                        and_(
+                            ProviderLedger.workflow_id == workflow_id,
+                            ProviderLedger.business_id == tenant_context.business_id,
+                            ProviderLedger.dispatch_status.in_(["UNKNOWN", "UNVERIFIED", "PENDING"])
+                        )
+                    )
+                    ambig_count = db.scalar(stmt_ambig) or 0
+                    if ambig_count > 0 or output.get("delivery_status") in ("PENDING", "UNKNOWN", "UNVERIFIED"):
+                        status = "PENDING_UNVERIFIED"
+                    else:
+                        status = "VERIFIED_FAILURE"
+                    discrepancy = {"reported_count": reported_count, "ledger_count": ledger_count, "ambig_count": ambig_count}
             else:
                 # Independent lookup into provider_ledger for direct sending tasks
                 stmt = select(func.count(ProviderLedger.ledger_id)).where(

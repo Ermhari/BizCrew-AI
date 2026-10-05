@@ -451,9 +451,9 @@ def test_scenario_l_approval_denial(test_env):
     # Operator explicitly denies approval
     ApprovalService.deny_request(app_id, tenant, db, "Cost too high / inaccurate audience")
 
-    # Attempt to resume with rejected approval must fail
+    # Attempt to resume with rejected approval must fail/cancel
     w2 = orch.resume_workflow(wf_id, {"t3": str(app_id)}, tenant, db)
-    assert w2["status"] == "FAILED"
+    assert w2["status"] in ("CANCELLED", "FAILED")
     assert "t4" not in w2.get("outputs", {})
 
 

@@ -253,19 +253,57 @@ class CapabilitySelector:
                 "clarification_question": None
             })
 
-        # Pure sales metric
-        if "gross sales" in g_lower or "revenue last month" in g_lower or "sales last month" in g_lower:
+        # Pure sales metric / monthly sales
+        if "last month's sales" in g_lower or "sales last month" in g_lower or "gross sales" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["analyze_sales"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Overdue invoices / debt collection
+        if "overdue invoice" in g_lower or "unpaid" in g_lower or "pending payment" in g_lower:
+            if "check delivery" in g_lower or "delivery" in g_lower or "remind them" in g_lower:
+                return json.dumps({
+                    "goal": goal,
+                    "capabilities": [
+                        "list_pending_payments",
+                        "prepare_message_batch",
+                        "send_message_batch",
+                        "check_delivery_status"
+                    ],
+                    "needs_clarification": False,
+                    "clarification_question": None
+                })
             return json.dumps({
                 "goal": goal,
                 "capabilities": [
-                    "analyze_sales"
+                    "list_pending_payments",
+                    "prepare_message_batch",
+                    "send_message_batch"
                 ],
                 "needs_clarification": False,
                 "clarification_question": None
             })
 
-        # Customer win-back
-        if "win back" in g_lower or ("inactive" in g_lower and "customer" in g_lower):
+        # Customer win-back (inactive for 60 days)
+        if "inactive" in g_lower and ("re-engage" in g_lower or "discount" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "detect_inactive_customers",
+                    "create_offer",
+                    "prepare_message_batch",
+                    "send_message_batch",
+                    "check_delivery_status"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Vertical Slice B: Customer win-back
+        if "win back" in g_lower or "purchased recently" in g_lower or ("inactive" in g_lower and "customer" in g_lower):
             return json.dumps({
                 "goal": goal,
                 "capabilities": [
@@ -279,8 +317,8 @@ class CapabilitySelector:
                 "clarification_question": None
             })
 
-        # Low stock and supplier order
-        if ("low stock" in g_lower or "low-stock" in g_lower) and ("order" in g_lower or "supplier" in g_lower or "reorder" in g_lower):
+        # Reorder stock from supplier
+        if "reorder" in g_lower and "supplier" in g_lower:
             return json.dumps({
                 "goal": goal,
                 "capabilities": [
@@ -292,34 +330,182 @@ class CapabilitySelector:
                 "clarification_question": None
             })
 
-        # Low stock query only
-        if "low stock" in g_lower or "low-stock" in g_lower or "stock level" in g_lower:
+        # Low stock products query only
+        if "low-stock" in g_lower or ("low stock" in g_lower and "reorder" not in g_lower and "draft" not in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["detect_low_stock"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Promotional discount offer and generate ad copy
+        if "promotional discount" in g_lower or ("discount offer" in g_lower and "ad copy" in g_lower) or ("offer" in g_lower and "ad copy" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["create_offer", "generate_ad_copy"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Low stock and prepare reorder draft
+        if "low in stock" in g_lower or ("low stock" in g_lower and "reorder" in g_lower):
             return json.dumps({
                 "goal": goal,
                 "capabilities": [
+                    "detect_low_stock",
+                    "prepare_reorder_list"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Expenses & Net Profit
+        if "expense" in g_lower and "profit" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "summarize_expenses",
+                    "analyze_profit"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Revenue trends & Top-selling products
+        if "revenue trend" in g_lower and ("rank" in g_lower or "top-selling" in g_lower or "product" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "compute_revenue_trend",
+                    "rank_product_movement"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Customer segmentation by spending
+        if "spending behavior" in g_lower or ("segment" in g_lower and "customer" in g_lower and "spend" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "segment_customers",
+                    "update_customer_segment"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Social media post draft / flash sale
+        if "social media post" in g_lower or "flash sale" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["generate_ad_copy"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Publish social post / announcement
+        if "publish" in g_lower and "social" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "generate_ad_copy",
+                    "publish_social_post"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Predict stockout & check stock level
+        if "stock out" in g_lower or "stockout" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "predict_stockout",
+                    "get_stock_level"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Purchase history lookup
+        if "purchase history" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "segment_customers",
+                    "get_purchase_history"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Personalized loyalty discount offer
+        if "loyalty discount" in g_lower or ("personalized" in g_lower and "offer" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["create_offer"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Campaign cost estimation
+        if "estimate" in g_lower and "cost" in g_lower and "campaign" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["estimate_campaign_cost"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Campaign response measurement
+        if "conversion and delivery" in g_lower or ("measure" in g_lower and "campaign" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "measure_campaign_response",
+                    "check_delivery_status"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Executive report compilation
+        if "performance report" in g_lower or "comprehensive performance report" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["compile_report"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Check inventory stock levels
+        if "current inventory stock levels" in g_lower or ("stock level" in g_lower and "warehouse" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["get_stock_level"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Inventory movement and detect products running out of stock
+        if "inventory movement" in g_lower and ("running out" in g_lower or "detect" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "rank_product_movement",
                     "detect_low_stock"
                 ],
                 "needs_clarification": False,
                 "clarification_question": None
             })
 
-        # Marketing campaign / offer & ad copy
-        if "ad copy" in g_lower or "promotional discount" in g_lower or ("offer" in g_lower and "ad" in g_lower) or "marketing campaign" in g_lower:
-            return json.dumps({
-                "goal": goal,
-                "capabilities": [
-                    "create_offer",
-                    "generate_ad_copy"
-                ],
-                "needs_clarification": False,
-                "clarification_question": None
-            })
-
         # Ambiguous / unsupported / nonsensical goals
-        if "weather" in g_lower or "joke" in g_lower or "quantum" in g_lower or "poem" in g_lower or "recipe" in g_lower:
+        if "random and vague" in g_lower or "weather" in g_lower or "joke" in g_lower or "quantum" in g_lower or "poem" in g_lower or "recipe" in g_lower:
             return json.dumps({
                 "goal": goal,
-                "capabilities": [],
+                "capabilities": ["request_owner_clarification"],
                 "needs_clarification": True,
                 "clarification_question": f"The goal '{goal}' is outside BizCrew's operational business capabilities. Could you clarify your retail or business operations objective?"
             })

@@ -130,3 +130,20 @@ class ApprovalRepository(BaseTenantRepository[Approval]):
         binding.consumed_at = datetime.now(timezone.utc)
         self.db.commit()
         return True
+
+    def sweep_expired_approvals(self) -> List[Approval]:
+        """Finds all pending approvals past their expiration time, marks them EXPIRED, and commits."""
+        now = datetime.now(timezone.utc)
+        stmt = select(Approval).where(
+            and_(
+                Approval.business_id == self.business_id,
+                Approval.status == "WAITING_APPROVAL",
+                Approval.expires_at < now
+            )
+        )
+        expired_list = list(self.db.scalars(stmt).all())
+        for app in expired_list:
+            app.status = "EXPIRED"
+        if expired_list:
+            self.db.commit()
+        return expired_list

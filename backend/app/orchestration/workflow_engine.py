@@ -47,14 +47,17 @@ class WorkflowEngine:
     VALID_TASK_TRANSITIONS = {
         "PENDING": {"READY", "WAITING_APPROVAL", "SKIPPED", "CANCELLED"},
         "READY": {"RUNNING", "WAITING_APPROVAL", "CANCELLED"},
-        "WAITING_APPROVAL": {"READY", "RUNNING", "BLOCKED", "CANCELLED"},
-        "RUNNING": {"COMPLETED", "FAILED", "RETRYING", "WAITING_APPROVAL", "CANCELLED"},
+        "WAITING_APPROVAL": {"READY", "RUNNING", "BLOCKED", "CANCELLED", "DENIED", "EXPIRED"},
+        "RUNNING": {"COMPLETED", "FAILED", "RETRYING", "WAITING_APPROVAL", "CANCELLED", "PENDING_UNVERIFIED"},
         "RETRYING": {"RUNNING", "FAILED", "BLOCKED", "CANCELLED"},
         "COMPLETED": set(),
         "FAILED": set(),
         "BLOCKED": set(),
         "SKIPPED": set(),
-        "CANCELLED": set()
+        "CANCELLED": set(),
+        "DENIED": set(),
+        "EXPIRED": set(),
+        "PENDING_UNVERIFIED": set()
     }
 
     def __init__(self):

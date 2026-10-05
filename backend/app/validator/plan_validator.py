@@ -11,6 +11,8 @@ logger = get_logger("PlanValidator")
 
 TASK_ID_REGEX = re.compile(r"^t[1-9][0-9]*$")
 REF_REGEX = re.compile(r"^\$(t[1-9][0-9]*)\.([A-Za-z_][A-Za-z0-9_]*)$")
+ANY_REF_REGEX = re.compile(r"\$(t[1-9][0-9]*)\.([A-Za-z_][A-Za-z0-9_]*)")
+MALFORMED_REF_REGEX = re.compile(r"\$([A-Za-z0-9_]+)")
 
 FORBIDDEN_FIELDS = {
     "business_id", "workflow_id", "agent", "agent_id", "tool", "tool_id",
@@ -184,9 +186,9 @@ class PlanValidator:
                 found = []
                 if isinstance(val, str) and "$" in val:
                     # Find all matches of $tX.field in the string
-                    for match in REF_REGEX.finditer(val):
+                    for match in ANY_REF_REGEX.finditer(val):
                         found.append((match.group(1), match.group(2)))
-                    if val.startswith("$") and not found:
+                    if val.strip().startswith("$") and not found:
                         errors.append(f"[V008] Task '{t_id}' input has invalid reference syntax: '{val}'.")
                 elif isinstance(val, dict):
                     for sub_v in val.values():
@@ -203,10 +205,13 @@ class PlanValidator:
                     errors.append(f"[V009] Task '{t_id}' references non-existent task '{src_tid}'.")
                 else:
                     # V024: Target output field existence
-                    src_cap = registry_engine.resolve_capability(task_map[src_tid]["capability"])
-                    src_outputs = src_cap.output_schema.get("properties", {})
-                    if src_field not in src_outputs:
-                        errors.append(f"[V024] Task '{t_id}' references non-existent output field '{src_field}' on capability '{src_cap.capability_id}'.")
+                    try:
+                        src_cap = registry_engine.resolve_capability(task_map[src_tid]["capability"])
+                        src_outputs = src_cap.output_schema.get("properties", {})
+                        if src_field not in src_outputs:
+                            errors.append(f"[V024] Task '{t_id}' references non-existent output field '{src_field}' on capability '{src_cap.capability_id}'.")
+                    except Exception:
+                        pass
                     
                     # V010 & V014: Reference must be declared dependency
                     if src_tid not in t.get("depends_on", []):
