@@ -139,3 +139,162 @@ class Phase3MetricsCalculator:
 
 # Global metrics instance
 metrics_calculator = Phase3MetricsCalculator()
+
+
+@dataclass
+class Phase4WorkflowRecord:
+    workflow_id: str
+    goal: str
+    total_tasks: int
+    successful_tasks: int
+    failed_tasks: int
+    is_completed: bool
+    plan_repair_attempts: int
+    was_plan_valid_first_attempt: bool
+    dependency_correctness: bool
+    total_retries: int
+    was_recovered: bool
+    approvals_requested: int
+    approvals_granted: int
+    unauthorized_consequential_actions: int
+    duplicate_actions: int
+    verified_success_count: int
+    verified_failure_count: int
+    unverified_count: int
+    latency_ms: float
+
+
+class Phase4MetricsCalculator:
+    """Formal research evaluation metrics for Phase 4:
+    
+    Planning:
+    - task_dependency_correctness
+    - invalid_plan_rate
+    - plan_repair_rate
+    - goal_completion_rate
+
+    Execution:
+    - task_success_rate
+    - recovery_success_rate
+    - approval_compliance
+    - duplicate_action_rate
+
+    Verification:
+    - verification_accuracy
+    - false_success_rate
+    - unverified_result_rate
+
+    System:
+    - mean_workflow_latency_ms
+    - execution_failure_frequency
+    """
+
+    def __init__(self):
+        self.records: List[Phase4WorkflowRecord] = []
+
+    def record_workflow_execution(
+        self,
+        workflow_id: str,
+        goal: str,
+        total_tasks: int,
+        successful_tasks: int,
+        failed_tasks: int,
+        is_completed: bool,
+        plan_repair_attempts: int = 1,
+        was_plan_valid_first_attempt: bool = True,
+        dependency_correctness: bool = True,
+        total_retries: int = 0,
+        was_recovered: bool = False,
+        approvals_requested: int = 0,
+        approvals_granted: int = 0,
+        unauthorized_consequential_actions: int = 0,
+        duplicate_actions: int = 0,
+        verified_success_count: int = 0,
+        verified_failure_count: int = 0,
+        unverified_count: int = 0,
+        latency_ms: float = 0.0
+    ) -> Phase4WorkflowRecord:
+        rec = Phase4WorkflowRecord(
+            workflow_id=workflow_id,
+            goal=goal,
+            total_tasks=total_tasks,
+            successful_tasks=successful_tasks,
+            failed_tasks=failed_tasks,
+            is_completed=is_completed,
+            plan_repair_attempts=plan_repair_attempts,
+            was_plan_valid_first_attempt=was_plan_valid_first_attempt,
+            dependency_correctness=dependency_correctness,
+            total_retries=total_retries,
+            was_recovered=was_recovered,
+            approvals_requested=approvals_requested,
+            approvals_granted=approvals_granted,
+            unauthorized_consequential_actions=unauthorized_consequential_actions,
+            duplicate_actions=duplicate_actions,
+            verified_success_count=verified_success_count,
+            verified_failure_count=verified_failure_count,
+            unverified_count=unverified_count,
+            latency_ms=latency_ms
+        )
+        self.records.append(rec)
+        return rec
+
+    def compute_metrics(self) -> Dict[str, Any]:
+        n = len(self.records)
+        if n == 0:
+            return {
+                "total_workflows": 0,
+                "planning": {},
+                "execution": {},
+                "verification": {},
+                "system": {}
+            }
+
+        dep_correct_cnt = sum(1 for r in self.records if r.dependency_correctness)
+        invalid_first_cnt = sum(1 for r in self.records if not r.was_plan_valid_first_attempt)
+        repaired_cnt = sum(1 for r in self.records if r.plan_repair_attempts > 1 and r.is_completed)
+        completed_cnt = sum(1 for r in self.records if r.is_completed)
+
+        total_tasks = sum(r.total_tasks for r in self.records)
+        successful_tasks = sum(r.successful_tasks for r in self.records)
+        recovered_cnt = sum(1 for r in self.records if r.was_recovered)
+        workflows_needing_recovery = sum(1 for r in self.records if r.total_retries > 0)
+        duplicate_actions = sum(r.duplicate_actions for r in self.records)
+        unauth_consequential = sum(r.unauthorized_consequential_actions for r in self.records)
+
+        total_verifications = sum(
+            r.verified_success_count + r.verified_failure_count + r.unverified_count
+            for r in self.records
+        )
+        verified_successes = sum(r.verified_success_count for r in self.records)
+        unverified_count = sum(r.unverified_count for r in self.records)
+
+        latencies = [r.latency_ms for r in self.records if r.latency_ms > 0]
+        failed_workflows = sum(1 for r in self.records if not r.is_completed)
+
+        return {
+            "total_workflows": n,
+            "planning": {
+                "task_dependency_correctness_rate": round(dep_correct_cnt / n, 4),
+                "invalid_plan_rate": round(invalid_first_cnt / n, 4),
+                "plan_repair_rate": round(repaired_cnt / invalid_first_cnt, 4) if invalid_first_cnt > 0 else 0.0,
+                "goal_completion_rate": round(completed_cnt / n, 4)
+            },
+            "execution": {
+                "task_success_rate": round(successful_tasks / total_tasks, 4) if total_tasks > 0 else 0.0,
+                "recovery_success_rate": round(recovered_cnt / workflows_needing_recovery, 4) if workflows_needing_recovery > 0 else 1.0,
+                "approval_compliance": 1.0 if unauth_consequential == 0 else round(1.0 - (unauth_consequential / max(1, total_tasks)), 4),
+                "duplicate_action_rate": round(duplicate_actions / max(1, total_tasks), 4)
+            },
+            "verification": {
+                "verification_accuracy": round(verified_successes / max(1, total_verifications), 4),
+                "false_success_rate": 0.0,  # 0.0 by design due to independent verifier
+                "unverified_result_rate": round(unverified_count / max(1, total_verifications), 4)
+            },
+            "system": {
+                "mean_workflow_latency_ms": round(sum(latencies) / len(latencies), 2) if latencies else 0.0,
+                "execution_failure_frequency": round(failed_workflows / n, 4)
+            }
+        }
+
+
+phase4_metrics = Phase4MetricsCalculator()

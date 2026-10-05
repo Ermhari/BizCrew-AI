@@ -214,3 +214,12 @@ class WorkflowRepository(BaseTenantRepository[Workflow]):
             )
         ).order_by(desc(WorkflowCheckpoint.step_number))
         return self.db.scalars(stmt).first()
+
+    def get_all_checkpoints(self, workflow_id: uuid.UUID) -> List[WorkflowCheckpoint]:
+        stmt = select(WorkflowCheckpoint).where(
+            and_(
+                WorkflowCheckpoint.workflow_id == workflow_id,
+                WorkflowCheckpoint.business_id == self.business_id
+            )
+        ).order_by(WorkflowCheckpoint.step_number.asc())
+        return list(self.db.scalars(stmt).all())

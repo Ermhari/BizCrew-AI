@@ -8,6 +8,8 @@ from backend.app.planner.capability_selector import CapabilitySelector
 from backend.app.validator.plan_validator import PlanValidator
 from backend.app.db.repositories.workflow_repo import WorkflowRepository
 from backend.app.orchestration.workflow_engine import WorkflowEngine
+from backend.app.orchestration.langgraph_workflow import DynamicWorkflowGraphBuilder
+from backend.app.orchestration.plan_repair import PlanRepairService
 from backend.app.registries.registry_engine import registry_engine, NoActiveToolError
 from backend.app.audit.audit_service import AuditService
 from backend.app.core.logging import get_logger
@@ -25,23 +27,26 @@ class Orchestrator:
         self.capability_selector = capability_selector or CapabilitySelector()
         self.validator = PlanValidator()
         self.engine = WorkflowEngine()
+        self.plan_repair = PlanRepairService(self.glm_client, self.validator)
+        self.langgraph_builder = DynamicWorkflowGraphBuilder()
 
     def submit_goal(
         self,
         goal: str,
         tenant_context: TenantContext,
-        db: Session
+        db: Session,
+        use_langgraph: bool = True
     ) -> Dict[str, Any]:
         """
         Receives natural language goal from operator session.
-        Executes Phase 3 Decision Pipeline:
+        Executes Phase 4 Decision & LangGraph Execution Pipeline:
           Goal Understanding
           → Capability Selection
           → Dynamic Agent Selection
           → Authorized Tool Selection & Permission Verification
-          → Dynamic Task / Workflow DAG Creation
+          → Dynamic Task DAG Planning & Bounded Repair (<= 2 attempts)
           → Plan Validation (with capability allow-list enforcement)
-          → Execution Runtime
+          → Dynamic LangGraph Workflow Construction & Execution
         """
         wf_repo = WorkflowRepository(db, tenant_context)
 
@@ -176,62 +181,25 @@ class Orchestrator:
             step=3
         )
 
-        # 5. Plan Generation with LLM & Validation (Constrained by selected_capabilities, Max 2 attempts)
+        # 5. Plan Generation with LLM & Validation (Bounded Plan Repair <= 2 attempts)
         wf_repo.update_workflow_status(wf_id, "PLANNING")
-        attempts = 0
-        max_attempts = 2
-        validation_result = None
-        plan_output = None
-        validation_feedback = None
+        repair_res = self.plan_repair.plan_with_bounded_repair(
+            goal=goal,
+            allowed_capabilities=selected_capabilities,
+            tenant_context=tenant_context,
+            workflow_id=wf_id,
+            db=db
+        )
+        workflow.validation_attempts = repair_res.attempts
+        db.commit()
 
-        while attempts < max_attempts:
-            attempts += 1
-            workflow.validation_attempts = attempts
-            db.commit()
-
-            plan_output, p_hash, r_hash = self.glm_client.plan_goal(
-                goal,
-                feedback=validation_feedback,
-                allowed_capabilities=selected_capabilities
-            )
-            AuditService.log_event(
-                workflow_id=wf_id,
-                event_type="PLAN_PROPOSED",
-                actor="glm_planner",
-                payload={
-                    "attempt": attempts,
-                    "task_count": len(plan_output.get("tasks", [])),
-                    "allowed_capabilities": selected_capabilities
-                },
-                tenant_context=tenant_context,
-                db=db,
-                step=4,
-                prompt_hash=p_hash,
-                response_hash=r_hash
-            )
-
-            wf_repo.update_workflow_status(wf_id, "VALIDATING")
-            validation_result = self.validator.validate_plan(
-                plan_output,
-                tenant_context,
-                allowed_capabilities=selected_capabilities
-            )
-            if validation_result.is_valid:
-                break
-            else:
-                validation_feedback = "; ".join(validation_result.errors)
-                logger.warning(
-                    f"Plan validation failed on attempt {attempts}: {validation_feedback}",
-                    extra={"workflow_id": str(wf_id), "business_id": str(tenant_context.business_id)}
-                )
-
-        if not validation_result or not validation_result.is_valid:
+        if not repair_res.is_valid:
             wf_repo.update_workflow_status(wf_id, "NEEDS_CLARIFICATION")
             AuditService.log_event(
                 workflow_id=wf_id,
                 event_type="PLAN_VALIDATION_FAILED",
                 actor="plan_validator",
-                payload={"errors": validation_result.errors if validation_result else ["Unknown error"]},
+                payload={"errors": repair_res.errors},
                 tenant_context=tenant_context,
                 db=db,
                 step=5
@@ -239,11 +207,12 @@ class Orchestrator:
             return {
                 "workflow_id": str(wf_id),
                 "status": "NEEDS_CLARIFICATION",
-                "errors": validation_result.errors if validation_result else ["Unknown error"]
+                "errors": repair_res.errors
             }
 
         # 6. Plan Validated: Save Enriched Tasks & Dependencies
-        workflow.structured_goal = plan_output
+        validation_result = repair_res.validation_result
+        workflow.structured_goal = repair_res.final_plan
         wf_repo.update_workflow_status(wf_id, "READY")
         AuditService.log_event(
             workflow_id=wf_id,
@@ -260,13 +229,25 @@ class Orchestrator:
 
         wf_repo.create_tasks_with_dependencies(wf_id, validation_result.enriched_tasks)
 
-        # 7. Initiate Execution Wave
+        # 7. Initiate Execution (Dynamic LangGraph by default)
         wf_repo.update_workflow_status(wf_id, "RUNNING")
-        exec_result = self.engine.run_executable_tasks(
-            workflow_id=wf_id,
-            tenant_context=tenant_context,
-            db=db
-        )
+        if use_langgraph:
+            exec_result = self.langgraph_builder.execute_workflow(
+                workflow_id=wf_id,
+                goal=goal,
+                enriched_tasks=validation_result.enriched_tasks,
+                selected_capabilities=selected_capabilities,
+                selected_agents=selected_agents,
+                selected_tools=selected_tools,
+                tenant_context=tenant_context,
+                db=db
+            )
+        else:
+            exec_result = self.engine.run_executable_tasks(
+                workflow_id=wf_id,
+                tenant_context=tenant_context,
+                db=db
+            )
         return exec_result
 
     def resume_workflow(
@@ -274,7 +255,8 @@ class Orchestrator:
         workflow_id: uuid.UUID,
         approved_tokens: Dict[str, str],
         tenant_context: TenantContext,
-        db: Session
+        db: Session,
+        use_langgraph: bool = True
     ) -> Dict[str, Any]:
         """Resumes a workflow paused at WAITING_APPROVAL using validated approval tokens."""
         wf_repo = WorkflowRepository(db, tenant_context)
@@ -293,10 +275,18 @@ class Orchestrator:
             step=5
         )
 
-        exec_result = self.engine.run_executable_tasks(
-            workflow_id=workflow_id,
-            tenant_context=tenant_context,
-            db=db,
-            approved_tokens=approved_tokens
-        )
+        if use_langgraph:
+            exec_result = self.langgraph_builder.resume_workflow(
+                workflow_id=workflow_id,
+                approved_tokens=approved_tokens,
+                tenant_context=tenant_context,
+                db=db
+            )
+        else:
+            exec_result = self.engine.run_executable_tasks(
+                workflow_id=workflow_id,
+                tenant_context=tenant_context,
+                db=db,
+                approved_tokens=approved_tokens
+            )
         return exec_result

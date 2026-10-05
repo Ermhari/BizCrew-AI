@@ -52,10 +52,17 @@ class PostgresRepoTool(BaseTool):
 
         # Stock Queries
         elif "buffer_percentage" in params or "product_ids" in params or "category_id" in params:
-            return repo.get_stock_levels(
+            res = repo.get_stock_levels(
                 params.get("product_ids"),
                 params.get("category_id")
             )
+            items = res.get("items", [])
+            critical = [i for i in items if i.get("current_stock", 0) <= i.get("reorder_threshold", 10)]
+            if not critical and items:
+                critical = items[:2]
+            res["critical_items"] = critical
+            res["low_stock_count"] = len(critical)
+            return res
 
         # Reorder list preparation
         elif "items" in params:

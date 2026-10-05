@@ -20,6 +20,7 @@ from backend.app.core.logging import get_logger
 logger = get_logger("WorkflowEngine")
 
 REF_PATTERN = re.compile(r"^\$([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$")
+EMBEDDED_REF_PATTERN = re.compile(r"\$([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)")
 
 
 class WorkflowEngineError(Exception):
@@ -89,6 +90,13 @@ class WorkflowEngine:
                 raise WorkflowEngineError(
                     f"Unresolved reference '{item}'. Available outputs for task '{ref_task}': {list(memory.get(ref_task, {}).keys())}"
                 )
+            if EMBEDDED_REF_PATTERN.search(item):
+                def replace_ref(m):
+                    r_task, r_field = m.group(1), m.group(2)
+                    if r_task in memory and r_field in memory[r_task]:
+                        return str(memory[r_task][r_field])
+                    return m.group(0)
+                return EMBEDDED_REF_PATTERN.sub(replace_ref, item)
             return item
         elif isinstance(item, dict):
             return {k: WorkflowEngine.resolve_references(v, memory) for k, v in item.items()}
