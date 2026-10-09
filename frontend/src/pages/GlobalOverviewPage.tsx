@@ -218,7 +218,91 @@ export const GlobalOverviewPage: React.FC<GlobalOverviewPageProps> = ({
 
 
       {/* =========================================================================
-          SECTION 1: Needs your attention (3 Columns)
+          SECTION 1: Today at a glance (3 Columns)
+          ========================================================================= */}
+      <section aria-labelledby="today-glance-heading" className="space-y-3.5">
+        <div className="flex items-center gap-2">
+          <h2 id="today-glance-heading" className="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
+            Today at a glance
+          </h2>
+          <span className="text-xs text-gray-500 font-normal ml-1 hidden sm:inline">
+            Key numbers from your connected systems.
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Card 1: Sales */}
+          <div
+            onClick={onNavigateToFinance}
+            className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-gray-200 hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="w-12 h-12 rounded-full bg-[#dcfce7] text-[#16a34a] font-bold text-xl flex items-center justify-center shrink-0">
+              ₹
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-gray-500">Sales</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-0.5 transition-transform" />
+              </div>
+              <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+                ₹48,240
+              </div>
+              <div className="text-[11px] sm:text-xs text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>+6.4% compared to yesterday</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Customers */}
+          <div
+            onClick={onNavigateToCustomers}
+            className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-gray-200 hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="w-12 h-12 rounded-full bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center shrink-0">
+              <User className="w-6 h-6 text-[#0284c7]" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-gray-500">Customers</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-0.5 transition-transform" />
+              </div>
+              <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+                24
+              </div>
+              <div className="text-[11px] sm:text-xs text-gray-500 font-normal mt-0.5">
+                Active store purchases recorded today
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: Pending Actions */}
+          <div
+            onClick={onNavigateToApprovals}
+            className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-gray-200 hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div className="w-12 h-12 rounded-full bg-[#fef3c7] text-[#d97706] flex items-center justify-center shrink-0">
+              <FileText className="w-6 h-6 text-[#d97706]" />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-gray-500">Pending Actions</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-0.5 transition-transform" />
+              </div>
+              <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+                8
+              </div>
+              <div className="text-[11px] sm:text-xs text-gray-500 font-normal mt-0.5">
+                Require your approval or attention
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* =========================================================================
+          SECTION 2: Needs your attention (3 Columns)
           ========================================================================= */}
       <section aria-labelledby="needs-attention-heading" className="space-y-3.5">
         <div className="flex items-center justify-between">
@@ -367,90 +451,6 @@ export const GlobalOverviewPage: React.FC<GlobalOverviewPageProps> = ({
                   View campaign
                 </button>
               )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-      {/* =========================================================================
-          SECTION 2: Today at a glance (3 Columns)
-          ========================================================================= */}
-      <section aria-labelledby="today-glance-heading" className="space-y-3.5">
-        <div className="flex items-center gap-2">
-          <h2 id="today-glance-heading" className="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
-            Today at a glance
-          </h2>
-          <span className="text-xs text-gray-500 font-normal ml-1 hidden sm:inline">
-            Key numbers from your connected systems.
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Card 1: Sales */}
-          <div
-            onClick={onNavigateToFinance}
-            className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-gray-200 hover:shadow-sm transition-all cursor-pointer group"
-          >
-            <div className="w-12 h-12 rounded-full bg-[#dcfce7] text-[#16a34a] font-bold text-xl flex items-center justify-center shrink-0">
-              ₹
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-500">Sales</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-0.5 transition-transform" />
-              </div>
-              <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
-                ₹48,240
-              </div>
-              <div className="text-[11px] sm:text-xs text-emerald-600 font-semibold mt-0.5 flex items-center gap-1">
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>+6.4% compared to yesterday</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Customers */}
-          <div
-            onClick={onNavigateToCustomers}
-            className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-gray-200 hover:shadow-sm transition-all cursor-pointer group"
-          >
-            <div className="w-12 h-12 rounded-full bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center shrink-0">
-              <User className="w-6 h-6 text-[#0284c7]" />
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-500">Customers</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-0.5 transition-transform" />
-              </div>
-              <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
-                24
-              </div>
-              <div className="text-[11px] sm:text-xs text-gray-500 font-normal mt-0.5">
-                Active store purchases recorded today
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Pending Actions */}
-          <div
-            onClick={onNavigateToApprovals}
-            className="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-4 hover:border-gray-200 hover:shadow-sm transition-all cursor-pointer group"
-          >
-            <div className="w-12 h-12 rounded-full bg-[#fef3c7] text-[#d97706] flex items-center justify-center shrink-0">
-              <FileText className="w-6 h-6 text-[#d97706]" />
-            </div>
-            <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-500">Pending Actions</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-0.5 transition-transform" />
-              </div>
-              <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
-                8
-              </div>
-              <div className="text-[11px] sm:text-xs text-gray-500 font-normal mt-0.5">
-                Require your approval or attention
-              </div>
             </div>
           </div>
         </div>
