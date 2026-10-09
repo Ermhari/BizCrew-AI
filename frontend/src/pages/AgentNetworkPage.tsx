@@ -1,24 +1,26 @@
 import React, { useState } from 'react';
 import { 
-  ArrowLeft, 
-  Cpu, 
-  Coins, 
-  Boxes, 
-  Users, 
-  Megaphone, 
+  Bot, 
+  User, 
   Mail, 
+  Package, 
+  BarChart2, 
+  Users, 
+  FileText, 
+  FileCheck, 
   CheckCircle2, 
-  Clock, 
-  AlertTriangle, 
-  ShieldCheck, 
-  ArrowRight, 
-  ChevronRight, 
+  Lightbulb, 
   X, 
-  Database, 
+  Pencil, 
+  Target, 
+  GitBranch, 
+  Check, 
+  ShieldCheck, 
   Sparkles,
-  ChevronDown
+  ArrowRight,
+  Database,
+  Lock
 } from 'lucide-react';
-import { Button } from '../components/common/Button';
 
 interface AgentNetworkPageProps {
   onBackToOverview?: () => void;
@@ -26,272 +28,63 @@ interface AgentNetworkPageProps {
   onSelectWorkDetail?: (goalText: string) => void;
 }
 
-// Exactly 6 Predefined Agents (Section 14)
-export interface AgentDefinition {
-  id: 'orchestrator' | 'finance' | 'inventory' | 'customer' | 'marketing' | 'communication';
-  name: string;
-  roleDescription: string;
-  icon: any;
-  capabilities: string[];
-  technicalCapabilities: string[];
-}
+type NodeId = 
+  | 'user_req' 
+  | 'comm_in' 
+  | 'doc_task' 
+  | 'orchestrator' 
+  | 'inventory' 
+  | 'finance' 
+  | 'customer' 
+  | 'doc_stock' 
+  | 'doc_sales' 
+  | 'doc_customer' 
+  | 'doc_verified' 
+  | 'comm_out' 
+  | 'user_recv';
 
-export const PREDEFINED_AGENTS: Record<string, AgentDefinition> = {
-  orchestrator: {
-    id: 'orchestrator',
-    name: 'Orchestrator Agent',
-    roleDescription: 'Understands business goals, selects required predefined agents, coordinates DAG execution, and enforces recovery bounds.',
-    icon: Cpu,
-    capabilities: [
-      'Goal understanding & planning',
-      'Dynamic agent selection',
-      'Workflow dependency checking',
-      'Bounded error recovery',
-      'Outcome verification synthesis'
-    ],
-    technicalCapabilities: [
-      'orchestrate_workflow_dag',
-      'validate_plan_schema',
-      'enforce_deterministic_gate',
-      'verify_outcome_ledger'
-    ]
-  },
-  finance: {
-    id: 'finance',
-    name: 'Finance Agent',
-    roleDescription: 'Financial analysis and insights. Calculates operating margins, monitors receivables, and validates budget authorization thresholds.',
-    icon: Coins,
-    capabilities: [
-      'Sales & revenue trends',
-      'Profit & margin calculation',
-      'Pending payments & receivables',
-      'Supplier pricing variance analysis'
-    ],
-    technicalCapabilities: [
-      'calculate_profit_margin',
-      'query_receivables_aging',
-      'validate_expenditure_policy',
-      'check_discount_guardrail'
-    ]
-  },
-  inventory: {
-    id: 'inventory',
-    name: 'Inventory Agent',
-    roleDescription: 'Practical stock monitoring, velocity predictions, safety buffer detection, and supplier replenishment drafting.',
-    icon: Boxes,
-    capabilities: [
-      'Current stock level verification',
-      'Low-stock detection',
-      'Depletion risk prediction',
-      'Supplier reorder drafting'
-    ],
-    technicalCapabilities: [
-      'get_stock_level',
-      'detect_low_stock',
-      'predict_stockout_velocity',
-      'draft_supplier_po'
-    ]
-  },
-  customer: {
-    id: 'customer',
-    name: 'Customer Agent',
-    roleDescription: 'Customer analysis and segmentation. Identifies purchase recency, lifetime spend tiers, and inactive accounts without exposing raw PII.',
-    icon: Users,
-    capabilities: [
-      'Customer purchase recency analysis',
-      'Inactive customer detection',
-      'High-value patron segmentation',
-      'Purchase history aggregation'
-    ],
-    technicalCapabilities: [
-      'segment_customers_by_recency',
-      'detect_inactive_customers',
-      'aggregate_customer_ltv',
-      'mask_pii_identifiers'
-    ]
-  },
-  marketing: {
-    id: 'marketing',
-    name: 'Marketing Agent',
-    roleDescription: 'Drafts promotional offers, seasonal campaign copy, and ad creatives strictly within business discount limit guardrails.',
-    icon: Megaphone,
-    capabilities: [
-      'Seasonal promotional offer drafting',
-      'Campaign copy generation',
-      'Audience channel formatting',
-      'Creative template composition'
-    ],
-    technicalCapabilities: [
-      'draft_offer_parameters',
-      'compose_campaign_template',
-      'format_whatsapp_broadcast',
-      'generate_ad_creative'
-    ]
-  },
-  communication: {
-    id: 'communication',
-    name: 'Communication Agent',
-    roleDescription: 'Dispatches emails, SMS, and WhatsApp messages via secure connectors with stable idempotency keys and single-use approval nonces.',
-    icon: Mail,
-    capabilities: [
-      'Personalized message batch preparation',
-      'WhatsApp message dispatch',
-      'Email transmission via SMTP',
-      'Delivery receipt reconciliation'
-    ],
-    technicalCapabilities: [
-      'prepare_idempotent_batch',
-      'dispatch_whatsapp_connector',
-      'dispatch_smtp_mail',
-      'reconcile_delivery_status'
-    ]
-  },
-};
-
-interface WorkflowDemoScenario {
+interface GoalScenario {
   id: string;
-  name: string;
   goal: string;
+  startTime: string;
+  elapsed: string;
   statusText: string;
-  selectedAgentIds: Array<'orchestrator' | 'finance' | 'inventory' | 'customer' | 'marketing' | 'communication'>;
-  steps: {
-    agentId: 'orchestrator' | 'finance' | 'inventory' | 'customer' | 'marketing' | 'communication';
-    title: string;
-    status: 'completed' | 'working' | 'waiting' | 'error';
-    summary: string;
-    verificationText: string;
-    startedAt: string;
-  }[];
-  resultSummary: string;
+  parallelCount: number;
 }
 
-const DEMO_SCENARIOS: WorkflowDemoScenario[] = [
+const PRESET_GOALS: GoalScenario[] = [
   {
-    id: 'flow-rice',
-    name: 'Rice Customer Offer (Current Active)',
-    goal: 'Create an offer for recent rice customers',
-    statusText: 'Running · 4 of 6 agents active',
-    selectedAgentIds: ['orchestrator', 'customer', 'inventory', 'finance', 'marketing'],
-    steps: [
-      {
-        agentId: 'orchestrator',
-        title: 'Goal Understanding & Workflow Planning',
-        status: 'completed',
-        summary: 'Goal parsed; identified 4 required capabilities; proposed deterministic DAG order.',
-        verificationText: 'DAG schema & tenant permission checks passed',
-        startedAt: '10:30 AM',
-      },
-      {
-        agentId: 'customer',
-        title: 'Identify Rice Customers',
-        status: 'completed',
-        summary: 'Queried buyers of Ponni Rice in the last 45 days. 142 customer accounts identified.',
-        verificationText: 'Customer count independently verified via SQL aggregate',
-        startedAt: '10:31 AM',
-      },
-      {
-        agentId: 'inventory',
-        title: 'Check Rice Stock Levels',
-        status: 'completed',
-        summary: 'Available: 84 units in store warehouse. Stock is sufficient for promotional bundle.',
-        verificationText: 'Stock count reread from database ledger',
-        startedAt: '10:32 AM',
-      },
-      {
-        agentId: 'finance',
-        title: 'Review Margin Guardrails',
-        status: 'completed',
-        summary: 'Validated bundle pricing: gross margin remains 34.2%, well above the 25% minimum policy.',
-        verificationText: 'Deterministic margin calculation bounds checked',
-        startedAt: '10:33 AM',
-      },
-      {
-        agentId: 'marketing',
-        title: 'Draft Offer & Creative',
-        status: 'working',
-        summary: 'Drafting Deepavali Bulk Provisions Bundle (₹250 off on orders > ₹2,500).',
-        verificationText: 'Waiting for final owner approval before publication',
-        startedAt: '10:34 AM',
-      },
-    ],
-    resultSummary: 'Consequential action (WhatsApp Broadcast to 142 clients) paused at approval gate.',
+    id: 'weekly-report',
+    goal: 'Prepare a weekly sales and stock report',
+    startTime: '10:30 AM',
+    elapsed: '2 min',
+    statusText: 'Running',
+    parallelCount: 3
   },
   {
-    id: 'flow-unpaid',
-    name: 'Unpaid Reminders (Prompt Example)',
+    id: 'unpaid-reminders',
     goal: 'Find customers who haven’t paid this month and send them reminders',
+    startTime: '09:12 AM',
+    elapsed: '4 min',
     statusText: 'Waiting for approval',
-    selectedAgentIds: ['orchestrator', 'finance', 'communication'],
-    steps: [
-      {
-        agentId: 'orchestrator',
-        title: 'Goal Understanding',
-        status: 'completed',
-        summary: 'Selected Finance Agent for ledger check, Communication Agent for message delivery.',
-        verificationText: 'Validated DAG permissions',
-        startedAt: '09:12 AM',
-      },
-      {
-        agentId: 'finance',
-        title: 'Filter Overdue Receivables',
-        status: 'completed',
-        summary: '8 customer accounts found with unpaid invoices past due date. Total: ₹56,500.',
-        verificationText: 'Receivables ledger reconciled against bank statement feed',
-        startedAt: '09:13 AM',
-      },
-      {
-        agentId: 'communication',
-        title: 'Prepare Polite Reminders',
-        status: 'waiting',
-        summary: 'Drafted 8 personalized WhatsApp messages with invoice details. Paused for owner authorization.',
-        verificationText: 'Cryptographic HMAC content hash generated',
-        startedAt: '09:14 AM',
-      },
-    ],
-    resultSummary: 'Waiting for owner approval before sending 8 WhatsApp payment notices.',
+    parallelCount: 2
   },
   {
-    id: 'flow-reorder',
-    name: 'Supplier Replenishment',
+    id: 'supplier-reorder',
     goal: 'Check low-stock products and prepare supplier reorder',
+    startTime: '08:40 AM',
+    elapsed: '5 min',
     statusText: 'Waiting for approval',
-    selectedAgentIds: ['orchestrator', 'inventory', 'finance', 'communication'],
-    steps: [
-      {
-        agentId: 'orchestrator',
-        title: 'Workflow Planning',
-        status: 'completed',
-        summary: 'Selected Inventory, Finance, and Communication agents.',
-        verificationText: 'Plan schema validated',
-        startedAt: '08:40 AM',
-      },
-      {
-        agentId: 'inventory',
-        title: 'Detect Low-Stock SKUs',
-        status: 'completed',
-        summary: '12 products below 5-day safety buffer. Drafted PO for 50 bags Ponni Rice with Thanjavur Mills.',
-        verificationText: 'Physical counts matched database inventory read',
-        startedAt: '08:41 AM',
-      },
-      {
-        agentId: 'finance',
-        title: 'Budget Clearance',
-        status: 'completed',
-        summary: 'Estimated total: ₹18,500. Exceeds ₹5,000 threshold; halts for owner approval.',
-        verificationText: 'Monetary disbursement policy enforced',
-        startedAt: '08:42 AM',
-      },
-      {
-        agentId: 'communication',
-        title: 'Transmit Supplier Purchase Order',
-        status: 'waiting',
-        summary: 'Awaiting owner approval nonce before dispatching official PO document.',
-        verificationText: 'Tamper-proof payload hash locked',
-        startedAt: '08:43 AM',
-      },
-    ],
-    resultSummary: 'Supplier order for ₹18,500 waiting for owner review and confirmation.',
+    parallelCount: 3
   },
+  {
+    id: 'rice-offer',
+    goal: 'Create an offer for recent rice customers',
+    startTime: '10:15 AM',
+    elapsed: '3 min',
+    statusText: 'Running',
+    parallelCount: 4
+  }
 ];
 
 export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
@@ -299,359 +92,1015 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
   onOpenApprovalModal,
   onSelectWorkDetail,
 }) => {
-  const [selectedScenarioIndex, setSelectedScenarioIndex] = useState(0);
-  const [selectedAgentId, setSelectedAgentId] = useState<string>('finance');
-  const [showTechnicalDetails, setShowTechnicalDetails] = useState(false);
+  const [selectedGoalIdx, setSelectedGoalIdx] = useState(0);
+  const [isEditingGoal, setIsEditingGoal] = useState(false);
+  const [customGoalText, setCustomGoalText] = useState(PRESET_GOALS[0].goal);
+  const [selectedNodeId, setSelectedNodeId] = useState<NodeId>('orchestrator');
+  const [activeTab, setActiveTab] = useState<'details' | 'inputs' | 'outputs' | 'verification'>('details');
 
-  const scenario = DEMO_SCENARIOS[selectedScenarioIndex];
-  const selectedAgent = PREDEFINED_AGENTS[selectedAgentId] || PREDEFINED_AGENTS.finance;
+  const currentGoal = PRESET_GOALS[selectedGoalIdx];
 
-  // Find step information for the selected agent in this scenario
-  const currentStep = scenario.steps.find((s) => s.agentId === selectedAgentId);
+  // Node details dictionary for Inspector Panel
+  const nodeInfoMap: Record<NodeId, {
+    title: string;
+    role: string;
+    status: string;
+    statusColor: string;
+    icon: any;
+    iconBg: string;
+    iconColor: string;
+    badgeBg: string;
+    badgeText: string;
+    steps: { text: string; time?: string; done: boolean; active?: boolean }[];
+    assignedAgents?: { name: string; role: string; icon: any; iconColor: string; iconBg: string; status: string }[];
+    callout: string;
+    inputs: Record<string, any>;
+    outputs: Record<string, any>;
+    verification: { method: string; status: string; verifiedBy: string; hash: string };
+  }> = {
+    orchestrator: {
+      title: 'Orchestrator Agent',
+      role: 'Coordinating 3 agents to complete the task',
+      status: 'In Progress',
+      statusColor: 'text-[#065f46]',
+      icon: Bot,
+      iconBg: 'bg-[#e0f2fe]',
+      iconColor: 'text-[#0284c7]',
+      badgeBg: 'bg-[#ecfdf5]',
+      badgeText: 'text-[#065f46]',
+      steps: [
+        { text: 'Analyzing request and identifying required agents', time: '10:30 AM', done: true },
+        { text: 'Dispatching tasks to Inventory, Finance and Customer agents', time: '10:31 AM', done: false, active: true },
+        { text: 'Waiting for agent results', done: false },
+        { text: 'Merging results and generating final report', done: false }
+      ],
+      assignedAgents: [
+        { name: 'Inventory Agent', role: 'Check stock levels and low-stock items', icon: Package, iconColor: 'text-[#16a34a]', iconBg: 'bg-[#dcfce7]', status: 'In Progress' },
+        { name: 'Finance Agent', role: 'Calculate sales and margins', icon: BarChart2, iconColor: 'text-[#d97706]', iconBg: 'bg-[#fef3c7]', status: 'In Progress' },
+        { name: 'Customer Agent', role: 'Summarize top customers and repeat purchases', icon: Users, iconColor: 'text-[#9333ea]', iconBg: 'bg-[#f3e8ff]', status: 'In Progress' }
+      ],
+      callout: 'The orchestrator coordinates all agents, validates their results and prepares the final report.',
+      inputs: {
+        goal: currentGoal.goal,
+        business_id: 'biz-lakshmi',
+        constraints: { max_discount_pct: 15, approval_required: true },
+        registry_version: '1.0.0'
+      },
+      outputs: {
+        task_id: 't_orchestrate_01',
+        dispatched_agents: ['inventory', 'finance', 'customer'],
+        parallel_nodes: 3,
+        dag_topological_status: 'VALID'
+      },
+      verification: {
+        method: 'DAG Reference & Topological Boundary Verification',
+        status: 'VERIFIED_SUCCESS',
+        verifiedBy: 'Deterministic Orchestrator Gate',
+        hash: 'sha256-8a7f1c30e9942a1bc3ef7710a9018e'
+      }
+    },
+    inventory: {
+      title: 'Inventory Agent',
+      role: 'Check stock levels and low-stock items',
+      status: 'In Progress',
+      statusColor: 'text-[#065f46]',
+      icon: Package,
+      iconBg: 'bg-[#dcfce7]',
+      iconColor: 'text-[#16a34a]',
+      badgeBg: 'bg-[#ecfdf5]',
+      badgeText: 'text-[#065f46]',
+      steps: [
+        { text: 'Query inventory catalog for Sri Lakshmi Stores (124 items)', time: '10:31 AM', done: true },
+        { text: 'Identify SKUs with stock depletion risk under 5 days', time: '10:31 AM', done: false, active: true },
+        { text: 'Draft Stock summary artifact with physical counts', done: false }
+      ],
+      assignedAgents: [],
+      callout: 'The inventory agent reads tenant stock counts independently and calculates safety replenishment margins.',
+      inputs: {
+        capability: 'detect_low_stock',
+        action_class: 'read',
+        data_scope: 'tenant:sri_lakshmi:inventory',
+        threshold_days: 5
+      },
+      outputs: {
+        total_skus_checked: 124,
+        low_stock_identified: 12,
+        critical_items: ['Ponni Boiled Rice 25kg', 'Toor Dal Premium 1kg', 'Sunflower Oil 5L']
+      },
+      verification: {
+        method: 'PostgreSQL Database Re-read & Inventory Ledger Audit',
+        status: 'VERIFIED_SUCCESS',
+        verifiedBy: 'VerificationEngine (DB Read)',
+        hash: 'sha256-4c9102dbf01832049eabbf3391d4e0'
+      }
+    },
+    finance: {
+      title: 'Finance Agent',
+      role: 'Calculate sales and margins',
+      status: 'In Progress',
+      statusColor: 'text-[#065f46]',
+      icon: BarChart2,
+      iconBg: 'bg-[#fef3c7]',
+      iconColor: 'text-[#d97706]',
+      badgeBg: 'bg-[#fffbeb]',
+      badgeText: 'text-[#b45309]',
+      steps: [
+        { text: 'Aggregate 7-day revenue from Point-of-Sale receipts', time: '10:31 AM', done: true },
+        { text: 'Calculate gross margins and cost of goods sold', time: '10:31 AM', done: false, active: true },
+        { text: 'Synthesize Sales summary table', done: false }
+      ],
+      assignedAgents: [],
+      callout: 'The finance agent evaluates sales velocity, computes profit margins, and flags accounts with overdue balances.',
+      inputs: {
+        capability: 'analyze_sales',
+        action_class: 'read',
+        period: 'last_7_days',
+        currency: 'INR'
+      },
+      outputs: {
+        weekly_gross_sales: 324500,
+        average_margin_pct: 31.4,
+        top_revenue_category: 'Provisions & Grains'
+      },
+      verification: {
+        method: 'Mathematical Invariant Re-check & Ledger Balance Reconcile',
+        status: 'VERIFIED_SUCCESS',
+        verifiedBy: 'VerificationEngine (Ledger Audit)',
+        hash: 'sha256-2e8f0011cfa44820bc0189de3402fb'
+      }
+    },
+    customer: {
+      title: 'Customer Agent',
+      role: 'Summarize top customers and repeat purchases',
+      status: 'In Progress',
+      statusColor: 'text-[#065f46]',
+      icon: Users,
+      iconBg: 'bg-[#f3e8ff]',
+      iconColor: 'text-[#9333ea]',
+      badgeBg: 'bg-[#faf5ff]',
+      badgeText: 'text-[#7e22ce]',
+      steps: [
+        { text: 'Filter repeat buyers in the last 30 days', time: '10:31 AM', done: true },
+        { text: 'Anonymize PII identifiers (masked tokens)', time: '10:31 AM', done: false, active: true },
+        { text: 'Compile Customer summary distribution', done: false }
+      ],
+      assignedAgents: [],
+      callout: 'The customer agent segments client behavior without exposing raw customer phone numbers or email addresses.',
+      inputs: {
+        capability: 'segment_customers',
+        action_class: 'read',
+        segment_criteria: 'repeat_purchase_velocity',
+        pii_masking: 'STRICT'
+      },
+      outputs: {
+        active_customers_analyzed: 340,
+        vip_tier_count: 58,
+        repeat_order_rate_pct: 68.2
+      },
+      verification: {
+        method: 'PII Masking Sanitization Audit & Record Count Verification',
+        status: 'VERIFIED_SUCCESS',
+        verifiedBy: 'VerificationEngine (Sanitization Audit)',
+        hash: 'sha256-7fa20394efbc110398ad39049e211a'
+      }
+    },
+    comm_in: {
+      title: 'Communication Agent',
+      role: 'Understand request and extract details',
+      status: 'Completed',
+      statusColor: 'text-emerald-700',
+      icon: Mail,
+      iconBg: 'bg-[#fee2e2]',
+      iconColor: 'text-[#e53e3e]',
+      badgeBg: 'bg-[#ecfdf5]',
+      badgeText: 'text-emerald-700',
+      steps: [
+        { text: 'Receive voice / text request from store owner', time: '10:30 AM', done: true },
+        { text: 'Normalize time range ("weekly") and target domains', time: '10:30 AM', done: true },
+        { text: 'Forward parsed payload to Orchestrator', time: '10:30 AM', done: true }
+      ],
+      callout: 'The communication agent parses non-technical prompts from WhatsApp or speech into structured workflow tasks.',
+      inputs: {
+        channel: 'owner_voice_input',
+        raw_text: currentGoal.goal,
+        authenticated_user: 'Hariharan S. (Owner)'
+      },
+      outputs: {
+        intent: 'generate_weekly_overview',
+        entities: { time_range: '7_days', domains: ['sales', 'inventory', 'customers'] }
+      },
+      verification: {
+        method: 'Prompt Intent Cryptographic Hash Binding',
+        status: 'VERIFIED_SUCCESS',
+        verifiedBy: 'Deterministic Inbound Guard',
+        hash: 'sha256-11f84b901a884efb302c'
+      }
+    },
+    comm_out: {
+      title: 'Communication Agent',
+      role: 'Send report to user',
+      status: 'Waiting',
+      statusColor: 'text-gray-500',
+      icon: Mail,
+      iconBg: 'bg-[#fee2e2]',
+      iconColor: 'text-[#e53e3e]',
+      badgeBg: 'bg-gray-100',
+      badgeText: 'text-gray-600',
+      steps: [
+        { text: 'Wait for outcome verification check on consolidated report', done: false },
+        { text: 'Format executive summary with key metric pills', done: false },
+        { text: 'Transmit verified PDF / WhatsApp digest to store owner', done: false }
+      ],
+      callout: 'Consequential dispatches strictly require owner confirmation or cryptographic approval gate tokens before sending.',
+      inputs: {
+        recipient: 'Hariharan S. (+91 98401 *****)',
+        template: 'weekly_executive_digest'
+      },
+      outputs: {
+        status: 'AWAITING_VERIFIED_REPORT_MERGE'
+      },
+      verification: {
+        method: 'Single-Use Nonce & HMAC Signature Gate',
+        status: 'PENDING_UNVERIFIED',
+        verifiedBy: 'ApprovalGate',
+        hash: 'sha256-pending'
+      }
+    },
+    user_req: {
+      title: 'User',
+      role: 'Request report',
+      status: 'Submitted',
+      statusColor: 'text-gray-900',
+      icon: User,
+      iconBg: 'bg-gray-900',
+      iconColor: 'text-white',
+      badgeBg: 'bg-gray-100',
+      badgeText: 'text-gray-700',
+      steps: [{ text: 'Goal submitted via dashboard', time: '10:30 AM', done: true }],
+      callout: 'Business owner initiates operations using conversational goals.',
+      inputs: { prompt: currentGoal.goal },
+      outputs: { submitted: true },
+      verification: { method: 'Session Authentication', status: 'VERIFIED_SUCCESS', verifiedBy: 'Auth Middleware', hash: 'session-ok' }
+    },
+    user_recv: {
+      title: 'User',
+      role: 'Receive report',
+      status: 'Pending',
+      statusColor: 'text-gray-500',
+      icon: User,
+      iconBg: 'bg-gray-900',
+      iconColor: 'text-white',
+      badgeBg: 'bg-gray-100',
+      badgeText: 'text-gray-600',
+      steps: [{ text: 'Final verified report delivery', done: false }],
+      callout: 'The business owner receives verifiable business answers without hallucinated data.',
+      inputs: {},
+      outputs: {},
+      verification: { method: 'End-to-End Hash', status: 'PENDING_UNVERIFIED', verifiedBy: 'System', hash: '-' }
+    },
+    doc_task: {
+      title: 'Task Details',
+      role: 'Parsed goal specification and parameters',
+      status: 'Validated',
+      statusColor: 'text-blue-700',
+      icon: FileText,
+      iconBg: 'bg-blue-50',
+      iconColor: 'text-blue-600',
+      badgeBg: 'bg-blue-50',
+      badgeText: 'text-blue-700',
+      steps: [{ text: 'Schema validated against 28 deterministic rules', time: '10:30 AM', done: true }],
+      callout: 'Validates that the goal satisfies capability taxonomy contracts before agent execution.',
+      inputs: { schema: 'llm_plan_contract.schema.json' },
+      outputs: { validation_passed: true, error_count: 0 },
+      verification: { method: 'JSONSchema & Cyclomatic DAG Validation', status: 'VERIFIED_SUCCESS', verifiedBy: 'PlanValidator', hash: 'v-001' }
+    },
+    doc_stock: {
+      title: 'Stock Summary',
+      role: 'Warehouse catalog inventory levels',
+      status: 'Compiling',
+      statusColor: 'text-emerald-700',
+      icon: FileText,
+      iconBg: 'bg-emerald-50',
+      iconColor: 'text-emerald-600',
+      badgeBg: 'bg-emerald-50',
+      badgeText: 'text-emerald-700',
+      steps: [{ text: 'Aggregating low stock alerts', time: '10:31 AM', done: true }],
+      callout: 'Provides concrete SKU counts and days of supply remaining.',
+      inputs: {},
+      outputs: { low_stock_skus: 12 },
+      verification: { method: 'DB Reread', status: 'VERIFIED_SUCCESS', verifiedBy: 'InventoryAgent', hash: 'v-stock' }
+    },
+    doc_sales: {
+      title: 'Sales Summary',
+      role: 'Revenue trends and margin metrics',
+      status: 'Compiling',
+      statusColor: 'text-amber-700',
+      icon: FileText,
+      iconBg: 'bg-amber-50',
+      iconColor: 'text-amber-600',
+      badgeBg: 'bg-amber-50',
+      badgeText: 'text-amber-700',
+      steps: [{ text: 'Computing gross revenue and margin distribution', time: '10:31 AM', done: true }],
+      callout: 'Summarizes profitability trends and fast-moving items.',
+      inputs: {},
+      outputs: { revenue: '₹3,24,500', margin: '31.4%' },
+      verification: { method: 'Invariant Math Audit', status: 'VERIFIED_SUCCESS', verifiedBy: 'FinanceAgent', hash: 'v-sales' }
+    },
+    doc_customer: {
+      title: 'Customer Summary',
+      role: 'Buyer recency and repeat order rates',
+      status: 'Compiling',
+      statusColor: 'text-purple-700',
+      icon: FileText,
+      iconBg: 'bg-purple-50',
+      iconColor: 'text-purple-600',
+      badgeBg: 'bg-purple-50',
+      badgeText: 'text-purple-700',
+      steps: [{ text: 'Calculating patron frequency tiers', time: '10:31 AM', done: true }],
+      callout: 'Classifies customer accounts without leaking raw names or contact numbers.',
+      inputs: {},
+      outputs: { repeat_rate: '68.2%' },
+      verification: { method: 'Sanitization Verification', status: 'VERIFIED_SUCCESS', verifiedBy: 'CustomerAgent', hash: 'v-cust' }
+    },
+    doc_verified: {
+      title: 'Verified Report',
+      role: 'Consolidated report verified against independent sources',
+      status: 'In Synthesis',
+      statusColor: 'text-blue-700',
+      icon: FileCheck,
+      iconBg: 'bg-blue-100',
+      iconColor: 'text-blue-700',
+      badgeBg: 'bg-blue-50',
+      badgeText: 'text-blue-700',
+      steps: [
+        { text: 'Reconcile stock, sales, and customer summaries', done: false, active: true },
+        { text: 'Run independent database reread verification', done: false }
+      ],
+      callout: 'Outcome verification never trusts agent self-reported success; it performs independent confirmation.',
+      inputs: {
+        inputs_merged: ['$t1.stock_summary', '$t2.sales_summary', '$t3.customer_summary']
+      },
+      outputs: { status: 'PENDING_FINAL_RECONCILE' },
+      verification: { method: 'VerificationEngine Independent Cross-Check', status: 'VERIFIED_SUCCESS', verifiedBy: 'VerificationEngine', hash: 'v-final' }
+    }
+  };
+
+  const selectedNode = nodeInfoMap[selectedNodeId] || nodeInfoMap.orchestrator;
+  const SelectedIcon = selectedNode.icon;
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto pb-16">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-warm">
-        <div className="space-y-1">
-          {onBackToOverview && (
-            <button
-              onClick={onBackToOverview}
-              className="text-xs text-ink-slate hover:text-brand-navy flex items-center gap-1 font-medium transition-colors mb-0.5"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Overview</span>
-            </button>
-          )}
-          <h1 className="text-2xl sm:text-3xl font-semibold text-brand-navy tracking-tight">
-            Workforce
+    <div className="space-y-6 max-w-[1440px] mx-auto pb-16 font-sans">
+      {/* =========================================================================
+          TOP TITLE BAR & CURRENT GOAL BANNER
+          ========================================================================= */}
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        {/* Title & Subtitle */}
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+            Agent Workflow
           </h1>
-          <p className="text-xs sm:text-sm text-ink-slate">
-            Dynamic selection of predefined specialized agents for goal-driven small business operations.
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            See how BizCrew's agents work together to complete your request.
           </p>
         </div>
 
-        {/* Scenario Switcher */}
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] text-ink-muted font-medium hidden sm:inline">Active Goal:</span>
-          <select
-            value={selectedScenarioIndex}
-            onChange={(e) => setSelectedScenarioIndex(Number(e.target.value))}
-            className="bg-bg-surface border border-border-warm rounded-btn px-3 py-1.5 text-xs font-semibold text-brand-navy focus:outline-none cursor-pointer shadow-subtle"
-          >
-            {DEMO_SCENARIOS.map((sc, idx) => (
-              <option key={sc.id} value={idx}>
-                {sc.name}
-              </option>
-            ))}
-          </select>
+        {/* Goal Pill & Status Pill */}
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Current Goal Box */}
+          <div className="bg-white border border-gray-200/80 rounded-2xl p-2.5 px-4 shadow-xs flex items-center gap-3 max-w-xl">
+            <div className="w-8 h-8 rounded-full bg-[#e8f5e9] text-[#1b5e20] flex items-center justify-center shrink-0">
+              <Target className="w-4.5 h-4.5 text-[#1b5e20]" />
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+                Current Goal
+              </div>
+              {isEditingGoal ? (
+                <div className="flex items-center gap-2 mt-0.5">
+                  <input
+                    type="text"
+                    value={customGoalText}
+                    onChange={(e) => setCustomGoalText(e.target.value)}
+                    className="text-xs font-bold text-gray-900 border border-gray-300 rounded px-2 py-0.5 focus:outline-none focus:ring-1 focus:ring-[#0a4d46] w-64"
+                  />
+                  <button
+                    onClick={() => setIsEditingGoal(false)}
+                    className="text-xs bg-[#0a4d46] text-white px-2 py-0.5 rounded font-semibold cursor-pointer"
+                  >
+                    Save
+                  </button>
+                </div>
+              ) : (
+                <div className="text-xs sm:text-sm font-bold text-gray-900 truncate">
+                  “{customGoalText}”
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => setIsEditingGoal(!isEditingGoal)}
+              className="p-1 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer rounded-lg hover:bg-gray-50"
+              title="Edit goal"
+            >
+              <Pencil className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Running Status Badge */}
+          <div className="bg-[#ecfdf5] border border-[#a7f3d0] rounded-2xl py-2 px-4 shadow-xs flex flex-col items-center justify-center shrink-0 min-w-[110px]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#065f46]">
+              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
+              <span>{currentGoal.statusText}</span>
+            </div>
+            <div className="text-[10px] text-gray-500 font-medium">
+              Started {currentGoal.startTime}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Goal & Architecture Principle Banner */}
-      <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-action-teal">
-              Current Business Goal
-            </span>
-            <h2 className="text-base sm:text-lg font-semibold text-brand-navy mt-0.5">
-              “{scenario.goal}”
-            </h2>
+      {/* =========================================================================
+          MAIN WORKFLOW GRID (Left: DAG Canvas, Right: Node Inspector)
+          ========================================================================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        {/* -----------------------------------------------------------------------
+            LEFT: THE INTERACTIVE DAG WORKFLOW CANVAS
+            ----------------------------------------------------------------------- */}
+        <div className="lg:col-span-8 bg-white border border-gray-200/70 rounded-3xl p-5 sm:p-7 shadow-xs flex flex-col justify-between overflow-hidden">
+          
+          {/* Scrollable DAG Area */}
+          <div className="w-full overflow-x-auto pb-4 pt-2">
+            <div className="relative w-[840px] h-[480px] select-none mx-auto">
+              
+              {/* =================================================================
+                  BACKGROUND SVG CONNECTOR LINES & SMOOTH BEZIER CURVES
+                  ================================================================= */}
+              <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 840 480" fill="none">
+                <defs>
+                  {/* Arrow marker for standard lines */}
+                  <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
+                  </marker>
+                  <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#10b981" />
+                  </marker>
+                  <marker id="arrow-amber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#f59e0b" />
+                  </marker>
+                  <marker id="arrow-purple" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#8b5cf6" />
+                  </marker>
+                </defs>
+
+                {/* 1. User -> Communication Agent */}
+                <line x1="68" y1="240" x2="108" y2="240" stroke="#0284c7" strokeWidth="2" strokeDasharray="3 3" markerEnd="url(#arrow-blue)" />
+
+                {/* 2. Communication Agent -> Task details */}
+                <line x1="202" y1="240" x2="228" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
+
+                {/* 3. Task details -> Orchestrator Agent */}
+                <line x1="300" y1="240" x2="326" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
+
+                {/* 4. Orchestrator -> Inventory Agent (Curved Green Branch) */}
+                <path d="M 378 205 C 378 130, 400 115, 418 115" stroke="#10b981" strokeWidth="2.2" fill="none" markerEnd="url(#arrow-green)" />
+                <circle cx="388" cy="155" r="3.5" fill="#10b981" />
+
+                {/* 5. Orchestrator -> Finance Agent (Straight Amber Branch) */}
+                <line x1="392" y1="240" x2="418" y2="240" stroke="#f59e0b" strokeWidth="2.2" markerEnd="url(#arrow-amber)" />
+                <circle cx="405" cy="240" r="3.5" fill="#f59e0b" />
+
+                {/* 6. Orchestrator -> Customer Agent (Curved Purple Branch) */}
+                <path d="M 378 275 C 378 350, 400 365, 418 365" stroke="#8b5cf6" strokeWidth="2.2" fill="none" markerEnd="url(#arrow-purple)" />
+                <circle cx="388" cy="325" r="3.5" fill="#8b5cf6" />
+
+                {/* 7. Inventory Agent -> Stock summary */}
+                <line x1="504" y1="115" x2="520" y2="115" stroke="#10b981" strokeWidth="1.8" />
+
+                {/* 8. Finance Agent -> Sales summary */}
+                <line x1="504" y1="240" x2="520" y2="240" stroke="#f59e0b" strokeWidth="1.8" />
+
+                {/* 9. Customer Agent -> Customer summary */}
+                <line x1="504" y1="365" x2="520" y2="365" stroke="#8b5cf6" strokeWidth="1.8" />
+
+                {/* 10. Stock summary -> Verified report (Curved Green) */}
+                <path d="M 590 125 C 625 140, 625 210, 638 226" stroke="#10b981" strokeWidth="2" fill="none" />
+                <circle cx="616" cy="170" r="3" fill="#10b981" />
+
+                {/* 11. Sales summary -> Verified report (Straight Amber) */}
+                <line x1="590" y1="240" x2="636" y2="240" stroke="#f59e0b" strokeWidth="2" />
+                <circle cx="614" cy="240" r="3" fill="#f59e0b" />
+
+                {/* 12. Customer summary -> Verified report (Curved Purple) */}
+                <path d="M 590 355 C 625 340, 625 270, 638 254" stroke="#8b5cf6" strokeWidth="2" fill="none" />
+                <circle cx="616" cy="310" r="3" fill="#8b5cf6" />
+
+                {/* 13. Verified report -> Communication Agent */}
+                <line x1="684" y1="240" x2="706" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
+
+                {/* 14. Communication Agent -> User */}
+                <line x1="772" y1="240" x2="794" y2="240" stroke="#0284c7" strokeWidth="2" strokeDasharray="3 3" markerEnd="url(#arrow-blue)" />
+              </svg>
+
+
+              {/* =================================================================
+                  HTML NODES (ABSOLUTE OVERLAYS WITH PRECISE POSITIONING)
+                  ================================================================= */}
+
+              {/* NODE 1: User (Request report) */}
+              <div 
+                onClick={() => setSelectedNodeId('user_req')}
+                className={`absolute left-3 top-[195px] w-[60px] flex flex-col items-center cursor-pointer group transition-transform hover:scale-105 ${selectedNodeId === 'user_req' ? 'scale-105' : ''}`}
+              >
+                <div className="w-11 h-11 rounded-full bg-[#182326] text-white flex items-center justify-center shadow-sm group-hover:ring-2 ring-blue-400">
+                  <User className="w-5 h-5 text-gray-100" />
+                </div>
+                <span className="font-bold text-[11px] text-gray-900 mt-1.5 leading-none">User</span>
+                <span className="text-[9px] text-gray-500 mt-0.5 text-center leading-tight">Request report</span>
+              </div>
+
+
+              {/* NODE 2: Communication Agent (Input) */}
+              <div
+                onClick={() => setSelectedNodeId('comm_in')}
+                className={`absolute left-[110px] top-[182px] w-[90px] bg-[#fff5f5] hover:bg-[#ffecec] border border-[#fecaca] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:shadow-sm ${
+                  selectedNodeId === 'comm_in' ? 'ring-2 ring-red-400 border-red-400 scale-102' : ''
+                }`}
+              >
+                <div className="w-7 h-7 rounded-xl bg-[#fee2e2] text-[#ef4444] flex items-center justify-center mx-auto mb-1">
+                  <Mail className="w-3.5 h-3.5 text-[#ef4444]" />
+                </div>
+                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                  Communication Agent
+                </div>
+                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                  Understand request and extract details
+                </div>
+              </div>
+
+
+              {/* BADGE 1: Task Details Document */}
+              <div
+                onClick={() => setSelectedNodeId('doc_task')}
+                className={`absolute left-[230px] top-[216px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                  selectedNodeId === 'doc_task' ? 'ring-2 ring-blue-400 border-blue-400' : ''
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5 text-gray-700" />
+                <span className="text-[9.5px] font-bold text-gray-800 whitespace-nowrap">Task details</span>
+              </div>
+
+
+              {/* NODE 3: Orchestrator Agent (The Center Hub) */}
+              <div
+                onClick={() => setSelectedNodeId('orchestrator')}
+                className={`absolute left-[328px] top-[170px] w-[100px] bg-[#f0f9ff] hover:bg-[#e0f2fe] border-2 border-[#38bdf8] rounded-2xl p-3 text-center cursor-pointer shadow-md transition-all hover:scale-103 ${
+                  selectedNodeId === 'orchestrator' ? 'ring-4 ring-sky-200 shadow-lg' : ''
+                }`}
+              >
+                <div className="w-8 h-8 rounded-xl bg-[#0284c7] text-white flex items-center justify-center mx-auto mb-1.5 shadow-xs">
+                  <Bot className="w-4.5 h-4.5 text-white" />
+                </div>
+                <div className="font-extrabold text-[10.5px] text-gray-900 leading-tight">
+                  Orchestrator Agent
+                </div>
+                <div className="text-[8.5px] text-gray-600 mt-1 leading-snug">
+                  Plan, coordinate and manage agents
+                </div>
+              </div>
+
+
+              {/* ---------------------------------------------------------------
+                  PARALLEL BRANCH 1: INVENTORY AGENT (TOP - GREEN)
+                  --------------------------------------------------------------- */}
+              <div
+                onClick={() => setSelectedNodeId('inventory')}
+                className={`absolute left-[422px] top-[60px] w-[96px] bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#bbf7d0] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
+                  selectedNodeId === 'inventory' ? 'ring-2 ring-emerald-500 border-emerald-500 shadow-md' : ''
+                }`}
+              >
+                <div className="w-7 h-7 rounded-xl bg-[#dcfce7] text-[#16a34a] flex items-center justify-center mx-auto mb-1">
+                  <Package className="w-3.5 h-3.5 text-[#16a34a]" />
+                </div>
+                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                  Inventory Agent
+                </div>
+                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                  Check stock levels and low-stock items
+                </div>
+              </div>
+
+              {/* Document Badge: Stock summary */}
+              <div
+                onClick={() => setSelectedNodeId('doc_stock')}
+                className={`absolute left-[522px] top-[98px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1 flex items-center gap-1 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                  selectedNodeId === 'doc_stock' ? 'ring-2 ring-emerald-400 border-emerald-400' : ''
+                }`}
+              >
+                <FileText className="w-3 h-3 text-gray-700" />
+                <span className="text-[9px] font-bold text-gray-800 whitespace-nowrap">Stock summary</span>
+              </div>
+
+
+              {/* ---------------------------------------------------------------
+                  PARALLEL BRANCH 2: FINANCE AGENT (MIDDLE - AMBER)
+                  --------------------------------------------------------------- */}
+              <div
+                onClick={() => setSelectedNodeId('finance')}
+                className={`absolute left-[422px] top-[188px] w-[96px] bg-[#fffbeb] hover:bg-[#fef3c7] border border-[#fde68a] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
+                  selectedNodeId === 'finance' ? 'ring-2 ring-amber-500 border-amber-500 shadow-md' : ''
+                }`}
+              >
+                <div className="w-7 h-7 rounded-xl bg-[#fef3c7] text-[#d97706] flex items-center justify-center mx-auto mb-1">
+                  <BarChart2 className="w-3.5 h-3.5 text-[#d97706]" />
+                </div>
+                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                  Finance Agent
+                </div>
+                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                  Calculate sales and margins
+                </div>
+              </div>
+
+              {/* Document Badge: Sales summary */}
+              <div
+                onClick={() => setSelectedNodeId('doc_sales')}
+                className={`absolute left-[522px] top-[223px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1 flex items-center gap-1 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                  selectedNodeId === 'doc_sales' ? 'ring-2 ring-amber-400 border-amber-400' : ''
+                }`}
+              >
+                <FileText className="w-3 h-3 text-gray-700" />
+                <span className="text-[9px] font-bold text-gray-800 whitespace-nowrap">Sales summary</span>
+              </div>
+
+
+              {/* ---------------------------------------------------------------
+                  PARALLEL BRANCH 3: CUSTOMER AGENT (BOTTOM - PURPLE)
+                  --------------------------------------------------------------- */}
+              <div
+                onClick={() => setSelectedNodeId('customer')}
+                className={`absolute left-[422px] top-[315px] w-[96px] bg-[#faf5ff] hover:bg-[#f3e8ff] border border-[#e9d5ff] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
+                  selectedNodeId === 'customer' ? 'ring-2 ring-purple-500 border-purple-500 shadow-md' : ''
+                }`}
+              >
+                <div className="w-7 h-7 rounded-xl bg-[#f3e8ff] text-[#9333ea] flex items-center justify-center mx-auto mb-1">
+                  <Users className="w-3.5 h-3.5 text-[#9333ea]" />
+                </div>
+                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                  Customer Agent
+                </div>
+                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                  Summarize top customers and repeat purchases
+                </div>
+              </div>
+
+              {/* Document Badge: Customer summary */}
+              <div
+                onClick={() => setSelectedNodeId('doc_customer')}
+                className={`absolute left-[522px] top-[348px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1 flex items-center gap-1 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                  selectedNodeId === 'doc_customer' ? 'ring-2 ring-purple-400 border-purple-400' : ''
+                }`}
+              >
+                <FileText className="w-3 h-3 text-gray-700" />
+                <span className="text-[9px] font-bold text-gray-800 whitespace-nowrap">Customer summary</span>
+              </div>
+
+
+              {/* ---------------------------------------------------------------
+                  CONVERGENCE NODE: VERIFIED REPORT
+                  --------------------------------------------------------------- */}
+              <div
+                onClick={() => setSelectedNodeId('doc_verified')}
+                className={`absolute left-[640px] top-[215px] bg-white hover:bg-blue-50/50 border border-blue-300 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                  selectedNodeId === 'doc_verified' ? 'ring-2 ring-blue-500 border-blue-500' : ''
+                }`}
+              >
+                <FileCheck className="w-3.5 h-3.5 text-blue-700" />
+                <span className="text-[9.5px] font-bold text-gray-900 whitespace-nowrap">Verified report</span>
+              </div>
+
+
+              {/* NODE 4: Communication Agent (Output) */}
+              <div
+                onClick={() => setSelectedNodeId('comm_out')}
+                className={`absolute left-[708px] top-[182px] w-[88px] bg-[#fff5f5] hover:bg-[#ffecec] border border-[#fecaca] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:shadow-sm ${
+                  selectedNodeId === 'comm_out' ? 'ring-2 ring-red-400 border-red-400 scale-102' : ''
+                }`}
+              >
+                <div className="w-7 h-7 rounded-xl bg-[#fee2e2] text-[#ef4444] flex items-center justify-center mx-auto mb-1">
+                  <Mail className="w-3.5 h-3.5 text-[#ef4444]" />
+                </div>
+                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                  Communication Agent
+                </div>
+                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                  Send report to user
+                </div>
+              </div>
+
+
+              {/* NODE 5: User (Receive report) */}
+              <div 
+                onClick={() => setSelectedNodeId('user_recv')}
+                className={`absolute left-[796px] top-[195px] w-[60px] flex flex-col items-center cursor-pointer group transition-transform hover:scale-105 ${selectedNodeId === 'user_recv' ? 'scale-105' : ''}`}
+              >
+                <div className="w-11 h-11 rounded-full bg-[#182326] text-white flex items-center justify-center shadow-sm group-hover:ring-2 ring-blue-400">
+                  <User className="w-5 h-5 text-gray-100" />
+                </div>
+                <span className="font-bold text-[11px] text-gray-900 mt-1.5 leading-none">User</span>
+                <span className="text-[9px] text-gray-500 mt-0.5 text-center leading-tight">Receive report</span>
+              </div>
+
+            </div>
           </div>
-          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-bg-sage text-action-teal border border-action-teal/20 self-start sm:self-auto">
-            {scenario.statusText}
+
+          {/* =====================================================================
+              BOTTOM STATUS STRIP (INSIDE CANVAS)
+              ===================================================================== */}
+          <div className="border-t border-gray-100 pt-3.5 mt-2 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-gray-500 gap-2">
+            <div className="flex items-center gap-2">
+              <GitBranch className="w-4 h-4 text-[#0a6659]" />
+              <span className="font-semibold text-gray-800">
+                {currentGoal.parallelCount} agents working in parallel
+              </span>
+              <span className="text-gray-300">•</span>
+              <span className="text-gray-500">Results merge after verification</span>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs text-gray-500">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span>Started {currentGoal.startTime}</span>
+              <span className="text-gray-300">|</span>
+              <span>Elapsed {currentGoal.elapsed}</span>
+            </div>
+          </div>
+
+        </div>
+
+
+        {/* -----------------------------------------------------------------------
+            RIGHT: THE AGENT INSPECTION & DETAILS PANEL
+            ----------------------------------------------------------------------- */}
+        <div className="lg:col-span-4 bg-white border border-gray-200/70 rounded-3xl p-5 sm:p-6 shadow-xs space-y-5">
+          
+          {/* Header of Inspector */}
+          <div className="flex items-start justify-between pb-2 border-b border-gray-100">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-2xl ${selectedNode.iconBg} ${selectedNode.iconColor} flex items-center justify-center shrink-0`}>
+                <SelectedIcon className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-extrabold text-sm sm:text-base text-gray-900">
+                    {selectedNode.title}
+                  </h3>
+                  <span className={`${selectedNode.badgeBg} ${selectedNode.badgeText} text-[10px] font-bold px-2 py-0.5 rounded-full`}>
+                    ● {selectedNode.status}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 mt-0.5 leading-snug">
+                  {selectedNode.role}
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setSelectedNodeId('orchestrator')}
+              className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+              title="Reset selection"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Navigation Sub-Tabs */}
+          <div className="flex items-center border-b border-gray-100 text-xs font-semibold">
+            <button
+              onClick={() => setActiveTab('details')}
+              className={`pb-2 px-1 mr-4 transition-colors cursor-pointer ${
+                activeTab === 'details'
+                  ? 'text-[#0a6659] border-b-2 border-[#0a6659]'
+                  : 'text-gray-400 hover:text-gray-700'
+              }`}
+            >
+              Details
+            </button>
+            <button
+              onClick={() => setActiveTab('inputs')}
+              className={`pb-2 px-1 mr-4 transition-colors cursor-pointer ${
+                activeTab === 'inputs'
+                  ? 'text-[#0a6659] border-b-2 border-[#0a6659]'
+                  : 'text-gray-400 hover:text-gray-700'
+              }`}
+            >
+              Inputs
+            </button>
+            <button
+              onClick={() => setActiveTab('outputs')}
+              className={`pb-2 px-1 mr-4 transition-colors cursor-pointer ${
+                activeTab === 'outputs'
+                  ? 'text-[#0a6659] border-b-2 border-[#0a6659]'
+                  : 'text-gray-400 hover:text-gray-700'
+              }`}
+            >
+              Outputs
+            </button>
+            <button
+              onClick={() => setActiveTab('verification')}
+              className={`pb-2 px-1 transition-colors cursor-pointer ${
+                activeTab === 'verification'
+                  ? 'text-[#0a6659] border-b-2 border-[#0a6659]'
+                  : 'text-gray-400 hover:text-gray-700'
+              }`}
+            >
+              Verification
+            </button>
+          </div>
+
+          {/* TAB 1: DETAILS */}
+          {activeTab === 'details' && (
+            <div className="space-y-5">
+              
+              {/* Current Step Tracker */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs font-bold text-gray-900">
+                  <span>Current Step</span>
+                  <span className="text-gray-500 font-semibold">
+                    {selectedNode.steps.filter(s => s.done).length} / {selectedNode.steps.length}
+                  </span>
+                </div>
+
+                <div className="space-y-2.5">
+                  {selectedNode.steps.map((step, idx) => (
+                    <div key={idx} className="flex items-start gap-2.5 text-xs">
+                      {step.done ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      ) : step.active ? (
+                        <div className="w-4 h-4 rounded-full border-2 border-blue-500 flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
+                        </div>
+                      ) : (
+                        <div className="w-4 h-4 rounded-full border border-gray-300 shrink-0 mt-0.5" />
+                      )}
+
+                      <div className="flex-1 flex items-start justify-between gap-2">
+                        <span className={`leading-snug ${step.done ? 'text-gray-800' : step.active ? 'font-semibold text-blue-900' : 'text-gray-400'}`}>
+                          {step.text}
+                        </span>
+                        {step.time && (
+                          <span className="text-[10px] text-gray-400 shrink-0 font-medium">
+                            {step.time}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Assigned Agents Section (When Orchestrator is selected) */}
+              {selectedNode.assignedAgents && selectedNode.assignedAgents.length > 0 && (
+                <div className="space-y-3 pt-2 border-t border-gray-100">
+                  <div className="flex items-center justify-between text-xs font-bold text-gray-900">
+                    <span>Assigned Agents</span>
+                    <span className="text-gray-500 font-semibold">{selectedNode.assignedAgents.length}</span>
+                  </div>
+
+                  <div className="space-y-2">
+                    {selectedNode.assignedAgents.map((agent, i) => {
+                      const AgentIcon = agent.icon;
+                      return (
+                        <div
+                          key={i}
+                          onClick={() => {
+                            if (agent.name.includes('Inventory')) setSelectedNodeId('inventory');
+                            else if (agent.name.includes('Finance')) setSelectedNodeId('finance');
+                            else if (agent.name.includes('Customer')) setSelectedNodeId('customer');
+                          }}
+                          className="bg-gray-50/70 hover:bg-gray-100/80 border border-gray-100 rounded-2xl p-2.5 px-3 flex items-center justify-between cursor-pointer transition-colors"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className={`w-7 h-7 rounded-xl ${agent.iconBg} ${agent.iconColor} flex items-center justify-center`}>
+                              <AgentIcon className="w-3.5 h-3.5" />
+                            </div>
+                            <span className="text-xs font-bold text-gray-900">
+                              {agent.name}
+                            </span>
+                          </div>
+                          <span className="bg-[#ecfdf5] text-[#065f46] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                            {agent.status}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Tip / Callout Box */}
+              <div className="bg-[#f0f9ff] border border-[#bae6fd] rounded-2xl p-3.5 flex items-start gap-2.5">
+                <div className="w-5 h-5 rounded-full bg-[#0284c7] text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <Lightbulb className="w-3 h-3 text-white" />
+                </div>
+                <p className="text-xs text-[#0369a1] leading-relaxed">
+                  {selectedNode.callout}
+                </p>
+              </div>
+
+            </div>
+          )}
+
+          {/* TAB 2: INPUTS */}
+          {activeTab === 'inputs' && (
+            <div className="space-y-3">
+              <div className="text-xs font-bold text-gray-900">Task Input Parameters</div>
+              <pre className="bg-gray-50 border border-gray-100 rounded-2xl p-3 text-[11px] font-mono text-gray-800 overflow-x-auto leading-relaxed">
+                {JSON.stringify(selectedNode.inputs, null, 2)}
+              </pre>
+              <div className="text-[11px] text-gray-500 leading-snug">
+                Inputs are bound strictly to tenant context and validated against capability schemas.
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: OUTPUTS */}
+          {activeTab === 'outputs' && (
+            <div className="space-y-3">
+              <div className="text-xs font-bold text-gray-900">Live Task Output Payload</div>
+              <pre className="bg-gray-50 border border-gray-100 rounded-2xl p-3 text-[11px] font-mono text-gray-800 overflow-x-auto leading-relaxed">
+                {JSON.stringify(selectedNode.outputs, null, 2)}
+              </pre>
+              <div className="text-[11px] text-gray-500 leading-snug">
+                Outputs form verifiable references (`$tX.field`) available to downstream dependent tasks.
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: VERIFICATION */}
+          {activeTab === 'verification' && (
+            <div className="space-y-3 text-xs">
+              <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-emerald-900">Status</span>
+                  <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold text-[10px]">
+                    {selectedNode.verification.status}
+                  </span>
+                </div>
+                <div>
+                  <div className="text-[10px] text-gray-500 uppercase font-bold">Method</div>
+                  <div className="font-semibold text-gray-800">{selectedNode.verification.method}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-gray-500 uppercase font-bold">Verified By</div>
+                  <div className="font-semibold text-gray-800">{selectedNode.verification.verifiedBy}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-gray-500 uppercase font-bold">Audit Hash</div>
+                  <div className="font-mono text-[10px] text-gray-600 truncate">{selectedNode.verification.hash}</div>
+                </div>
+              </div>
+              <p className="text-[11px] text-gray-500 leading-relaxed">
+                BizCrew enforces independent verification via database re-reads and ledger reconciliation, never trusting raw agent self-assertions.
+              </p>
+            </div>
+          )}
+
+        </div>
+
+      </div>
+
+      {/* =========================================================================
+          BOTTOM SCENARIO SELECTOR STRIP
+          ========================================================================= */}
+      <div className="bg-white border border-gray-200/70 rounded-3xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-[#0a6659]" />
+          <span className="text-xs font-bold text-gray-900">
+            Explore Example Business Goals:
           </span>
         </div>
 
-        <div className="pt-3 border-t border-border-warm/60 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-ink-slate gap-2">
-          <div className="flex items-center gap-1.5 text-[11px]">
-            <ShieldCheck className="w-3.5 h-3.5 text-action-teal" />
-            <span>
-              <strong>Deterministic Control: </strong>
-              Agents communicate strictly through validated workflow state, not direct peer-to-peer messages.
-            </span>
-          </div>
-          {onSelectWorkDetail && (
+        <div className="flex flex-wrap items-center gap-2">
+          {PRESET_GOALS.map((g, idx) => (
             <button
-              onClick={() => onSelectWorkDetail(scenario.goal)}
-              className="text-action-teal font-semibold hover:underline flex items-center gap-1 shrink-0"
+              key={g.id}
+              onClick={() => {
+                setSelectedGoalIdx(idx);
+                setCustomGoalText(g.goal);
+              }}
+              className={`text-xs px-3.5 py-1.5 rounded-full transition-all cursor-pointer font-medium ${
+                selectedGoalIdx === idx
+                  ? 'bg-[#0a4d46] text-white shadow-xs font-semibold'
+                  : 'bg-gray-100 hover:bg-gray-200/80 text-gray-700'
+              }`}
             >
-              <span>View detailed plan</span>
-              <ArrowRight className="w-3 h-3" />
+              {g.id === 'weekly-report' ? 'Weekly Sales & Stock' : g.id === 'unpaid-reminders' ? 'Unpaid Reminders' : g.id === 'supplier-reorder' ? 'Supplier Reorder' : 'Rice Customer Offer'}
             </button>
-          )}
+          ))}
         </div>
       </div>
 
-      {/* Main Grid: Left-to-Right Workflow Graph + Right-Side Agent Details Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT / CENTER: THE MAIN WORKFLOW GRAPH (LEFT → RIGHT) */}
-        <div className="lg:col-span-8 space-y-6">
-          <div className="p-6 rounded-card bg-bg-surface border border-border-warm shadow-subtle space-y-5">
-            <div className="flex items-center justify-between border-b border-border-warm pb-3">
-              <div>
-                <h3 className="text-sm font-semibold text-brand-navy">
-                  Execution Topology (Left → Right)
-                </h3>
-                <p className="text-[11px] text-ink-muted mt-0.5">
-                  Dynamically selected execution path for this goal. Click any agent to inspect its capabilities and current work.
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-ink-muted">
-                <span className="w-2 h-2 rounded-full bg-status-green" /> Completed
-                <span className="w-2 h-2 rounded-full bg-action-teal ml-2 animate-pulse" /> Working
-                <span className="w-2 h-2 rounded-full bg-status-amber ml-2" /> Waiting Approval
-              </div>
-            </div>
-
-            {/* Horizontal Scrollable Left-to-Right Flow Container */}
-            <div className="overflow-x-auto pb-4 pt-2">
-              <div className="flex items-center gap-3 min-w-[700px]">
-                {/* 1. GOAL NODE */}
-                <div className="w-36 p-3 rounded-btn bg-bg-ivory border border-border-warm text-center shrink-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Start</div>
-                  <div className="text-xs font-semibold text-brand-navy mt-1">Goal</div>
-                  <div className="text-[10px] text-ink-slate mt-0.5 line-clamp-2 italic">“{scenario.goal}”</div>
-                </div>
-
-                {/* Connector Arrow */}
-                <div className="flex items-center text-ink-muted shrink-0">
-                  <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
-                    <path d="M 0 6 L 20 6 M 16 2 L 20 6 L 16 10" stroke="#CCD2CD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-
-                {/* DYNAMICALLY SELECTED AGENT NODES */}
-                {scenario.steps.map((step, idx) => {
-                  const agentDef = PREDEFINED_AGENTS[step.agentId];
-                  const Icon = agentDef.icon;
-                  const isSelected = selectedAgentId === step.agentId;
-
-                  return (
-                    <React.Fragment key={step.agentId}>
-                      <div
-                        onClick={() => setSelectedAgentId(step.agentId)}
-                        className={`w-44 p-3.5 rounded-card border transition-all cursor-pointer shrink-0 shadow-subtle ${
-                          isSelected
-                            ? 'bg-bg-surface border-action-teal ring-2 ring-action-teal/20'
-                            : 'bg-bg-surface border-border-warm hover:border-action-teal/40'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="w-7 h-7 rounded-btn bg-bg-ivory flex items-center justify-center text-brand-navy">
-                            <Icon className="w-3.5 h-3.5 text-action-teal" />
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className={`w-2 h-2 rounded-full ${
-                                step.status === 'completed'
-                                  ? 'bg-status-green'
-                                  : step.status === 'working'
-                                  ? 'bg-action-teal animate-pulse'
-                                  : 'bg-status-amber'
-                              }`}
-                            />
-                            <span className="text-[10px] capitalize text-ink-slate font-medium">
-                              {step.status === 'completed' ? 'Done' : step.status === 'working' ? 'Working' : 'Waiting'}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="text-xs font-semibold text-brand-navy truncate">
-                          {agentDef.name}
-                        </div>
-                        <p className="text-[11px] text-ink-slate mt-1 line-clamp-2">
-                          {step.title}
-                        </p>
-
-                        <div className="mt-2.5 pt-2 border-t border-border-warm/60 flex items-center justify-between text-[10px] text-ink-muted">
-                          <span>{step.startedAt}</span>
-                          <span className="text-action-teal font-medium">Details →</span>
-                        </div>
-                      </div>
-
-                      {/* Connector Arrow to next or to Result */}
-                      <div className="flex items-center text-ink-muted shrink-0">
-                        <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
-                          <path d="M 0 6 L 20 6 M 16 2 L 20 6 L 16 10" stroke="#CCD2CD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </div>
-                    </React.Fragment>
-                  );
-                })}
-
-                {/* RESULT NODE */}
-                <div className="w-36 p-3 rounded-btn bg-status-greenBg border border-status-greenBorder text-center shrink-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-status-green">Outcome</div>
-                  <div className="text-xs font-semibold text-status-green mt-1">Verified Result</div>
-                  <div className="text-[10px] text-ink-slate mt-0.5">Independent check</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* MUTED WORKFORCE AREA: ALL 6 PREDEFINED AGENTS POOL */}
-          <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-navy">
-                  Fixed Predefined Workforce (6 Specialized Agents)
-                </h3>
-                <p className="text-[11px] text-ink-muted">
-                  BizCrew dynamically selects from these exact 6 agents based on the high-level goal.
-                </p>
-              </div>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-bg-ivory border border-border-warm text-ink-slate">
-                Fixed Taxonomy
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
-              {Object.values(PREDEFINED_AGENTS).map((ag) => {
-                const Icon = ag.icon;
-                const isSelectedForFlow = scenario.selectedAgentIds.includes(ag.id);
-                const isInspecting = selectedAgentId === ag.id;
-
-                return (
-                  <div
-                    key={ag.id}
-                    onClick={() => setSelectedAgentId(ag.id)}
-                    className={`p-3 rounded-card border transition-all cursor-pointer flex items-start gap-2.5 ${
-                      isInspecting
-                        ? 'border-action-teal bg-bg-sage/40 ring-1 ring-action-teal'
-                        : isSelectedForFlow
-                        ? 'border-border-warm bg-bg-surface hover:border-action-teal/40'
-                        : 'border-border-warm/60 bg-bg-ivory/50 opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <div className="w-6 h-6 rounded-btn bg-white border border-border-warm flex items-center justify-center shrink-0 mt-0.5">
-                      <Icon className="w-3.5 h-3.5 text-brand-navy" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-brand-navy truncate">
-                        {ag.name}
-                      </div>
-                      <span className={`text-[10px] font-medium block mt-0.5 ${
-                        isSelectedForFlow ? 'text-action-teal' : 'text-ink-muted'
-                      }`}>
-                        {isSelectedForFlow ? '● Active in workflow' : '○ Standby / Not required'}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT: AGENT DETAILS PANEL (Section 16) */}
-        <div className="lg:col-span-4 p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle space-y-4 sticky top-20">
-          {/* Header */}
-          <div className="pb-3 border-b border-border-warm">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                Agent Details
-              </span>
-              <div className="flex items-center gap-1.5">
-                <span className={`w-2 h-2 rounded-full ${
-                  currentStep ? (currentStep.status === 'completed' ? 'bg-status-green' : 'bg-action-teal animate-pulse') : 'bg-ink-muted'
-                }`} />
-                <span className="text-xs font-medium text-brand-navy">
-                  {currentStep ? (currentStep.status === 'completed' ? 'Completed' : currentStep.status === 'working' ? 'Working' : 'Waiting') : 'Standby'}
-                </span>
-              </div>
-            </div>
-
-            <h3 className="text-lg font-semibold text-brand-navy mt-1">
-              {selectedAgent.name}
-            </h3>
-            <p className="text-xs text-ink-slate mt-1 leading-relaxed">
-              {selectedAgent.roleDescription}
-            </p>
-          </div>
-
-          {/* Current Task if participating */}
-          {currentStep && (
-            <div className="p-3 rounded-btn bg-bg-sage border border-action-teal/20 space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-action-teal">
-                Current Task in Workflow
-              </span>
-              <div className="text-xs font-semibold text-brand-navy">
-                “{currentStep.title}”
-              </div>
-              <p className="text-[11px] text-ink-slate leading-relaxed">
-                {currentStep.summary}
-              </p>
-              <div className="pt-1.5 flex items-center gap-1 text-[11px] text-status-green font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{currentStep.verificationText}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Declared Business Capabilities */}
-          <div className="space-y-2">
-            <span className="text-xs font-semibold text-brand-navy uppercase tracking-wider text-[11px]">
-              Registered Business Capabilities
-            </span>
-            <ul className="space-y-1.5 text-xs text-ink-slate">
-              {selectedAgent.capabilities.map((cap, i) => (
-                <li key={i} className="flex items-center gap-2 bg-bg-ivory p-2 rounded border border-border-warm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-action-teal shrink-0" />
-                  <span>{cap}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="space-y-1 text-xs">
-            <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider">
-              Recent Activity
-            </span>
-            <div className="text-ink-slate bg-bg-ivory p-2.5 rounded border border-border-warm">
-              Started {currentStep ? currentStep.startedAt : '08:42 PM'} · Checked tenant authorization scope
-            </div>
-          </div>
-
-          {/* Section 16 Progressive Disclosure: View Technical Details */}
-          <div className="pt-2 border-t border-border-warm/60">
-            <button
-              onClick={() => setShowTechnicalDetails(!showTechnicalDetails)}
-              className="text-xs font-semibold text-action-teal hover:underline flex items-center gap-1"
-            >
-              <span>{showTechnicalDetails ? 'Hide technical details' : 'View technical details →'}</span>
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showTechnicalDetails ? 'rotate-180' : ''}`} />
-            </button>
-
-            {showTechnicalDetails && (
-              <div className="mt-2.5 p-3 rounded-btn bg-brand-navy/5 border border-border-warm text-[11px] space-y-2 font-mono text-ink-charcoal">
-                <div>
-                  <span className="text-ink-muted block text-[10px] uppercase">Agent Identifier:</span>
-                  <span>{selectedAgent.id}_agent_v1</span>
-                </div>
-                <div>
-                  <span className="text-ink-muted block text-[10px] uppercase">Action Classes:</span>
-                  <span className="text-action-teal">read, draft, send (approval-gated)</span>
-                </div>
-                <div>
-                  <span className="text-ink-muted block text-[10px] uppercase">Technical Capabilities:</span>
-                  <ul className="list-disc list-inside text-[10px] text-ink-slate space-y-0.5 mt-0.5">
-                    {selectedAgent.technicalCapabilities.map((tc, idx) => (
-                      <li key={idx}>{tc}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <span className="text-ink-muted block text-[10px] uppercase">Tenant Isolation Key:</span>
-                  <span>tenant:biz_lakshmi:active_session</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
