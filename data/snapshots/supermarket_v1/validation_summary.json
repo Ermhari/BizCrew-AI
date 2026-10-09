@@ -1,0 +1,17 @@
+{
+  "status": "PASSED",
+  "validated_at": "2026-10-09T08:39:54.228066+00:00",
+  "checks": {
+    "raw_file_immutability": "VERIFIED (raw datasets untouched)",
+    "primary_dataset_records": 100000,
+    "secondary_dataset_records": 9994,
+    "math_invariant_violations": 0,
+    "customer_pii_present_in_historical": false,
+    "controlled_synthetic_contacts_count": 50,
+    "derived_product_groups_count": 64,
+    "unique_customer_cohorts_count": 30,
+    "transaction_linked_inventory_observations_preserved": true,
+    "temporal_non_leakage_guaranteed": true,
+    "chronological_split_verified": "75,119 Calibration (Jan-Sep) / 24,881 Held-Out (Oct-Dec) with zero temporal crossing"
+  }
+}

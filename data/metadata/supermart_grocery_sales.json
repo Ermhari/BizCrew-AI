@@ -1,0 +1,17 @@
+{
+  "dataset_name": "Supermart Grocery Sales - Retail Analytics Dataset (Tamil Nadu)",
+  "source": "Kaggle Retail Analytics Dataset",
+  "sha256": "3963521ae14ff1cd3844ca44c974ef644e51ae696a5442d9eb55edda3255c31f",
+  "total_records": 9994,
+  "date_range": {
+    "start": "2015-01-02",
+    "end": "2018-12-30"
+  },
+  "role": "Secondary / Demo Benchmark for recurring customer-level analytics",
+  "recurring_customers_count": 50,
+  "data_limitations_and_integrity_notes": {
+    "zero_inventory_columns": "Contains no stock on hand, lead times, or reorder levels.",
+    "zero_contact_identifiers": "Contains customer names (50 unique) but no phone numbers or email addresses.",
+    "geographic_scope": "100% Tamil Nadu state retail grocery transactions."
+  }
+}

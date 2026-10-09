@@ -1,0 +1,242 @@
+[
+  {
+    "cohort_id": "COHORT-18-25-M-LOYAL",
+    "age_bracket": "18-25",
+    "gender": "M",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-26-35-F-LOYAL",
+    "age_bracket": "26-35",
+    "gender": "F",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-26-35-F-STANDARD",
+    "age_bracket": "26-35",
+    "gender": "F",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-UNKNOWN-F-STANDARD",
+    "age_bracket": "UNKNOWN",
+    "gender": "F",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-51-65-F-LOYAL",
+    "age_bracket": "51-65",
+    "gender": "F",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-36-50-F-STANDARD",
+    "age_bracket": "36-50",
+    "gender": "F",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-51-65-F-STANDARD",
+    "age_bracket": "51-65",
+    "gender": "F",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-36-50-M-STANDARD",
+    "age_bracket": "36-50",
+    "gender": "M",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-UNKNOWN-F-LOYAL",
+    "age_bracket": "UNKNOWN",
+    "gender": "F",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-36-50-UNKNOWN-LOYAL",
+    "age_bracket": "36-50",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-18-25-M-STANDARD",
+    "age_bracket": "18-25",
+    "gender": "M",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-18-25-F-STANDARD",
+    "age_bracket": "18-25",
+    "gender": "F",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-UNKNOWN-UNKNOWN-STANDARD",
+    "age_bracket": "UNKNOWN",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-36-50-UNKNOWN-STANDARD",
+    "age_bracket": "36-50",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-26-35-M-LOYAL",
+    "age_bracket": "26-35",
+    "gender": "M",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-51-65-UNKNOWN-STANDARD",
+    "age_bracket": "51-65",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-UNKNOWN-M-LOYAL",
+    "age_bracket": "UNKNOWN",
+    "gender": "M",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-UNKNOWN-M-STANDARD",
+    "age_bracket": "UNKNOWN",
+    "gender": "M",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-18-25-F-LOYAL",
+    "age_bracket": "18-25",
+    "gender": "F",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-UNKNOWN-UNKNOWN-LOYAL",
+    "age_bracket": "UNKNOWN",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-26-35-M-STANDARD",
+    "age_bracket": "26-35",
+    "gender": "M",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-51-65-UNKNOWN-LOYAL",
+    "age_bracket": "51-65",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-51-65-M-STANDARD",
+    "age_bracket": "51-65",
+    "gender": "M",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-36-50-M-LOYAL",
+    "age_bracket": "36-50",
+    "gender": "M",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-36-50-F-LOYAL",
+    "age_bracket": "36-50",
+    "gender": "F",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-51-65-M-LOYAL",
+    "age_bracket": "51-65",
+    "gender": "M",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-26-35-UNKNOWN-LOYAL",
+    "age_bracket": "26-35",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-18-25-UNKNOWN-LOYAL",
+    "age_bracket": "18-25",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Loyal",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-26-35-UNKNOWN-STANDARD",
+    "age_bracket": "26-35",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  },
+  {
+    "cohort_id": "COHORT-18-25-UNKNOWN-STANDARD",
+    "age_bracket": "18-25",
+    "gender": "UNKNOWN",
+    "loyalty_flag": "Standard",
+    "is_synthetic_cohort": true,
+    "notes": "Non-individual demographic cohort identifier for aggregate evaluation without customer PII"
+  }
+]

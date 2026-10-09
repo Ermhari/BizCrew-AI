@@ -1,0 +1,84 @@
+{
+  "snapshot_id": "supermarket_v1",
+  "created_at": "2026-10-09T08:39:54.228066+00:00",
+  "version": "1.0.0",
+  "description": "Deterministic baseline dataset snapshot for BizCrew AI Supermarket Evaluation",
+  "total_files": 15,
+  "files": [
+    {
+      "relative_path": "data/processed/supermarket/product_groups.csv",
+      "sha256": "7fb51dbb6df528f33824725edfabc206afe25d23ff5176045c1f7fdf20697961",
+      "size_bytes": 8224
+    },
+    {
+      "relative_path": "data/processed/supermarket/product_groups.json",
+      "sha256": "ecbf1dd6bab49176d0c552a9b1696c9b6a7611a28845541a74d0393bd05898d8",
+      "size_bytes": 16163
+    },
+    {
+      "relative_path": "data/processed/supermarket/customer_cohorts.csv",
+      "sha256": "2d05f95453edf9973f05e61881befb55355732560b20202b402354d3611ba7ca",
+      "size_bytes": 4263
+    },
+    {
+      "relative_path": "data/processed/supermarket/customer_cohorts.json",
+      "sha256": "ac76133036b729523d0965c692a26c54001ba2cb1d6564dac81e5d3b550b4164",
+      "size_bytes": 8427
+    },
+    {
+      "relative_path": "data/processed/supermarket/sales_transactions.csv",
+      "sha256": "78ecb441b974700eaf9d4b0c89d18f67d7c89eba40d24ac206b833590d0644df",
+      "size_bytes": 19174922
+    },
+    {
+      "relative_path": "data/processed/supermarket/inventory_snapshots.csv",
+      "sha256": "7215c51339644db84fdee4386fcefc3e6b1aac345ca134b2c65fe7e9acf30b10",
+      "size_bytes": 9021813
+    },
+    {
+      "relative_path": "data/processed/supermarket/tn_supermart_recurring_sales.csv",
+      "sha256": "e934e4dba1c440ffdadc835d931bdf8e0ccd09cc4231801a0deb4e8f3ee29614",
+      "size_bytes": 1109197
+    },
+    {
+      "relative_path": "data/operational/supermarket/hypothetical_suppliers.json",
+      "sha256": "dd0f2be8abffeaa9de81644a0d23d0a10913e4b5d2752b79c1c717f264051831",
+      "size_bytes": 3451
+    },
+    {
+      "relative_path": "data/operational/supermarket/evaluation_policies.json",
+      "sha256": "bc7076483c737df8157a9d48fa3460007c8f3a0e5e2ddd988ba7c1f778f81652",
+      "size_bytes": 885
+    },
+    {
+      "relative_path": "data/operational/supermarket/evaluation_contacts.json",
+      "sha256": "c9d62dc7beb80ffea98159e163456c524a59b693676ad74237a7aae1731bcb06",
+      "size_bytes": 19592
+    },
+    {
+      "relative_path": "data/operational/supermarket/draft_supplier_orders.json",
+      "sha256": "d716f94da2d15df64294fbec548063bed22465e51013d48e5561bf7bab1d0844",
+      "size_bytes": 541
+    },
+    {
+      "relative_path": "data/operational/supermarket/evaluation_campaigns.json",
+      "sha256": "7cdaa917bd05155f93244136551581ee6ef863525dc731176c0519e84c06b5d7",
+      "size_bytes": 285
+    },
+    {
+      "relative_path": "data/metadata/indian_fmcg_retail_2024.json",
+      "sha256": "70bfc558cb294f62d266ac7f93704f0cca6123f6e13e1bee625196000a43b80f",
+      "size_bytes": 2286
+    },
+    {
+      "relative_path": "data/metadata/supermart_grocery_sales.json",
+      "sha256": "21d843a0fb58f80d914dc0878a5a6417bbed82cf28c2134599d02e2129ceeb91",
+      "size_bytes": 772
+    },
+    {
+      "relative_path": "data/metadata/capability_coverage_matrix.json",
+      "sha256": "10bdc0bbd6eec626fec62e84673ed0c169813409583bc23ee642b8c1a140fc55",
+      "size_bytes": 10147
+    }
+  ]
+}

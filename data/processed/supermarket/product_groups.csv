@@ -1,0 +1,65 @@
+product_group_id,category,brand,is_synthetic_permutation,notes
+PG-BEVERAGES-AMUL,Beverages,Amul,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-BEVERAGES-BRITANNIA,Beverages,Britannia,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-BEVERAGES-HUL,Beverages,HUL,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-BEVERAGES-ITC,Beverages,ITC,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-BEVERAGES-NESTLE,Beverages,Nestle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-BEVERAGES-PARLE,Beverages,Parle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-BEVERAGES-PEPSICO,Beverages,PepsiCo,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-BEVERAGES-TATA,Beverages,Tata,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-DAIRY-AMUL,Dairy,Amul,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-DAIRY-BRITANNIA,Dairy,Britannia,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-DAIRY-HUL,Dairy,HUL,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-DAIRY-ITC,Dairy,ITC,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-DAIRY-NESTLE,Dairy,Nestle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-DAIRY-PARLE,Dairy,Parle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-DAIRY-PEPSICO,Dairy,PepsiCo,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-DAIRY-TATA,Dairy,Tata,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-FRUITS-AMUL,Fruits,Amul,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-FRUITS-BRITANNIA,Fruits,Britannia,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-FRUITS-HUL,Fruits,HUL,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-FRUITS-ITC,Fruits,ITC,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-FRUITS-NESTLE,Fruits,Nestle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-FRUITS-PARLE,Fruits,Parle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-FRUITS-PEPSICO,Fruits,PepsiCo,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-FRUITS-TATA,Fruits,Tata,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-GROCERY-AMUL,Grocery,Amul,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-GROCERY-BRITANNIA,Grocery,Britannia,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-GROCERY-HUL,Grocery,HUL,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-GROCERY-ITC,Grocery,ITC,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-GROCERY-NESTLE,Grocery,Nestle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-GROCERY-PARLE,Grocery,Parle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-GROCERY-PEPSICO,Grocery,PepsiCo,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-GROCERY-TATA,Grocery,Tata,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-HOME_CARE-AMUL,Home Care,Amul,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-HOME_CARE-BRITANNIA,Home Care,Britannia,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-HOME_CARE-HUL,Home Care,HUL,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-HOME_CARE-ITC,Home Care,ITC,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-HOME_CARE-NESTLE,Home Care,Nestle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-HOME_CARE-PARLE,Home Care,Parle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-HOME_CARE-PEPSICO,Home Care,PepsiCo,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-HOME_CARE-TATA,Home Care,Tata,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-PERSONAL_CARE-AMUL,Personal Care,Amul,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-PERSONAL_CARE-BRITANNIA,Personal Care,Britannia,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-PERSONAL_CARE-HUL,Personal Care,HUL,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-PERSONAL_CARE-ITC,Personal Care,ITC,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-PERSONAL_CARE-NESTLE,Personal Care,Nestle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-PERSONAL_CARE-PARLE,Personal Care,Parle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-PERSONAL_CARE-PEPSICO,Personal Care,PepsiCo,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-PERSONAL_CARE-TATA,Personal Care,Tata,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-SNACKS-AMUL,Snacks,Amul,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-SNACKS-BRITANNIA,Snacks,Britannia,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-SNACKS-HUL,Snacks,HUL,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-SNACKS-ITC,Snacks,ITC,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-SNACKS-NESTLE,Snacks,Nestle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-SNACKS-PARLE,Snacks,Parle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-SNACKS-PEPSICO,Snacks,PepsiCo,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-SNACKS-TATA,Snacks,Tata,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-VEGETABLES-AMUL,Vegetables,Amul,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-VEGETABLES-BRITANNIA,Vegetables,Britannia,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-VEGETABLES-HUL,Vegetables,HUL,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-VEGETABLES-ITC,Vegetables,ITC,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-VEGETABLES-NESTLE,Vegetables,Nestle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-VEGETABLES-PARLE,Vegetables,Parle,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-VEGETABLES-PEPSICO,Vegetables,PepsiCo,True,Derived analytical product identifier representing synthetic category-brand permutation
+PG-VEGETABLES-TATA,Vegetables,Tata,True,Derived analytical product identifier representing synthetic category-brand permutation

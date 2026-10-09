@@ -1,0 +1,22 @@
+[
+  {
+    "order_id": "DRAFT-PO-2024-001",
+    "supplier_id": "SUPP-EVAL-01",
+    "product_group_id": "PG-BEVERAGES-AMUL",
+    "units": 150,
+    "unit_cost_inr": 120.0,
+    "total_cost_inr": 18000.0,
+    "status": "DRAFT",
+    "created_date": "2024-10-15"
+  },
+  {
+    "order_id": "DRAFT-PO-2024-002",
+    "supplier_id": "SUPP-EVAL-04",
+    "product_group_id": "PG-GROCERY-NESTLE",
+    "units": 200,
+    "unit_cost_inr": 145.0,
+    "total_cost_inr": 29000.0,
+    "status": "DRAFT",
+    "created_date": "2024-10-20"
+  }
+]

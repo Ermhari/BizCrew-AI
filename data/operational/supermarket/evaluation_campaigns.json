@@ -1,0 +1,11 @@
+{
+  "channel_unit_rates_inr": {
+    "sms": 0.25,
+    "whatsapp": 0.85,
+    "email": 0.05,
+    "meta_social_ad_cpm": 120.0
+  },
+  "fixed_creative_cost_inr": 0.0,
+  "tax_rate_pct": 18.0,
+  "disclaimer": "SYNTHETIC CONFIGURATION RATES FOR OPERATIONAL CAMPAIGN COST ESTIMATION"
+}

@@ -1,0 +1,238 @@
+{
+  "version": "1.0.0",
+  "description": "Comprehensive mapping of BizCrew AI 25 fixed capabilities to supermarket dataset foundation",
+  "summary": {
+    "total_capabilities": 25,
+    "fully_supported_count": 11,
+    "cohort_level_partial_count": 4,
+    "operational_only_count": 7,
+    "connector_dependent_count": 3
+  },
+  "capabilities": [
+    {
+      "capability_id": "analyze_sales",
+      "agent": "finance_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "sales_transactions.csv",
+      "evaluation_strategy": "As-of aggregation of units, revenue, and order counts by period, store format, or channel."
+    },
+    {
+      "capability_id": "compute_revenue_trend",
+      "agent": "finance_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "sales_transactions.csv",
+      "evaluation_strategy": "Time-series revenue growth and rolling trend analysis strictly as-of evaluation date."
+    },
+    {
+      "capability_id": "analyze_profit",
+      "agent": "finance_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "sales_transactions.csv",
+      "evaluation_strategy": "Gross margin and profit ratio calculation across categories, formats, and channels."
+    },
+    {
+      "capability_id": "summarize_expenses",
+      "agent": "finance_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "sales_transactions.csv",
+      "evaluation_strategy": "Cost of goods sold (COGS) aggregation and procurement expense summaries."
+    },
+    {
+      "capability_id": "get_stock_level",
+      "agent": "inventory_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "inventory_snapshots.csv",
+      "evaluation_strategy": "Point-in-time stock on hand retrieval for specific product groups and locations as-of evaluation date."
+    },
+    {
+      "capability_id": "detect_low_stock",
+      "agent": "inventory_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "inventory_snapshots.csv",
+      "evaluation_strategy": "Deterministic filtering where stock_on_hand <= buffer * reorder_level as-of evaluation date."
+    },
+    {
+      "capability_id": "predict_stockout",
+      "agent": "inventory_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "derived evaluation representation (inventory_snapshots.csv + sales_transactions.csv)",
+      "evaluation_strategy": "Location-scoped demand velocity calculated strictly from trailing 14-day transactions matching target city + store_format + product_group_id as-of date divided into target location stock."
+    },
+    {
+      "capability_id": "prepare_reorder_list",
+      "agent": "inventory_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "inventory_snapshots.csv + hypothetical_suppliers.json",
+      "evaluation_strategy": "Generates draft reorder quantities based on low stock deficit and supplier lead times."
+    },
+    {
+      "capability_id": "rank_product_movement",
+      "agent": "inventory_agent",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "sales_transactions.csv",
+      "evaluation_strategy": "Ranks fast-moving vs slow-moving product groups by volume sold over trailing window as-of date."
+    },
+    {
+      "capability_id": "compile_report",
+      "agent": "orchestrator",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "upstream workflow outputs",
+      "evaluation_strategy": "Deterministic report synthesis merging multi-agent findings into structured executive summary."
+    },
+    {
+      "capability_id": "request_owner_clarification",
+      "agent": "orchestrator",
+      "action_class": "read",
+      "classification": "fully supported",
+      "requires_approval": false,
+      "data_source": "control-plane UI prompt",
+      "evaluation_strategy": "Suspends workflow and requests missing parameters when goal is underspecified."
+    },
+    {
+      "capability_id": "segment_customers",
+      "agent": "customer_agent",
+      "action_class": "read",
+      "classification": "cohort-level/partial",
+      "requires_approval": false,
+      "data_source": "customer_cohorts.csv / tn_supermart_recurring_sales.csv",
+      "evaluation_strategy": "Cohort-level demographic clustering in FMCG (Age x Gender x Loyalty); genuine individual RFM segmentation in TN Supermart benchmark."
+    },
+    {
+      "capability_id": "detect_inactive_customers",
+      "agent": "customer_agent",
+      "action_class": "read",
+      "classification": "cohort-level/partial",
+      "requires_approval": false,
+      "data_source": "customer_cohorts.csv / tn_supermart_recurring_sales.csv",
+      "evaluation_strategy": "Cohort-level purchase recency decline in FMCG; individual days since last order in TN Supermart."
+    },
+    {
+      "capability_id": "get_purchase_history",
+      "agent": "customer_agent",
+      "action_class": "read",
+      "classification": "cohort-level/partial",
+      "requires_approval": false,
+      "data_source": "sales_transactions.csv / tn_supermart_recurring_sales.csv",
+      "evaluation_strategy": "Cohort aggregate basket composition in FMCG; individual named order history in TN Supermart."
+    },
+    {
+      "capability_id": "measure_campaign_response",
+      "agent": "marketing_agent",
+      "action_class": "read",
+      "classification": "cohort-level/partial",
+      "requires_approval": false,
+      "data_source": "sales_transactions.csv",
+      "evaluation_strategy": "Pre/post campaign period sales volume lift by cohort or product group."
+    },
+    {
+      "capability_id": "list_pending_payments",
+      "agent": "finance_agent",
+      "action_class": "read",
+      "classification": "operational-only",
+      "requires_approval": false,
+      "data_source": "draft_supplier_orders.json",
+      "evaluation_strategy": "Queries operational accounts payable ledger for pending invoices."
+    },
+    {
+      "capability_id": "update_customer_segment",
+      "agent": "customer_agent",
+      "action_class": "modify",
+      "classification": "operational-only",
+      "requires_approval": true,
+      "data_source": "operational state ledger",
+      "evaluation_strategy": "Mutates internal business memory / segment assignments; approval-gated modify action without external API connector."
+    },
+    {
+      "capability_id": "create_offer",
+      "agent": "marketing_agent",
+      "action_class": "draft",
+      "classification": "operational-only",
+      "requires_approval": false,
+      "data_source": "evaluation_policies.json",
+      "evaluation_strategy": "LLM generation bounded by discount limits from operational policy rules."
+    },
+    {
+      "capability_id": "generate_ad_copy",
+      "agent": "marketing_agent",
+      "action_class": "draft",
+      "classification": "operational-only",
+      "requires_approval": false,
+      "data_source": "llm_generate tool",
+      "evaluation_strategy": "Generates promotional copy tailored to product group or cohort characteristics."
+    },
+    {
+      "capability_id": "estimate_campaign_cost",
+      "agent": "finance_agent",
+      "action_class": "read",
+      "classification": "operational-only",
+      "requires_approval": false,
+      "data_source": "evaluation_campaigns.json",
+      "evaluation_strategy": "Calculates projected budget using synthetic unit rates per SMS, WhatsApp message, and social impressions."
+    },
+    {
+      "capability_id": "prepare_message_batch",
+      "agent": "communication_agent",
+      "action_class": "draft",
+      "classification": "operational-only",
+      "requires_approval": false,
+      "data_source": "evaluation_contacts.json",
+      "evaluation_strategy": "Renders personalized message templates for controlled synthetic evaluation recipients."
+    },
+    {
+      "capability_id": "check_delivery_status",
+      "agent": "communication_agent",
+      "action_class": "read",
+      "classification": "operational-only",
+      "requires_approval": false,
+      "data_source": "simulator status feed",
+      "evaluation_strategy": "Queries delivery status ledger for dispatched message batches."
+    },
+    {
+      "capability_id": "place_supplier_order",
+      "agent": "inventory_agent",
+      "action_class": "modify",
+      "classification": "connector-dependent",
+      "requires_approval": true,
+      "data_source": "supplier_simulator / supplier_api",
+      "evaluation_strategy": "Dispatches purchase order to external supplier connector; approval-gated side effect."
+    },
+    {
+      "capability_id": "publish_social_post",
+      "agent": "communication_agent",
+      "action_class": "send",
+      "classification": "connector-dependent",
+      "requires_approval": true,
+      "data_source": "meta_simulator",
+      "evaluation_strategy": "Publishes promotional content to external social platform connector; approval-gated side effect."
+    },
+    {
+      "capability_id": "send_message_batch",
+      "agent": "communication_agent",
+      "action_class": "send",
+      "classification": "connector-dependent",
+      "requires_approval": true,
+      "data_source": "whatsapp_simulator / smtp_mailpit",
+      "evaluation_strategy": "Dispatches bulk messages to external messaging connector for synthetic recipients; approval-gated side effect."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "dataset_name": "Indian FMCG Retail Sales, Customer & Inventory (2024)",
+  "source": "https://www.kaggle.com/datasets/arannayavadebnath/retail-fmcg-sales-dataset-2024",
+  "sha256": "ccf9be2c251b75060b62c8f4c924c6185b2e7383b0315a8acba5ced7748fe20f",
+  "total_records": 100000,
+  "date_range": {
+    "start": "2024-01-01 00:00:00",
+    "end": "2024-12-30 23:57:00"
+  },
+  "granularity": "Transaction records with transaction-linked inventory observations",
+  "unique_product_groups": 64,
+  "unique_demographic_cohorts": 30,
+  "chronological_evaluation_split": {
+    "calibration_baseline": {
+      "period": "2024-01-01 through 2024-09-30",
+      "start_date": "2024-01-01",
+      "end_date": "2024-09-30",
+      "sales_records": 75119,
+      "inventory_records": 75119,
+      "percentage": 75.12,
+      "description": "Historical baseline and calibration window"
+    },
+    "held_out_evaluation": {
+      "period": "2024-10-01 through 2024-12-30",
+      "start_date": "2024-10-01",
+      "end_date": "2024-12-30",
+      "sales_records": 24881,
+      "inventory_records": 24881,
+      "percentage": 24.88,
+      "description": "Strictly held-out future evaluation testing window"
+    },
+    "split_policy": "Strict chronological cutoff enforced at 2024-09-30 23:59:59. Zero random shuffling across temporal boundary. As-of queries during Oct-Dec are strictly bounded by evaluation timestamp T."
+  },
+  "data_limitations_and_integrity_notes": {
+    "zero_customer_pii": "Dataset contains no names, email addresses, phone numbers, or customer IDs. Only Age, Gender, and Loyalty Flag are present.",
+    "synthetic_product_permutations": "Category and Brand combinations are synthesized permutations (8 categories x 8 brands = 64 groups). Classified as product_group_id.",
+    "invoice_id_collisions": "62 Invoice IDs collide across different timestamps. Resolved via compound key TXN-2024-{Invoice_ID}-{row_idx}.",
+    "raw_inventory_observations": "The source dataset does not contain true warehouse or store inventory snapshots. Stock_On_Hand, Reorder_Level, and Lead_Time_Days are transaction-linked inventory observations recorded alongside each transaction, which our pipeline preserves longitudinally into derived evaluation snapshots."
+  }
+}

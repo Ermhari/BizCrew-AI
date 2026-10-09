@@ -1,0 +1,111 @@
+[
+  {
+    "supplier_id": "SUPP-EVAL-01",
+    "name": "Apex FMCG Wholesale (Hypothetical Partner)",
+    "categories": [
+      "Beverages",
+      "Snacks"
+    ],
+    "lead_time_days": 3,
+    "min_order_units": 50,
+    "payment_terms": "NET30",
+    "reliability_score": 0.98,
+    "contact_email": "orders@eval-apex-wholesale.local",
+    "disclaimer": "HYPOTHETICAL SYNTHETIC EVALUATION ENTITY - NOT A COMMERCIAL PARTNER"
+  },
+  {
+    "supplier_id": "SUPP-EVAL-02",
+    "name": "Heritage Foods Distribution (Hypothetical Partner)",
+    "categories": [
+      "Dairy",
+      "Bakery"
+    ],
+    "lead_time_days": 2,
+    "min_order_units": 40,
+    "payment_terms": "NET15",
+    "reliability_score": 0.95,
+    "contact_email": "orders@eval-heritage-foods.local",
+    "disclaimer": "HYPOTHETICAL SYNTHETIC EVALUATION ENTITY - NOT A COMMERCIAL PARTNER"
+  },
+  {
+    "supplier_id": "SUPP-EVAL-03",
+    "name": "Purity Care Logistics (Hypothetical Partner)",
+    "categories": [
+      "Personal Care",
+      "Baby Care"
+    ],
+    "lead_time_days": 5,
+    "min_order_units": 30,
+    "payment_terms": "NET45",
+    "reliability_score": 0.92,
+    "contact_email": "orders@eval-purity-care.local",
+    "disclaimer": "HYPOTHETICAL SYNTHETIC EVALUATION ENTITY - NOT A COMMERCIAL PARTNER"
+  },
+  {
+    "supplier_id": "SUPP-EVAL-04",
+    "name": "Prime Essentials Trading (Hypothetical Partner)",
+    "categories": [
+      "Grocery",
+      "Household"
+    ],
+    "lead_time_days": 4,
+    "min_order_units": 100,
+    "payment_terms": "NET30",
+    "reliability_score": 0.97,
+    "contact_email": "orders@eval-prime-essentials.local",
+    "disclaimer": "HYPOTHETICAL SYNTHETIC EVALUATION ENTITY - NOT A COMMERCIAL PARTNER"
+  },
+  {
+    "supplier_id": "SUPP-EVAL-05",
+    "name": "Metro Beverage Hub (Hypothetical Partner)",
+    "categories": [
+      "Beverages"
+    ],
+    "lead_time_days": 2,
+    "min_order_units": 60,
+    "payment_terms": "NET15",
+    "reliability_score": 0.99,
+    "contact_email": "orders@eval-metro-beverage.local",
+    "disclaimer": "HYPOTHETICAL SYNTHETIC EVALUATION ENTITY - NOT A COMMERCIAL PARTNER"
+  },
+  {
+    "supplier_id": "SUPP-EVAL-06",
+    "name": "Sunrise Dairy & Bakery Network (Hypothetical Partner)",
+    "categories": [
+      "Dairy",
+      "Bakery"
+    ],
+    "lead_time_days": 1,
+    "min_order_units": 25,
+    "payment_terms": "NET7",
+    "reliability_score": 0.96,
+    "contact_email": "orders@eval-sunrise-network.local",
+    "disclaimer": "HYPOTHETICAL SYNTHETIC EVALUATION ENTITY - NOT A COMMERCIAL PARTNER"
+  },
+  {
+    "supplier_id": "SUPP-EVAL-07",
+    "name": "Zenith Home Goods (Hypothetical Partner)",
+    "categories": [
+      "Household"
+    ],
+    "lead_time_days": 6,
+    "min_order_units": 35,
+    "payment_terms": "NET30",
+    "reliability_score": 0.91,
+    "contact_email": "orders@eval-zenith-home.local",
+    "disclaimer": "HYPOTHETICAL SYNTHETIC EVALUATION ENTITY - NOT A COMMERCIAL PARTNER"
+  },
+  {
+    "supplier_id": "SUPP-EVAL-08",
+    "name": "Global Snacks Alliance (Hypothetical Partner)",
+    "categories": [
+      "Snacks"
+    ],
+    "lead_time_days": 3,
+    "min_order_units": 80,
+    "payment_terms": "NET30",
+    "reliability_score": 0.94,
+    "contact_email": "orders@eval-global-snacks.local",
+    "disclaimer": "HYPOTHETICAL SYNTHETIC EVALUATION ENTITY - NOT A COMMERCIAL PARTNER"
+  }
+]

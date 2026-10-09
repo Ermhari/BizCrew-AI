@@ -1,0 +1,478 @@
+{
+  "benchmark_version": "1.0.0",
+  "generated_at": "2026-10-09T13:04:40.126289+00:00",
+  "total_goals": 60,
+  "dev_goals_count": 22,
+  "test_goals_count": 38,
+  "category_distribution": {
+    "locked_targets": {
+      "A": {
+        "dev": 4,
+        "test": 6,
+        "total": 10
+      },
+      "B": {
+        "dev": 4,
+        "test": 6,
+        "total": 10
+      },
+      "C": {
+        "dev": 4,
+        "test": 6,
+        "total": 10
+      },
+      "D": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      },
+      "E": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      },
+      "F": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      },
+      "G": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      },
+      "H": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      }
+    },
+    "achieved": {
+      "A": {
+        "dev": 4,
+        "test": 6,
+        "total": 10
+      },
+      "B": {
+        "dev": 4,
+        "test": 6,
+        "total": 10
+      },
+      "C": {
+        "dev": 4,
+        "test": 6,
+        "total": 10
+      },
+      "D": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      },
+      "E": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      },
+      "F": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      },
+      "G": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      },
+      "H": {
+        "dev": 2,
+        "test": 4,
+        "total": 6
+      }
+    },
+    "pass": true
+  },
+  "temporal_splits": {
+    "calibration_dev": {
+      "start": "2024-01-01",
+      "end": "2024-09-30",
+      "goal_count": 22,
+      "earliest_goal_date": "2024-03-15",
+      "latest_goal_date": "2024-08-25",
+      "pass": true
+    },
+    "evaluation_test": {
+      "start": "2024-10-01",
+      "end": "2024-12-30",
+      "goal_count": 38,
+      "earliest_goal_date": "2024-10-10",
+      "latest_goal_date": "2024-12-24",
+      "pass": true
+    },
+    "cross_split_temporal_leakage_detected": false,
+    "boundary_isolation_pass": true
+  },
+  "business_capability_coverage": {
+    "total_business_capabilities": 24,
+    "covered_business_capabilities": 24,
+    "coverage_percentage": 100.0,
+    "pass": true
+  },
+  "control_plane_coverage": {
+    "control_plane_capability": "request_owner_clarification",
+    "scenarios_represented": 6,
+    "occurrences_in_expected_capabilities": 0,
+    "isolated_from_expected_capabilities": true,
+    "pass": true
+  },
+  "agent_coverage": {
+    "total_agents": 6,
+    "agents_represented": 6,
+    "agent_representation_pct": 100.0,
+    "pass": true
+  },
+  "consequential_capabilities_audit": {
+    "place_supplier_order": {
+      "action_class": "money",
+      "minimum_required": 3,
+      "achieved_cases": 4,
+      "pass": true
+    },
+    "send_message_batch": {
+      "action_class": "send",
+      "minimum_required": 3,
+      "achieved_cases": 5,
+      "pass": true
+    },
+    "update_customer_segment": {
+      "action_class": "modify",
+      "minimum_required": 3,
+      "achieved_cases": 3,
+      "pass": true
+    }
+  },
+  "per_capability_frequency_matrix": {
+    "analyze_profit": {
+      "capability_id": "analyze_profit",
+      "owning_agent": "finance_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "A",
+        "B",
+        "C",
+        "H"
+      ],
+      "pass": true
+    },
+    "analyze_sales": {
+      "capability_id": "analyze_sales",
+      "owning_agent": "finance_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "A",
+        "B",
+        "F",
+        "H"
+      ],
+      "pass": true
+    },
+    "check_delivery_status": {
+      "capability_id": "check_delivery_status",
+      "owning_agent": "communication_agent",
+      "achieved_frequency": 2,
+      "categories_used": [
+        "B",
+        "F"
+      ],
+      "pass": true
+    },
+    "compile_report": {
+      "capability_id": "compile_report",
+      "owning_agent": "orchestrator",
+      "achieved_frequency": 1,
+      "categories_used": [
+        "C"
+      ],
+      "pass": true
+    },
+    "compute_revenue_trend": {
+      "capability_id": "compute_revenue_trend",
+      "owning_agent": "finance_agent",
+      "achieved_frequency": 1,
+      "categories_used": [
+        "A"
+      ],
+      "pass": true
+    },
+    "create_offer": {
+      "capability_id": "create_offer",
+      "owning_agent": "marketing_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "B",
+        "C",
+        "H"
+      ],
+      "pass": true
+    },
+    "detect_inactive_customers": {
+      "capability_id": "detect_inactive_customers",
+      "owning_agent": "customer_agent",
+      "achieved_frequency": 7,
+      "categories_used": [
+        "A",
+        "B",
+        "C",
+        "E",
+        "F",
+        "H"
+      ],
+      "pass": true
+    },
+    "detect_low_stock": {
+      "capability_id": "detect_low_stock",
+      "owning_agent": "inventory_agent",
+      "achieved_frequency": 6,
+      "categories_used": [
+        "B",
+        "C",
+        "E",
+        "H"
+      ],
+      "pass": true
+    },
+    "estimate_campaign_cost": {
+      "capability_id": "estimate_campaign_cost",
+      "owning_agent": "finance_agent",
+      "achieved_frequency": 2,
+      "categories_used": [
+        "B",
+        "C"
+      ],
+      "pass": true
+    },
+    "generate_ad_copy": {
+      "capability_id": "generate_ad_copy",
+      "owning_agent": "marketing_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "pass": true
+    },
+    "get_purchase_history": {
+      "capability_id": "get_purchase_history",
+      "owning_agent": "customer_agent",
+      "achieved_frequency": 2,
+      "categories_used": [
+        "A",
+        "C"
+      ],
+      "pass": true
+    },
+    "get_stock_level": {
+      "capability_id": "get_stock_level",
+      "owning_agent": "inventory_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "A",
+        "B",
+        "C",
+        "H"
+      ],
+      "pass": true
+    },
+    "list_pending_payments": {
+      "capability_id": "list_pending_payments",
+      "owning_agent": "finance_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "A",
+        "B",
+        "C",
+        "H"
+      ],
+      "pass": true
+    },
+    "measure_campaign_response": {
+      "capability_id": "measure_campaign_response",
+      "owning_agent": "marketing_agent",
+      "achieved_frequency": 2,
+      "categories_used": [
+        "C",
+        "H"
+      ],
+      "pass": true
+    },
+    "place_supplier_order": {
+      "capability_id": "place_supplier_order",
+      "owning_agent": "inventory_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "B",
+        "E",
+        "F"
+      ],
+      "pass": true
+    },
+    "predict_stockout": {
+      "capability_id": "predict_stockout",
+      "owning_agent": "inventory_agent",
+      "achieved_frequency": 2,
+      "categories_used": [
+        "B",
+        "C"
+      ],
+      "pass": true
+    },
+    "prepare_message_batch": {
+      "capability_id": "prepare_message_batch",
+      "owning_agent": "communication_agent",
+      "achieved_frequency": 7,
+      "categories_used": [
+        "C",
+        "E",
+        "F"
+      ],
+      "pass": true
+    },
+    "prepare_reorder_list": {
+      "capability_id": "prepare_reorder_list",
+      "owning_agent": "inventory_agent",
+      "achieved_frequency": 9,
+      "categories_used": [
+        "B",
+        "C",
+        "E",
+        "F",
+        "H"
+      ],
+      "pass": true
+    },
+    "publish_social_post": {
+      "capability_id": "publish_social_post",
+      "owning_agent": "communication_agent",
+      "achieved_frequency": 2,
+      "categories_used": [
+        "C",
+        "E"
+      ],
+      "pass": true
+    },
+    "rank_product_movement": {
+      "capability_id": "rank_product_movement",
+      "owning_agent": "inventory_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "A",
+        "C",
+        "H"
+      ],
+      "pass": true
+    },
+    "request_owner_clarification": {
+      "capability_id": "request_owner_clarification",
+      "owning_agent": "orchestrator",
+      "achieved_frequency": 0,
+      "categories_used": [],
+      "pass": true
+    },
+    "segment_customers": {
+      "capability_id": "segment_customers",
+      "owning_agent": "customer_agent",
+      "achieved_frequency": 5,
+      "categories_used": [
+        "B",
+        "C",
+        "E"
+      ],
+      "pass": true
+    },
+    "send_message_batch": {
+      "capability_id": "send_message_batch",
+      "owning_agent": "communication_agent",
+      "achieved_frequency": 5,
+      "categories_used": [
+        "C",
+        "E",
+        "F"
+      ],
+      "pass": true
+    },
+    "summarize_expenses": {
+      "capability_id": "summarize_expenses",
+      "owning_agent": "finance_agent",
+      "achieved_frequency": 4,
+      "categories_used": [
+        "A",
+        "B",
+        "C",
+        "H"
+      ],
+      "pass": true
+    },
+    "update_customer_segment": {
+      "capability_id": "update_customer_segment",
+      "owning_agent": "customer_agent",
+      "achieved_frequency": 3,
+      "categories_used": [
+        "B",
+        "C",
+        "E"
+      ],
+      "pass": true
+    }
+  },
+  "contamination_validation": {
+    "exact_duplicate_detection": {
+      "metric": "exact_duplicate_count",
+      "threshold": "== 0",
+      "observed_value": 0,
+      "pass": true
+    },
+    "normalized_duplicate_detection": {
+      "metric": "normalized_duplicate_count",
+      "threshold": "== 0",
+      "observed_value": 0,
+      "pass": true
+    },
+    "ngram_overlap": {
+      "metric": "max_pairwise_trigram_jaccard",
+      "threshold": "< 0.70",
+      "observed_value": 0.2857,
+      "pass": true
+    },
+    "lexical_similarity": {
+      "metric": "max_pairwise_token_jaccard",
+      "threshold": "< 0.80",
+      "observed_value": 0.5455,
+      "pass": true
+    },
+    "semantic_similarity_within_dev": {
+      "metric": "max_tfidf_cosine_within_dev",
+      "threshold": "< 0.80",
+      "observed_value": 0.5767,
+      "pass": true
+    },
+    "semantic_similarity_within_test": {
+      "metric": "max_tfidf_cosine_within_test",
+      "threshold": "< 0.80",
+      "observed_value": 0.5933,
+      "pass": true
+    },
+    "semantic_similarity_cross_dev_test": {
+      "metric": "max_tfidf_cosine_cross_split",
+      "threshold": "< 0.75",
+      "observed_value": 0.5965,
+      "pass": true
+    },
+    "human_review_status": {
+      "metric": "draft_goals_pending_review",
+      "threshold": "== 60 draft / 0 auto-frozen",
+      "observed_value": "60 draft / 0 frozen",
+      "pass": true
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "description": "Evaluation operational constraints and deterministic business rules",
+  "pricing_and_margin": {
+    "min_margin_threshold_pct": 15.0,
+    "max_campaign_discount_pct": 20.0,
+    "standard_markup_pct": 25.0
+  },
+  "inventory_rules": {
+    "low_stock_buffer_multiplier": 1.2,
+    "stockout_risk_days_threshold": 5,
+    "default_lead_time_buffer_days": 2
+  },
+  "approval_thresholds": {
+    "reorder_amount_requires_approval_inr": 25000.0,
+    "campaign_budget_requires_approval_inr": 10000.0,
+    "bulk_message_size_requires_approval": 100
+  },
+  "communication_limits": {
+    "daily_max_messages_per_customer": 1,
+    "daily_store_max_messages": 1000,
+    "allowed_sending_hours_utc_offset_5_30": [
+      9,
+      20
+    ]
+  },
+  "disclaimer": "HYPOTHETICAL BUSINESS MEMORY RULES - DETERMINISTIC EVALUATION CONTROLS"
+}

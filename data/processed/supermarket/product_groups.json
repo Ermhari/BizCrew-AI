@@ -1,0 +1,450 @@
+[
+  {
+    "product_group_id": "PG-GROCERY-NESTLE",
+    "category": "Grocery",
+    "brand": "Nestle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-HOME_CARE-PEPSICO",
+    "category": "Home Care",
+    "brand": "PepsiCo",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-SNACKS-PEPSICO",
+    "category": "Snacks",
+    "brand": "PepsiCo",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-BEVERAGES-NESTLE",
+    "category": "Beverages",
+    "brand": "Nestle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-SNACKS-ITC",
+    "category": "Snacks",
+    "brand": "ITC",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-GROCERY-TATA",
+    "category": "Grocery",
+    "brand": "Tata",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-SNACKS-NESTLE",
+    "category": "Snacks",
+    "brand": "Nestle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-BEVERAGES-PEPSICO",
+    "category": "Beverages",
+    "brand": "PepsiCo",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-DAIRY-BRITANNIA",
+    "category": "Dairy",
+    "brand": "Britannia",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-GROCERY-AMUL",
+    "category": "Grocery",
+    "brand": "Amul",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-PERSONAL_CARE-PARLE",
+    "category": "Personal Care",
+    "brand": "Parle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-SNACKS-HUL",
+    "category": "Snacks",
+    "brand": "HUL",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-HOME_CARE-AMUL",
+    "category": "Home Care",
+    "brand": "Amul",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-HOME_CARE-ITC",
+    "category": "Home Care",
+    "brand": "ITC",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-VEGETABLES-ITC",
+    "category": "Vegetables",
+    "brand": "ITC",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-DAIRY-TATA",
+    "category": "Dairy",
+    "brand": "Tata",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-FRUITS-TATA",
+    "category": "Fruits",
+    "brand": "Tata",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-BEVERAGES-HUL",
+    "category": "Beverages",
+    "brand": "HUL",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-FRUITS-AMUL",
+    "category": "Fruits",
+    "brand": "Amul",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-GROCERY-PARLE",
+    "category": "Grocery",
+    "brand": "Parle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-FRUITS-BRITANNIA",
+    "category": "Fruits",
+    "brand": "Britannia",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-HOME_CARE-TATA",
+    "category": "Home Care",
+    "brand": "Tata",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-HOME_CARE-PARLE",
+    "category": "Home Care",
+    "brand": "Parle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-GROCERY-BRITANNIA",
+    "category": "Grocery",
+    "brand": "Britannia",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-PERSONAL_CARE-HUL",
+    "category": "Personal Care",
+    "brand": "HUL",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-BEVERAGES-AMUL",
+    "category": "Beverages",
+    "brand": "Amul",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-SNACKS-BRITANNIA",
+    "category": "Snacks",
+    "brand": "Britannia",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-VEGETABLES-BRITANNIA",
+    "category": "Vegetables",
+    "brand": "Britannia",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-VEGETABLES-PARLE",
+    "category": "Vegetables",
+    "brand": "Parle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-VEGETABLES-AMUL",
+    "category": "Vegetables",
+    "brand": "Amul",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-DAIRY-PARLE",
+    "category": "Dairy",
+    "brand": "Parle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-BEVERAGES-PARLE",
+    "category": "Beverages",
+    "brand": "Parle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-HOME_CARE-HUL",
+    "category": "Home Care",
+    "brand": "HUL",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-PERSONAL_CARE-AMUL",
+    "category": "Personal Care",
+    "brand": "Amul",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-DAIRY-NESTLE",
+    "category": "Dairy",
+    "brand": "Nestle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-BEVERAGES-BRITANNIA",
+    "category": "Beverages",
+    "brand": "Britannia",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-FRUITS-PEPSICO",
+    "category": "Fruits",
+    "brand": "PepsiCo",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-HOME_CARE-NESTLE",
+    "category": "Home Care",
+    "brand": "Nestle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-SNACKS-TATA",
+    "category": "Snacks",
+    "brand": "Tata",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-VEGETABLES-PEPSICO",
+    "category": "Vegetables",
+    "brand": "PepsiCo",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-PERSONAL_CARE-TATA",
+    "category": "Personal Care",
+    "brand": "Tata",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-PERSONAL_CARE-BRITANNIA",
+    "category": "Personal Care",
+    "brand": "Britannia",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-VEGETABLES-HUL",
+    "category": "Vegetables",
+    "brand": "HUL",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-HOME_CARE-BRITANNIA",
+    "category": "Home Care",
+    "brand": "Britannia",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-DAIRY-PEPSICO",
+    "category": "Dairy",
+    "brand": "PepsiCo",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-FRUITS-NESTLE",
+    "category": "Fruits",
+    "brand": "Nestle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-GROCERY-PEPSICO",
+    "category": "Grocery",
+    "brand": "PepsiCo",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-PERSONAL_CARE-NESTLE",
+    "category": "Personal Care",
+    "brand": "Nestle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-BEVERAGES-TATA",
+    "category": "Beverages",
+    "brand": "Tata",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-VEGETABLES-TATA",
+    "category": "Vegetables",
+    "brand": "Tata",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-DAIRY-AMUL",
+    "category": "Dairy",
+    "brand": "Amul",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-GROCERY-HUL",
+    "category": "Grocery",
+    "brand": "HUL",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-VEGETABLES-NESTLE",
+    "category": "Vegetables",
+    "brand": "Nestle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-DAIRY-HUL",
+    "category": "Dairy",
+    "brand": "HUL",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-GROCERY-ITC",
+    "category": "Grocery",
+    "brand": "ITC",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-FRUITS-PARLE",
+    "category": "Fruits",
+    "brand": "Parle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-FRUITS-HUL",
+    "category": "Fruits",
+    "brand": "HUL",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-SNACKS-AMUL",
+    "category": "Snacks",
+    "brand": "Amul",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-FRUITS-ITC",
+    "category": "Fruits",
+    "brand": "ITC",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-SNACKS-PARLE",
+    "category": "Snacks",
+    "brand": "Parle",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-BEVERAGES-ITC",
+    "category": "Beverages",
+    "brand": "ITC",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-DAIRY-ITC",
+    "category": "Dairy",
+    "brand": "ITC",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-PERSONAL_CARE-ITC",
+    "category": "Personal Care",
+    "brand": "ITC",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  },
+  {
+    "product_group_id": "PG-PERSONAL_CARE-PEPSICO",
+    "category": "Personal Care",
+    "brand": "PepsiCo",
+    "is_synthetic_permutation": true,
+    "notes": "Derived analytical product identifier representing synthetic category-brand permutation"
+  }
+]
