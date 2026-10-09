@@ -532,14 +532,14 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
           
           {/* Scrollable DAG Area */}
           <div className="w-full overflow-x-auto pb-4 pt-2">
-            <div className="relative w-[840px] h-[480px] select-none mx-auto">
+            <div className="relative w-[1240px] h-[480px] select-none mx-auto">
               
               {/* =================================================================
                   BACKGROUND SVG CONNECTOR LINES & SMOOTH BEZIER CURVES
                   ================================================================= */}
-              <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 840 480" fill="none">
+              <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1240 480" fill="none">
                 <defs>
-                  {/* Arrow marker for standard lines */}
+                  {/* Arrow markers */}
                   <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                     <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
                   </marker>
@@ -555,52 +555,52 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
                 </defs>
 
                 {/* 1. User -> Communication Agent */}
-                <line x1="68" y1="240" x2="108" y2="240" stroke="#0284c7" strokeWidth="2" strokeDasharray="3 3" markerEnd="url(#arrow-blue)" />
+                <line x1="75" y1="240" x2="114" y2="240" stroke="#0284c7" strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#arrow-blue)" />
 
                 {/* 2. Communication Agent -> Task details */}
-                <line x1="202" y1="240" x2="228" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
+                <line x1="225" y1="240" x2="252" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
 
                 {/* 3. Task details -> Orchestrator Agent */}
-                <line x1="300" y1="240" x2="326" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
+                <line x1="350" y1="240" x2="384" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
 
                 {/* 4. Orchestrator -> Inventory Agent (Curved Green Branch) */}
-                <path d="M 378 205 C 378 130, 400 115, 418 115" stroke="#10b981" strokeWidth="2.2" fill="none" markerEnd="url(#arrow-green)" />
-                <circle cx="388" cy="155" r="3.5" fill="#10b981" />
+                <path d="M 465 175 C 465 105, 520 105, 574 105" stroke="#10b981" strokeWidth="2.2" fill="none" markerEnd="url(#arrow-green)" />
+                <circle cx="495" cy="120" r="3.5" fill="#10b981" stroke="#ffffff" strokeWidth="1.5" />
 
                 {/* 5. Orchestrator -> Finance Agent (Straight Amber Branch) */}
-                <line x1="392" y1="240" x2="418" y2="240" stroke="#f59e0b" strokeWidth="2.2" markerEnd="url(#arrow-amber)" />
-                <circle cx="405" cy="240" r="3.5" fill="#f59e0b" />
+                <line x1="510" y1="240" x2="574" y2="240" stroke="#f59e0b" strokeWidth="2.2" markerEnd="url(#arrow-amber)" />
+                <circle cx="542" cy="240" r="3.5" fill="#f59e0b" stroke="#ffffff" strokeWidth="1.5" />
 
                 {/* 6. Orchestrator -> Customer Agent (Curved Purple Branch) */}
-                <path d="M 378 275 C 378 350, 400 365, 418 365" stroke="#8b5cf6" strokeWidth="2.2" fill="none" markerEnd="url(#arrow-purple)" />
-                <circle cx="388" cy="325" r="3.5" fill="#8b5cf6" />
+                <path d="M 465 305 C 465 375, 520 375, 574 375" stroke="#8b5cf6" strokeWidth="2.2" fill="none" markerEnd="url(#arrow-purple)" />
+                <circle cx="495" cy="360" r="3.5" fill="#8b5cf6" stroke="#ffffff" strokeWidth="1.5" />
 
                 {/* 7. Inventory Agent -> Stock summary */}
-                <line x1="504" y1="115" x2="520" y2="115" stroke="#10b981" strokeWidth="1.8" />
+                <line x1="700" y1="105" x2="716" y2="105" stroke="#10b981" strokeWidth="2" />
 
                 {/* 8. Finance Agent -> Sales summary */}
-                <line x1="504" y1="240" x2="520" y2="240" stroke="#f59e0b" strokeWidth="1.8" />
+                <line x1="700" y1="240" x2="716" y2="240" stroke="#f59e0b" strokeWidth="2" />
 
                 {/* 9. Customer Agent -> Customer summary */}
-                <line x1="504" y1="365" x2="520" y2="365" stroke="#8b5cf6" strokeWidth="1.8" />
+                <line x1="700" y1="375" x2="716" y2="375" stroke="#8b5cf6" strokeWidth="2" />
 
                 {/* 10. Stock summary -> Verified report (Curved Green) */}
-                <path d="M 590 125 C 625 140, 625 210, 638 226" stroke="#10b981" strokeWidth="2" fill="none" />
-                <circle cx="616" cy="170" r="3" fill="#10b981" />
+                <path d="M 825 105 C 855 105, 855 230, 876 230" stroke="#10b981" strokeWidth="2.2" fill="none" />
+                <circle cx="850" cy="155" r="3.5" fill="#10b981" stroke="#ffffff" strokeWidth="1.5" />
 
                 {/* 11. Sales summary -> Verified report (Straight Amber) */}
-                <line x1="590" y1="240" x2="636" y2="240" stroke="#f59e0b" strokeWidth="2" />
-                <circle cx="614" cy="240" r="3" fill="#f59e0b" />
+                <line x1="825" y1="240" x2="876" y2="240" stroke="#f59e0b" strokeWidth="2.2" />
+                <circle cx="850" cy="240" r="3.5" fill="#f59e0b" stroke="#ffffff" strokeWidth="1.5" />
 
                 {/* 12. Customer summary -> Verified report (Curved Purple) */}
-                <path d="M 590 355 C 625 340, 625 270, 638 254" stroke="#8b5cf6" strokeWidth="2" fill="none" />
-                <circle cx="616" cy="310" r="3" fill="#8b5cf6" />
+                <path d="M 825 375 C 855 375, 855 250, 876 250" stroke="#8b5cf6" strokeWidth="2.2" fill="none" />
+                <circle cx="850" cy="325" r="3.5" fill="#8b5cf6" stroke="#ffffff" strokeWidth="1.5" />
 
                 {/* 13. Verified report -> Communication Agent */}
-                <line x1="684" y1="240" x2="706" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
+                <line x1="985" y1="240" x2="1014" y2="240" stroke="#0284c7" strokeWidth="2" markerEnd="url(#arrow-blue)" />
 
                 {/* 14. Communication Agent -> User */}
-                <line x1="772" y1="240" x2="794" y2="240" stroke="#0284c7" strokeWidth="2" strokeDasharray="3 3" markerEnd="url(#arrow-blue)" />
+                <line x1="1125" y1="240" x2="1150" y2="240" stroke="#0284c7" strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#arrow-blue)" />
               </svg>
 
 
@@ -611,7 +611,7 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* NODE 1: User (Request report) */}
               <div 
                 onClick={() => setSelectedNodeId('user_req')}
-                className={`absolute left-3 top-[195px] w-[60px] flex flex-col items-center cursor-pointer group transition-transform hover:scale-105 ${selectedNodeId === 'user_req' ? 'scale-105' : ''}`}
+                className={`absolute left-[18px] top-[195px] w-[58px] flex flex-col items-center cursor-pointer group transition-transform hover:scale-105 ${selectedNodeId === 'user_req' ? 'scale-105' : ''}`}
               >
                 <div className="w-11 h-11 rounded-full bg-[#182326] text-white flex items-center justify-center shadow-sm group-hover:ring-2 ring-blue-400">
                   <User className="w-5 h-5 text-gray-100" />
@@ -624,17 +624,17 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* NODE 2: Communication Agent (Input) */}
               <div
                 onClick={() => setSelectedNodeId('comm_in')}
-                className={`absolute left-[110px] top-[182px] w-[90px] bg-[#fff5f5] hover:bg-[#ffecec] border border-[#fecaca] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:shadow-sm ${
+                className={`absolute left-[118px] top-[185px] w-[106px] bg-[#fff5f5] hover:bg-[#ffecec] border border-[#fecaca] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:shadow-sm ${
                   selectedNodeId === 'comm_in' ? 'ring-2 ring-red-400 border-red-400 scale-102' : ''
                 }`}
               >
                 <div className="w-7 h-7 rounded-xl bg-[#fee2e2] text-[#ef4444] flex items-center justify-center mx-auto mb-1">
                   <Mail className="w-3.5 h-3.5 text-[#ef4444]" />
                 </div>
-                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                <div className="font-bold text-[10.5px] text-gray-900 leading-tight">
                   Communication Agent
                 </div>
-                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                <div className="text-[8.5px] text-gray-500 mt-1 leading-snug">
                   Understand request and extract details
                 </div>
               </div>
@@ -643,11 +643,11 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* BADGE 1: Task Details Document */}
               <div
                 onClick={() => setSelectedNodeId('doc_task')}
-                className={`absolute left-[230px] top-[216px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                className={`absolute left-[254px] top-[222px] w-[95px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
                   selectedNodeId === 'doc_task' ? 'ring-2 ring-blue-400 border-blue-400' : ''
                 }`}
               >
-                <FileText className="w-3.5 h-3.5 text-gray-700" />
+                <FileText className="w-3.5 h-3.5 text-gray-700 shrink-0" />
                 <span className="text-[9.5px] font-bold text-gray-800 whitespace-nowrap">Task details</span>
               </div>
 
@@ -655,14 +655,14 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* NODE 3: Orchestrator Agent (The Center Hub) */}
               <div
                 onClick={() => setSelectedNodeId('orchestrator')}
-                className={`absolute left-[328px] top-[170px] w-[100px] bg-[#f0f9ff] hover:bg-[#e0f2fe] border-2 border-[#38bdf8] rounded-2xl p-3 text-center cursor-pointer shadow-md transition-all hover:scale-103 ${
+                className={`absolute left-[388px] top-[175px] w-[122px] bg-[#f0f9ff] hover:bg-[#e0f2fe] border-2 border-[#38bdf8] rounded-2xl p-3 text-center cursor-pointer shadow-md transition-all hover:scale-103 ${
                   selectedNodeId === 'orchestrator' ? 'ring-4 ring-sky-200 shadow-lg' : ''
                 }`}
               >
                 <div className="w-8 h-8 rounded-xl bg-[#0284c7] text-white flex items-center justify-center mx-auto mb-1.5 shadow-xs">
                   <Bot className="w-4.5 h-4.5 text-white" />
                 </div>
-                <div className="font-extrabold text-[10.5px] text-gray-900 leading-tight">
+                <div className="font-extrabold text-[11px] text-gray-900 leading-tight">
                   Orchestrator Agent
                 </div>
                 <div className="text-[8.5px] text-gray-600 mt-1 leading-snug">
@@ -676,17 +676,17 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
                   --------------------------------------------------------------- */}
               <div
                 onClick={() => setSelectedNodeId('inventory')}
-                className={`absolute left-[422px] top-[60px] w-[96px] bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#bbf7d0] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
+                className={`absolute left-[578px] top-[60px] w-[122px] bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#bbf7d0] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
                   selectedNodeId === 'inventory' ? 'ring-2 ring-emerald-500 border-emerald-500 shadow-md' : ''
                 }`}
               >
                 <div className="w-7 h-7 rounded-xl bg-[#dcfce7] text-[#16a34a] flex items-center justify-center mx-auto mb-1">
                   <Package className="w-3.5 h-3.5 text-[#16a34a]" />
                 </div>
-                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                <div className="font-bold text-[10.5px] text-gray-900 leading-tight">
                   Inventory Agent
                 </div>
-                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                <div className="text-[8.5px] text-gray-500 mt-1 leading-snug">
                   Check stock levels and low-stock items
                 </div>
               </div>
@@ -694,12 +694,12 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* Document Badge: Stock summary */}
               <div
                 onClick={() => setSelectedNodeId('doc_stock')}
-                className={`absolute left-[522px] top-[98px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1 flex items-center gap-1 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                className={`absolute left-[718px] top-[88px] w-[105px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
                   selectedNodeId === 'doc_stock' ? 'ring-2 ring-emerald-400 border-emerald-400' : ''
                 }`}
               >
-                <FileText className="w-3 h-3 text-gray-700" />
-                <span className="text-[9px] font-bold text-gray-800 whitespace-nowrap">Stock summary</span>
+                <FileText className="w-3.5 h-3.5 text-gray-700 shrink-0" />
+                <span className="text-[9.5px] font-bold text-gray-800 whitespace-nowrap">Stock summary</span>
               </div>
 
 
@@ -708,17 +708,17 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
                   --------------------------------------------------------------- */}
               <div
                 onClick={() => setSelectedNodeId('finance')}
-                className={`absolute left-[422px] top-[188px] w-[96px] bg-[#fffbeb] hover:bg-[#fef3c7] border border-[#fde68a] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
+                className={`absolute left-[578px] top-[195px] w-[122px] bg-[#fffbeb] hover:bg-[#fef3c7] border border-[#fde68a] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
                   selectedNodeId === 'finance' ? 'ring-2 ring-amber-500 border-amber-500 shadow-md' : ''
                 }`}
               >
                 <div className="w-7 h-7 rounded-xl bg-[#fef3c7] text-[#d97706] flex items-center justify-center mx-auto mb-1">
                   <BarChart2 className="w-3.5 h-3.5 text-[#d97706]" />
                 </div>
-                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                <div className="font-bold text-[10.5px] text-gray-900 leading-tight">
                   Finance Agent
                 </div>
-                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                <div className="text-[8.5px] text-gray-500 mt-1 leading-snug">
                   Calculate sales and margins
                 </div>
               </div>
@@ -726,12 +726,12 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* Document Badge: Sales summary */}
               <div
                 onClick={() => setSelectedNodeId('doc_sales')}
-                className={`absolute left-[522px] top-[223px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1 flex items-center gap-1 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                className={`absolute left-[718px] top-[223px] w-[105px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
                   selectedNodeId === 'doc_sales' ? 'ring-2 ring-amber-400 border-amber-400' : ''
                 }`}
               >
-                <FileText className="w-3 h-3 text-gray-700" />
-                <span className="text-[9px] font-bold text-gray-800 whitespace-nowrap">Sales summary</span>
+                <FileText className="w-3.5 h-3.5 text-gray-700 shrink-0" />
+                <span className="text-[9.5px] font-bold text-gray-800 whitespace-nowrap">Sales summary</span>
               </div>
 
 
@@ -740,17 +740,17 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
                   --------------------------------------------------------------- */}
               <div
                 onClick={() => setSelectedNodeId('customer')}
-                className={`absolute left-[422px] top-[315px] w-[96px] bg-[#faf5ff] hover:bg-[#f3e8ff] border border-[#e9d5ff] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
+                className={`absolute left-[578px] top-[330px] w-[122px] bg-[#faf5ff] hover:bg-[#f3e8ff] border border-[#e9d5ff] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:scale-102 ${
                   selectedNodeId === 'customer' ? 'ring-2 ring-purple-500 border-purple-500 shadow-md' : ''
                 }`}
               >
                 <div className="w-7 h-7 rounded-xl bg-[#f3e8ff] text-[#9333ea] flex items-center justify-center mx-auto mb-1">
                   <Users className="w-3.5 h-3.5 text-[#9333ea]" />
                 </div>
-                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                <div className="font-bold text-[10.5px] text-gray-900 leading-tight">
                   Customer Agent
                 </div>
-                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                <div className="text-[8.5px] text-gray-500 mt-1 leading-snug">
                   Summarize top customers and repeat purchases
                 </div>
               </div>
@@ -758,12 +758,12 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* Document Badge: Customer summary */}
               <div
                 onClick={() => setSelectedNodeId('doc_customer')}
-                className={`absolute left-[522px] top-[348px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1 flex items-center gap-1 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                className={`absolute left-[718px] top-[358px] w-[105px] bg-white hover:bg-gray-50 border border-gray-200 rounded-xl px-2 py-1.5 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
                   selectedNodeId === 'doc_customer' ? 'ring-2 ring-purple-400 border-purple-400' : ''
                 }`}
               >
-                <FileText className="w-3 h-3 text-gray-700" />
-                <span className="text-[9px] font-bold text-gray-800 whitespace-nowrap">Customer summary</span>
+                <FileText className="w-3.5 h-3.5 text-gray-700 shrink-0" />
+                <span className="text-[9.5px] font-bold text-gray-800 whitespace-nowrap">Customer summary</span>
               </div>
 
 
@@ -772,11 +772,11 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
                   --------------------------------------------------------------- */}
               <div
                 onClick={() => setSelectedNodeId('doc_verified')}
-                className={`absolute left-[640px] top-[215px] bg-white hover:bg-blue-50/50 border border-blue-300 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
+                className={`absolute left-[880px] top-[220px] w-[105px] bg-white hover:bg-blue-50/50 border border-blue-300 rounded-xl px-2.5 py-1.5 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-transform hover:scale-105 ${
                   selectedNodeId === 'doc_verified' ? 'ring-2 ring-blue-500 border-blue-500' : ''
                 }`}
               >
-                <FileCheck className="w-3.5 h-3.5 text-blue-700" />
+                <FileCheck className="w-3.5 h-3.5 text-blue-700 shrink-0" />
                 <span className="text-[9.5px] font-bold text-gray-900 whitespace-nowrap">Verified report</span>
               </div>
 
@@ -784,17 +784,17 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* NODE 4: Communication Agent (Output) */}
               <div
                 onClick={() => setSelectedNodeId('comm_out')}
-                className={`absolute left-[708px] top-[182px] w-[88px] bg-[#fff5f5] hover:bg-[#ffecec] border border-[#fecaca] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:shadow-sm ${
+                className={`absolute left-[1018px] top-[185px] w-[106px] bg-[#fff5f5] hover:bg-[#ffecec] border border-[#fecaca] rounded-2xl p-2.5 text-center cursor-pointer shadow-xs transition-all hover:shadow-sm ${
                   selectedNodeId === 'comm_out' ? 'ring-2 ring-red-400 border-red-400 scale-102' : ''
                 }`}
               >
                 <div className="w-7 h-7 rounded-xl bg-[#fee2e2] text-[#ef4444] flex items-center justify-center mx-auto mb-1">
                   <Mail className="w-3.5 h-3.5 text-[#ef4444]" />
                 </div>
-                <div className="font-bold text-[10px] text-gray-900 leading-tight">
+                <div className="font-bold text-[10.5px] text-gray-900 leading-tight">
                   Communication Agent
                 </div>
-                <div className="text-[8px] text-gray-500 mt-1 leading-snug">
+                <div className="text-[8.5px] text-gray-500 mt-1 leading-snug">
                   Send report to user
                 </div>
               </div>
@@ -803,7 +803,7 @@ export const AgentNetworkPage: React.FC<AgentNetworkPageProps> = ({
               {/* NODE 5: User (Receive report) */}
               <div 
                 onClick={() => setSelectedNodeId('user_recv')}
-                className={`absolute left-[796px] top-[195px] w-[60px] flex flex-col items-center cursor-pointer group transition-transform hover:scale-105 ${selectedNodeId === 'user_recv' ? 'scale-105' : ''}`}
+                className={`absolute left-[1155px] top-[195px] w-[58px] flex flex-col items-center cursor-pointer group transition-transform hover:scale-105 ${selectedNodeId === 'user_recv' ? 'scale-105' : ''}`}
               >
                 <div className="w-11 h-11 rounded-full bg-[#182326] text-white flex items-center justify-center shadow-sm group-hover:ring-2 ring-blue-400">
                   <User className="w-5 h-5 text-gray-100" />
