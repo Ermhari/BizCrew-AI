@@ -15,7 +15,8 @@ import {
   Layers, 
   Sliders, 
   Settings, 
-  ShieldCheck 
+  ShieldCheck,
+  X 
 } from 'lucide-react';
 import { ViewMode, BusinessProfile } from '../../types';
 import { BrandLogo } from '../common/BrandLogo';
@@ -26,6 +27,8 @@ interface SidebarProps {
   activeBusiness: BusinessProfile | null;
   onClearActiveBusiness: () => void;
   pendingApprovalsCount: number;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -34,10 +37,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeBusiness,
   onClearActiveBusiness,
   pendingApprovalsCount,
+  isMobileOpen = false,
+  onCloseMobile,
 }) => {
   const [isMoreExpanded, setIsMoreExpanded] = useState<boolean>(true);
 
-  // Section 6: Primary Navigation Items
+  // Primary Navigation Items
   const primaryNavItems = [
     { id: 'overview' as ViewMode, label: 'Overview', icon: Home },
     { id: 'businesses' as ViewMode, label: 'Businesses', icon: Store },
@@ -48,7 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'agents' as ViewMode, label: 'Agents', icon: Bot },
   ];
 
-  // Section 6: Expandable More items
+  // Secondary Expandable Items
   const moreNavItems = [
     { id: 'approvals' as ViewMode, label: 'Approvals', icon: CheckSquare, badge: pendingApprovalsCount },
     { id: 'reports' as ViewMode, label: 'Reports', icon: FileText },
@@ -58,35 +63,47 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'settings' as ViewMode, label: 'Settings', icon: Settings },
   ];
 
-  const isMoreActive = moreNavItems.some(item => item.id === currentView);
+  const handleNavClick = (viewId: ViewMode) => {
+    onSelectView(viewId);
+    if (onCloseMobile) onCloseMobile();
+  };
 
-  return (
-    <aside className="w-60 bg-bg-surface border-r border-border-warm shrink-0 flex flex-col justify-between h-screen sticky top-0 select-none z-30">
+  const navContent = (
+    <div className="flex flex-col justify-between h-full select-none">
       <div className="py-5 px-3.5 space-y-4 overflow-y-auto">
-        {/* Brand at top */}
-        <div className="px-2 pb-1">
+        {/* Brand & Close button on mobile */}
+        <div className="px-2 pb-1 flex items-center justify-between">
           <BrandLogo size="md" showWordmark={true} />
+          {onCloseMobile && (
+            <button
+              onClick={onCloseMobile}
+              className="md:hidden p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+              title="Close menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Contextual Active Business Pill */}
         {activeBusiness && (
-          <div className="p-2.5 rounded-card bg-bg-sage border border-action-teal/20 text-xs">
-            <div className="flex items-center justify-between text-ink-slate text-[11px] mb-0.5">
-              <span className="font-semibold uppercase tracking-wider text-[10px] text-action-teal">Selected Store</span>
+          <div className="p-2.5 rounded-xl bg-[#ecfdf5] border border-[#a7f3d0] text-xs">
+            <div className="flex items-center justify-between text-gray-500 text-[11px] mb-0.5">
+              <span className="font-semibold uppercase tracking-wider text-[10px] text-[#065f46]">Selected Store</span>
               <button 
                 onClick={onClearActiveBusiness}
-                className="text-action-teal font-medium hover:underline text-[10px]"
+                className="text-[#065f46] font-medium hover:underline text-[10px] cursor-pointer"
               >
                 All businesses
               </button>
             </div>
-            <div className="font-semibold text-brand-navy truncate">
+            <div className="font-semibold text-[#0e3b3a] truncate">
               {activeBusiness.name}
             </div>
-            <div className="text-[11px] text-ink-slate flex items-center gap-1 mt-0.5">
+            <div className="text-[11px] text-gray-500 flex items-center gap-1 mt-0.5">
               <span>{activeBusiness.location}</span>
               <span>·</span>
-              <span className="text-action-teal font-medium">{activeBusiness.statusText}</span>
+              <span className="text-[#065f46] font-medium">{activeBusiness.statusText}</span>
             </div>
           </div>
         )}
@@ -100,42 +117,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
             return (
               <button
                 key={item.id}
-                onClick={() => onSelectView(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-btn text-xs font-medium transition-colors ${
+                onClick={() => handleNavClick(item.id)}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer group ${
                   isActive
-                    ? 'bg-brand-navy text-white shadow-subtle'
-                    : 'text-ink-slate hover:text-ink-charcoal hover:bg-bg-ivory'
+                    ? 'bg-[#0a4d46] text-white shadow-xs font-semibold'
+                    : 'text-gray-600 hover:text-gray-950 hover:bg-[#f0fbf6]'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-action-soft' : 'text-ink-slate'}`} />
+                  <Icon className={`w-4 h-4 shrink-0 transition-colors ${
+                    isActive ? 'text-teal-200' : 'text-gray-400 group-hover:text-[#0a4d46]'
+                  }`} />
                   <span>{item.label}</span>
                 </div>
               </button>
             );
           })}
 
-          {/* Section 6 Divider */}
+          {/* Divider */}
           <div className="pt-2 pb-1">
-            <div className="border-t border-border-warm" />
+            <div className="border-t border-gray-100" />
           </div>
 
           {/* Expandable More Section */}
           <div className="space-y-1">
             <button
               onClick={() => setIsMoreExpanded(!isMoreExpanded)}
-              className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium text-ink-slate hover:text-brand-navy rounded-btn transition-colors"
+              className="w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 rounded-lg transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                <span>More</span>
+                <span>More Tools</span>
                 {pendingApprovalsCount > 0 && !isMoreExpanded && (
-                  <span className="w-2 h-2 rounded-full bg-status-amber" />
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
                 )}
               </span>
               {isMoreExpanded ? (
-                <ChevronDown className="w-3.5 h-3.5 text-ink-muted" />
+                <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
               ) : (
-                <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
+                <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
               )}
             </button>
 
@@ -148,23 +167,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   return (
                     <button
                       key={item.id}
-                      onClick={() => onSelectView(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-1.5 rounded-btn text-xs font-medium transition-colors ${
+                      onClick={() => handleNavClick(item.id)}
+                      className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer group ${
                         isActive
-                          ? 'bg-brand-navy text-white shadow-subtle'
-                          : 'text-ink-slate hover:text-ink-charcoal hover:bg-bg-ivory'
+                          ? 'bg-[#0a4d46] text-white shadow-xs font-semibold'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-[#f0fbf6]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-action-soft' : 'text-ink-muted'}`} />
+                        <Icon className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                          isActive ? 'text-teal-200' : 'text-gray-400 group-hover:text-[#0a4d46]'
+                        }`} />
                         <span>{item.label}</span>
                       </div>
 
                       {item.badge !== undefined && item.badge > 0 && (
                         <span className={`px-1.5 py-0.2 text-[10px] font-bold rounded-full ${
                           isActive 
-                            ? 'bg-status-amber text-white' 
-                            : 'bg-status-amberBg text-status-amber border border-status-amberBorder'
+                            ? 'bg-amber-400 text-gray-900' 
+                            : 'bg-amber-50 text-amber-700 border border-amber-200'
                         }`}>
                           {item.badge}
                         </span>
@@ -178,28 +199,54 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      {/* Footer: Trust badge & Quick Help */}
-      <div className="p-3 border-t border-border-warm bg-bg-ivory/50 space-y-2">
+      {/* Footer: Verification status & Quick Help */}
+      <div className="p-3 border-t border-gray-100 bg-gray-50/60 space-y-2">
         <button
-          onClick={() => onSelectView('how_it_works')}
-          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-btn text-xs font-medium transition-colors ${
+          onClick={() => handleNavClick('how_it_works')}
+          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
             currentView === 'how_it_works' 
-              ? 'bg-bg-sage text-action-teal border border-action-teal/20 font-semibold' 
-              : 'text-ink-slate hover:text-ink-charcoal hover:bg-bg-surface'
+              ? 'bg-teal-50 text-[#0a4d46] border border-teal-200 font-semibold' 
+              : 'text-gray-600 hover:text-gray-900 hover:bg-white'
           }`}
         >
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-3.5 h-3.5 text-action-teal" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0a4d46]" />
             <span>How BizCrew Works</span>
           </div>
           <ChevronRight className="w-3 h-3 opacity-60" />
         </button>
 
-        <div className="px-2 py-0.5 flex items-center gap-1.5 text-[10px] text-ink-muted">
-          <span className="w-1.5 h-1.5 rounded-full bg-status-green" />
-          <span>Independent Verification Active</span>
+        <div className="px-2 py-0.5 flex items-center gap-1.5 text-[10px] text-gray-400">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+          <span>Independent Verification</span>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* 1. Permanent Desktop Sidebar */}
+      <aside className="hidden md:flex w-60 bg-white border-r border-gray-100 flex-col h-screen sticky top-0 z-20 shrink-0">
+        {navContent}
+      </aside>
+
+      {/* 2. Mobile Slide-out Drawer */}
+      {isMobileOpen && (
+        <>
+          <div 
+            className="md:hidden fixed inset-0 bg-[#0e3b3a]/40 backdrop-blur-xs z-40 transition-opacity"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <aside 
+            className="md:hidden fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-200 shadow-2xl flex flex-col h-full z-50 animate-in slide-in-from-left duration-200"
+            aria-label="Mobile Navigation"
+          >
+            {navContent}
+          </aside>
+        </>
+      )}
+    </>
   );
 };

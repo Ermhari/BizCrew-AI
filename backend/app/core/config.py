@@ -12,8 +12,11 @@ class Settings(BaseSettings):
 
     # PostgreSQL Database URL
     DATABASE_URL: str = Field(
-        default="postgresql+psycopg2://postgres:admin123@localhost:5432/bizcrew_db"
+        default="postgresql+psycopg2://postgres@localhost:5432/bizcrew_db"
     )
+    APP_DB_USER: str = Field(default="bizcrew_app")
+    APP_DB_PASSWORD: str = Field(default="")
+    APP_DATABASE_URL: str = Field(default="")
 
     # LLM Reasoning Layer (GLM-5.3-Flash)
     GLM_API_KEY: str = Field(default="")

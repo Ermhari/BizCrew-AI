@@ -1,675 +1,779 @@
 import React, { useState } from 'react';
 import { 
+  BarChart2, 
+  Wallet, 
+  Coins, 
+  Percent, 
   TrendingUp, 
-  TrendingDown, 
+  Search, 
+  Calendar, 
+  ChevronDown, 
   ChevronLeft, 
   ChevronRight, 
-  Search, 
-  Sparkles, 
-  ShieldCheck, 
-  ChevronDown, 
-  Store, 
-  Coins, 
-  ArrowRight,
-  AlertCircle
+  ArrowRight, 
+  FileText, 
+  CheckCircle2, 
+  Sparkles,
+  ArrowUpRight,
+  AlertTriangle,
+  Building2,
+  Clock
 } from 'lucide-react';
-import { FINANCE_METRICS, BUSINESSES_LIST } from '../data/mockData';
-import { Button } from '../components/common/Button';
+import { FINANCE_METRICS } from '../data/mockData';
 
 interface FinancePageProps {
   onTriggerGoal?: (goalText: string, businessId: string) => void;
 }
 
+type TrendMetric = 
+  | 'revenue' 
+  | 'expenses' 
+  | 'profit' 
+  | 'margin' 
+  | 'cash_flow' 
+  | 'receivables' 
+  | 'supplier_costs';
+
 export const FinancePage: React.FC<FinancePageProps> = ({
   onTriggerGoal,
 }) => {
-  const [selectedBusiness, setSelectedBusiness] = useState('biz-lakshmi');
+  const [activeTab, setActiveTab] = useState<TrendMetric>('revenue');
+  const [carouselIndex, setCarouselIndex] = useState(0);
+  const [isAccordionOpen, setIsAccordionOpen] = useState(false);
   const [queryInput, setQueryInput] = useState('');
   const [agentAnswer, setAgentAnswer] = useState<string | null>(null);
+  const [detailsSubTab, setDetailsSubTab] = useState<'cash_flow' | 'receivables' | 'supplier_costs' | 'products'>('receivables');
+  const [hoveredPoint, setHoveredPoint] = useState<{ month: string; value: string; x: number; y: number } | null>(null);
 
-  // Cycling states for the exactly three primary analysis areas
-  const [area1Index, setArea1Index] = useState(0); // Area 1: Revenue (0..3)
-  const [area2Index, setArea2Index] = useState(0); // Area 2: Expenses (0..3)
-  const [area3Index, setArea3Index] = useState(0); // Area 3: Profitability (0..3)
+  // Six-month trend data across metrics
+  const months = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
 
-  // Progressive disclosure toggle for additional analyses
-  const [showProgressive, setShowProgressive] = useState(false);
-  const [activeProgressiveTab, setActiveProgressiveTab] = useState<'cash_flow' | 'receivables' | 'supplier_costs'>('receivables');
+  const trendDatasets: Record<TrendMetric, {
+    title: string;
+    unit: string;
+    yLabels: string[];
+    values: number[]; // normalized to 0-100 scale for SVG rendering
+    displayValues: string[];
+    color: string;
+    gradientStart: string;
+    gradientEnd: string;
+  }> = {
+    revenue: {
+      title: 'Revenue Trend',
+      unit: 'Monthly revenue over the last 6 months (INR)',
+      yLabels: ['₹12L', '₹8L', '₹4L', '₹0'],
+      values: [35, 46, 44, 56, 60, 70], // Scale max ~12L (8.42L is ~70%)
+      displayValues: ['₹4.20L', '₹5.50L', '₹5.30L', '₹6.70L', '₹7.20L', '₹8.42L'],
+      color: '#0d9488',
+      gradientStart: '#14b8a6',
+      gradientEnd: '#ccfbf1',
+    },
+    expenses: {
+      title: 'Expenses Trend',
+      unit: 'Monthly operating expenses over the last 6 months (INR)',
+      yLabels: ['₹8L', '₹6L', '₹4L', '₹0'],
+      values: [47, 51, 54, 57, 61, 64],
+      displayValues: ['₹3.80L', '₹4.10L', '₹4.30L', '₹4.60L', '₹4.90L', '₹5.16L'],
+      color: '#e02424',
+      gradientStart: '#f87171',
+      gradientEnd: '#fee2e2',
+    },
+    profit: {
+      title: 'Profit Trend',
+      unit: 'Net operating profits over the last 6 months (INR)',
+      yLabels: ['₹6L', '₹4L', '₹2L', '₹0'],
+      values: [12, 38, 28, 56, 62, 85],
+      displayValues: ['₹0.48L', '₹1.52L', '₹1.12L', '₹2.24L', '₹2.48L', '₹3.26L'],
+      color: '#2563eb',
+      gradientStart: '#60a5fa',
+      gradientEnd: '#dbeafe',
+    },
+    margin: {
+      title: 'Margin Trend',
+      unit: 'Gross margin percentage over the last 6 months',
+      yLabels: ['50%', '35%', '20%', '0%'],
+      values: [22, 54, 40, 68, 70, 84],
+      displayValues: ['11.4%', '27.6%', '21.1%', '33.4%', '34.4%', '38.7%'],
+      color: '#d97706',
+      gradientStart: '#fbbf24',
+      gradientEnd: '#fef3c7',
+    },
+    cash_flow: {
+      title: 'Cash Flow Trend',
+      unit: 'Net monthly cash inflow surplus over the last 6 months',
+      yLabels: ['₹6L', '₹4L', '₹2L', '₹0'],
+      values: [18, 34, 26, 52, 60, 80],
+      displayValues: ['₹0.70L', '₹1.35L', '₹1.05L', '₹2.10L', '₹2.40L', '₹3.15L'],
+      color: '#059669',
+      gradientStart: '#34d399',
+      gradientEnd: '#d1fae5',
+    },
+    receivables: {
+      title: 'Wholesale Receivables Trend',
+      unit: 'Uncollected invoiced accounts receivable amount (INR)',
+      yLabels: ['₹80K', '₹60K', '₹40K', '₹0'],
+      values: [26, 36, 44, 58, 66, 76],
+      displayValues: ['₹19.5K', '₹27.0K', '₹33.0K', '₹43.5K', '₹49.5K', '₹56.5K'],
+      color: '#b45309',
+      gradientStart: '#f59e0b',
+      gradientEnd: '#fef3c7',
+    },
+    supplier_costs: {
+      title: 'Supplier Costs Trend',
+      unit: 'Direct procurement outlay to verified fabric & provisions mills',
+      yLabels: ['₹4L', '₹3L', '₹2L', '₹0'],
+      values: [48, 55, 52, 58, 62, 68],
+      displayValues: ['₹1.70L', '₹1.95L', '₹1.85L', '₹2.05L', '₹2.20L', '₹2.40L'],
+      color: '#0284c7',
+      gradientStart: '#38bdf8',
+      gradientEnd: '#e0f2fe',
+    },
+  };
 
-  const area1Views = [
-    { title: 'Revenue & Profit Trend', sub: 'Monthly gross receipts compared with net earnings' },
-    { title: 'Revenue by Category', sub: 'Distribution across provisions, fabrics, and groceries' },
-    { title: 'Revenue by Product', sub: 'Top performing sales contributors by volume and price' },
-    { title: 'Revenue by Channel', sub: 'In-store walk-in vs. WhatsApp order distribution' },
+  const currentDataset = trendDatasets[activeTab];
+
+  // SVG Chart points calculation
+  const chartWidth = 720;
+  const chartHeight = 170;
+  const paddingX = 40;
+  const paddingY = 25;
+  const stepX = (chartWidth - paddingX * 2) / (months.length - 1);
+
+  const points = currentDataset.values.map((val, idx) => {
+    const x = paddingX + idx * stepX;
+    const y = chartHeight - paddingY - (val / 100) * (chartHeight - paddingY * 2);
+    return { x, y, month: months[idx], val: currentDataset.displayValues[idx] };
+  });
+
+  const pathD = points.reduce((acc, pt, idx) => {
+    return idx === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`;
+  }, '');
+
+  const areaD = `${pathD} L ${points[points.length - 1].x} ${chartHeight - paddingY} L ${points[0].x} ${chartHeight - paddingY} Z`;
+
+  const tabsList: { id: TrendMetric; label: string }[] = [
+    { id: 'revenue', label: 'Revenue Trend' },
+    { id: 'expenses', label: 'Expenses Trend' },
+    { id: 'profit', label: 'Profit Trend' },
+    { id: 'margin', label: 'Margin Trend' },
+    { id: 'cash_flow', label: 'Cash Flow' },
+    { id: 'receivables', label: 'Receivables' },
+    { id: 'supplier_costs', label: 'Supplier Costs' },
   ];
 
-  const area2Views = [
-    { title: 'Expense Trend', sub: 'Month-over-month operating outlay progression' },
-    { title: 'Expense Breakdown', sub: 'Inventory procurement, staff payroll, rent and utilities' },
-    { title: 'Expense Category Changes', sub: 'Variance highlights from preceding quarter averages' },
-    { title: 'Fixed vs Variable Costs', sub: 'Rent & permanent staff vs raw materials and shipping' },
-  ];
+  const handleNextTab = () => {
+    const currentIndex = tabsList.findIndex(t => t.id === activeTab);
+    const nextIndex = (currentIndex + 1) % tabsList.length;
+    setActiveTab(tabsList[nextIndex].id);
+    setCarouselIndex((carouselIndex + 1) % 5);
+  };
 
-  const area3Views = [
-    { title: 'Profit & Margin', sub: 'Operating net margin progression across quarters' },
-    { title: 'Product Profitability', sub: 'Gross margin ranking per catalog item' },
-    { title: 'Customer Contribution', sub: 'Revenue concentration among regular wholesale buyers' },
-    { title: 'Profit Opportunities', sub: 'Identified areas for margin recovery and cost reduction' },
-  ];
+  const handlePrevTab = () => {
+    const currentIndex = tabsList.findIndex(t => t.id === activeTab);
+    const prevIndex = (currentIndex - 1 + tabsList.length) % tabsList.length;
+    setActiveTab(tabsList[prevIndex].id);
+    setCarouselIndex((carouselIndex - 1 + 5) % 5);
+  };
 
   const handleAskQuestion = (question: string) => {
     const q = question.toLowerCase();
-    if (q.includes('profit') && (q.includes('product') || q.includes('most'))) {
-      setArea3Index(1); // switch to Product Profitability
-      setAgentAnswer('Pure Cotton Kanchi Sarees generated the highest gross profit (₹97,000 at 45.1% margin), followed by Linen Shirting (₹72,000 at 42.8%). Poly-Cotton blend margins dropped to 24.1%.');
-    } else if (q.includes('expense') || q.includes('cost')) {
-      setArea2Index(1); // Expense breakdown
-      setAgentAnswer('Inventory procurement represents 46% of expenses (₹2.40L). Supplier prices for raw silk warps increased 14.2% from Sri Balaji Silks.');
-    } else if (q.includes('channel') || q.includes('category')) {
-      setArea1Index(1);
-      setAgentAnswer('Provisions and everyday staples contribute 58% of volume, while festive yardage delivers 62% of margin.');
-    } else if (q.includes('receivable') || q.includes('pending') || q.includes('paid')) {
-      setShowProgressive(true);
-      setActiveProgressiveTab('receivables');
-      setAgentAnswer('₹56,500 remains overdue across 2 wholesale accounts: Meenakshi Silks (₹34,500, 12 days overdue) and Vasantham Boutique (₹22,000, 6 days overdue).');
+    if (q.includes('expense') || q.includes('increase') || q.includes('cost')) {
+      setActiveTab('expenses');
+      setAgentAnswer('Operating expenses rose by +4.8% (₹5.16L vs ₹4.92L). This was driven by seasonal inventory stocking (raw silk and festive bundles from ABC Textiles Ltd., representing 46% of total outlay).');
+    } else if (q.includes('profit') || q.includes('margin')) {
+      setActiveTab('profit');
+      setAgentAnswer('Net profit expanded by +26.2% to ₹3.26L, pushing operating margin to 38.7%. The strongest margin contributor is Pure Cotton Kanchi Sarees at 45.1%.');
+    } else if (q.includes('receivable') || q.includes('pending') || q.includes('due')) {
+      setActiveTab('receivables');
+      setIsAccordionOpen(true);
+      setDetailsSubTab('receivables');
+      setAgentAnswer('₹56,500 in wholesale receivables is currently overdue across 2 accounts: Meenakshi Silks (₹34,500, 12 days past due) and Vasantham Boutique (₹22,000, 6 days past due).');
     } else {
-      setArea3Index(0);
-      setAgentAnswer('Operating profitability is up +26.2% month-over-month with an overall healthy 38.7% net margin.');
+      setActiveTab('revenue');
+      setAgentAnswer('Monthly sales reached ₹8.42L (+12.4% vs previous period), propelled by steady retail grocery walk-ins and weekend festive textile pre-orders.');
     }
   };
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto pb-12">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-warm">
+    <div className="space-y-6 max-w-7xl mx-auto pb-16 px-1 sm:px-2">
+      {/* =========================================================================
+          HEADER ROW: Business finances & Ask BizCrew bar
+          ========================================================================= */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-brand-navy tracking-tight">
-            Finance
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+            Business finances
           </h1>
-          <p className="text-xs sm:text-sm text-ink-slate mt-1">
-            Deterministic business intelligence. Financial truth comes from verified calculations.
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            A simple view of how your business is performing.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-bg-surface border border-border-warm rounded-btn px-2.5 py-1.5 text-xs">
-            <Store className="w-3.5 h-3.5 text-ink-muted" />
-            <select
-              value={selectedBusiness}
-              onChange={(e) => setSelectedBusiness(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-brand-navy focus:outline-none cursor-pointer"
-            >
-              {BUSINESSES_LIST.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name} ({b.location})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Section 9: Default Visible KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Revenue */}
-        <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle">
-          <div className="flex items-center justify-between text-xs text-ink-slate">
-            <span>Revenue</span>
-            <span className="text-status-green font-medium flex items-center gap-0.5">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+{FINANCE_METRICS.revenue_change_pct}%</span>
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-brand-navy mt-1.5">
-            ₹{(FINANCE_METRICS.revenue_inr / 100000).toFixed(2)}L
-          </div>
-          <div className="text-[11px] text-ink-muted mt-1">
-            vs ₹7.49L preceding period
-          </div>
-        </div>
-
-        {/* Expenses */}
-        <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle">
-          <div className="flex items-center justify-between text-xs text-ink-slate">
-            <span>Expenses</span>
-            <span className="text-ink-slate font-medium flex items-center gap-0.5">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+{FINANCE_METRICS.expenses_change_pct}%</span>
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-brand-navy mt-1.5">
-            ₹{(FINANCE_METRICS.expenses_inr / 100000).toFixed(2)}L
-          </div>
-          <div className="text-[11px] text-ink-muted mt-1">
-            vs ₹4.92L preceding period
-          </div>
-        </div>
-
-        {/* Profit */}
-        <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle">
-          <div className="flex items-center justify-between text-xs text-ink-slate">
-            <span>Profit</span>
-            <span className="text-status-green font-medium flex items-center gap-0.5">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+{FINANCE_METRICS.profit_change_pct}%</span>
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-action-teal mt-1.5">
-            ₹{(FINANCE_METRICS.profit_inr / 100000).toFixed(2)}L
-          </div>
-          <div className="text-[11px] text-ink-muted mt-1">
-            vs ₹2.58L preceding period
-          </div>
-        </div>
-
-        {/* Margin */}
-        <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle">
-          <div className="flex items-center justify-between text-xs text-ink-slate">
-            <span>Margin</span>
-            <span className="text-status-green font-medium flex items-center gap-0.5">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+{FINANCE_METRICS.margin_change_pp}pp</span>
-            </span>
-          </div>
-          <div className="text-2xl sm:text-3xl font-bold text-brand-navy mt-1.5">
-            {FINANCE_METRICS.profit_margin_pct}%
-          </div>
-          <div className="text-[11px] text-ink-muted mt-1">
-            Healthy small business benchmark
-          </div>
-        </div>
-      </div>
-
-      {/* Natural Language Query Bar */}
-      <div className="p-4 rounded-card bg-bg-surface border border-border-warm shadow-subtle space-y-3">
+        {/* Ask BizCrew Search Pill */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (queryInput.trim()) handleAskQuestion(queryInput);
+            if (queryInput.trim()) handleAskQuestion(queryInput.trim());
           }}
-          className="flex items-center gap-2"
+          className="w-full md:w-auto"
         >
-          <Search className="w-4 h-4 text-ink-muted shrink-0" />
-          <input
-            type="text"
-            value={queryInput}
-            onChange={(e) => setQueryInput(e.target.value)}
-            placeholder="Ask BizCrew about finances (e.g. Which products made the most profit this month?)"
-            className="flex-1 text-xs bg-transparent focus:outline-none text-brand-navy placeholder:text-ink-muted"
-          />
-          <button
-            type="submit"
-            className="px-3 py-1.5 rounded-btn bg-brand-navy text-white text-xs font-semibold hover:bg-brand-hover transition-colors"
-          >
-            Ask
-          </button>
+          <div className="bg-white rounded-2xl sm:rounded-full border border-gray-200/90 shadow-xs px-3.5 py-1.5 flex items-center gap-2.5 max-w-md w-full transition-all focus-within:ring-2 focus-within:ring-[#0a6659]/20 focus-within:border-[#0a6659]">
+            <Search className="w-4 h-4 text-gray-400 shrink-0" />
+            <input
+              type="text"
+              value={queryInput}
+              onChange={(e) => setQueryInput(e.target.value)}
+              placeholder="Ask BizCrew about your finances (e.g. Why did expenses increase?)"
+              className="w-full text-xs text-gray-800 placeholder-gray-400 bg-transparent focus:outline-none py-1"
+            />
+            <button
+              type="submit"
+              className="bg-[#0a4d46] hover:bg-[#073d37] text-white text-xs font-semibold px-4 py-1.5 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+            >
+              Ask
+            </button>
+          </div>
         </form>
-
-        {/* Example prompts */}
-        <div className="flex items-center gap-2 flex-wrap text-xs text-ink-slate">
-          <span className="text-[11px] text-ink-muted">Quick queries:</span>
-          <button
-            type="button"
-            onClick={() => {
-              setQueryInput('Which products made the most profit this month?');
-              handleAskQuestion('Which products made the most profit this month?');
-            }}
-            className="px-2.5 py-1 rounded-full bg-bg-ivory hover:bg-bg-sage text-ink-slate hover:text-action-teal transition-colors text-[11px] border border-border-warm"
-          >
-            “Which products made the most profit this month?”
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setQueryInput('Where did expenses increase most?');
-              handleAskQuestion('Where did expenses increase most?');
-            }}
-            className="px-2.5 py-1 rounded-full bg-bg-ivory hover:bg-bg-sage text-ink-slate hover:text-action-teal transition-colors text-[11px] border border-border-warm"
-          >
-            “Where did expenses increase most?”
-          </button>
-        </div>
-
-        {agentAnswer && (
-          <div className="p-3 rounded-btn bg-bg-sage border border-action-teal/20 text-xs text-brand-navy flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-action-teal shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold text-action-teal">Finance Agent: </span>
-              <span>{agentAnswer}</span>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* Section 9: EXACTLY THREE PRIMARY ANALYSIS AREAS SIMULTANEOUSLY */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* AREA 1: REVENUE */}
-        <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-border-warm">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-action-teal">
-                  Area 1: Revenue
-                </span>
-                <h3 className="text-sm font-semibold text-brand-navy mt-0.5">
-                  {area1Views[area1Index].title}
-                </h3>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-ink-slate">
-                <span className="font-mono text-[11px] text-ink-muted">{area1Index + 1}/4</span>
-                <button
-                  onClick={() => setArea1Index((area1Index - 1 + 4) % 4)}
-                  className="p-1 rounded hover:bg-bg-ivory transition-colors text-ink-slate"
-                  title="Previous view"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setArea1Index((area1Index + 1) % 4)}
-                  className="p-1 rounded hover:bg-bg-ivory transition-colors text-ink-slate"
-                  title="Next view"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-ink-muted mt-2">
-              {area1Views[area1Index].sub}
-            </p>
-
-            {/* Area 1 Graph Slot */}
-            <div className="h-44 w-full pt-3 flex items-center justify-center">
-              {area1Index === 0 && (
-                <svg viewBox="0 0 300 120" className="w-full h-full">
-                  <line x1="20" y1="20" x2="280" y2="20" stroke="#EEF0EB" strokeWidth="1" />
-                  <line x1="20" y1="60" x2="280" y2="60" stroke="#EEF0EB" strokeWidth="1" />
-                  <line x1="20" y1="100" x2="280" y2="100" stroke="#E3E5E0" strokeWidth="1" />
-                  <path d="M 30 85 L 90 70 L 150 72 L 210 50 L 270 32" fill="none" stroke="#123B3A" strokeWidth="2.5" />
-                  <path d="M 30 100 L 90 92 L 150 94 L 210 82 L 270 66" fill="none" stroke="#087F73" strokeWidth="2.5" />
-                  <circle cx="270" cy="32" r="3.5" fill="#123B3A" />
-                  <circle cx="270" cy="66" r="3.5" fill="#087F73" />
-                  <text x="30" y="115" textAnchor="middle" className="text-[9px] fill-ink-slate">Jun</text>
-                  <text x="150" y="115" textAnchor="middle" className="text-[9px] fill-ink-slate">Aug</text>
-                  <text x="270" y="115" textAnchor="middle" className="text-[9px] fill-ink-slate">Oct</text>
-                </svg>
-              )}
-              {area1Index === 1 && (
-                <div className="w-full space-y-2 text-xs">
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-0.5">
-                      <span>Provisions & Grains</span>
-                      <span className="font-semibold text-brand-navy">54% · ₹4.54L</span>
-                    </div>
-                    <div className="w-full h-2 bg-bg-ivory rounded-full overflow-hidden">
-                      <div className="h-full bg-brand-navy" style={{ width: '54%' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-0.5">
-                      <span>Festive Fabrics</span>
-                      <span className="font-semibold text-brand-navy">32% · ₹2.69L</span>
-                    </div>
-                    <div className="w-full h-2 bg-bg-ivory rounded-full overflow-hidden">
-                      <div className="h-full bg-action-teal" style={{ width: '32%' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-0.5">
-                      <span>Household Essentials</span>
-                      <span className="font-semibold text-brand-navy">14% · ₹1.19L</span>
-                    </div>
-                    <div className="w-full h-2 bg-bg-ivory rounded-full overflow-hidden">
-                      <div className="h-full bg-border-warm" style={{ width: '14%' }} />
-                    </div>
-                  </div>
-                </div>
-              )}
-              {area1Index === 2 && (
-                <div className="w-full space-y-1.5 text-xs">
-                  <div className="flex justify-between p-2 rounded bg-bg-ivory">
-                    <span className="font-medium text-brand-navy">1. Ponni Rice 25kg</span>
-                    <span className="font-bold text-brand-navy">₹2,15,000</span>
-                  </div>
-                  <div className="flex justify-between p-2 rounded bg-bg-ivory">
-                    <span className="font-medium text-brand-navy">2. Cotton Poplin Rolls</span>
-                    <span className="font-bold text-brand-navy">₹1,68,000</span>
-                  </div>
-                  <div className="flex justify-between p-2 rounded bg-bg-ivory">
-                    <span className="font-medium text-brand-navy">3. Pure Silk Yardage</span>
-                    <span className="font-bold text-brand-navy">₹1,42,000</span>
-                  </div>
-                </div>
-              )}
-              {area1Index === 3 && (
-                <div className="w-full flex items-center justify-around text-center">
-                  <div>
-                    <div className="text-xl font-bold text-brand-navy">72%</div>
-                    <div className="text-[11px] text-ink-slate mt-0.5">In-Store Walk-in</div>
-                  </div>
-                  <div className="h-10 w-px bg-border-warm" />
-                  <div>
-                    <div className="text-xl font-bold text-action-teal">28%</div>
-                    <div className="text-[11px] text-ink-slate mt-0.5">WhatsApp Orders</div>
-                  </div>
-                </div>
-              )}
-            </div>
+      {/* Optional AI Response Banner */}
+      {agentAnswer && (
+        <div className="p-3.5 rounded-2xl bg-[#f0fbf6] border border-[#a7f3d0] flex items-start gap-3 text-xs text-gray-900 animate-in fade-in duration-200 shadow-xs">
+          <div className="w-6 h-6 rounded-full bg-[#0a6659] text-white flex items-center justify-center shrink-0 mt-0.5">
+            <Sparkles className="w-3.5 h-3.5" />
           </div>
-
-          <div className="pt-3 border-t border-border-warm/60 flex items-center justify-between text-[11px] text-ink-slate">
-            <span>Primary source: Store POS Ledger</span>
-            <span className="text-status-green font-medium">✓ Verified</span>
+          <div className="flex-1">
+            <span className="font-bold text-[#0a6659]">Finance Specialist Insight: </span>
+            <span className="text-gray-800 leading-relaxed">{agentAnswer}</span>
           </div>
+          <button
+            onClick={() => setAgentAnswer(null)}
+            className="text-gray-400 hover:text-gray-700 text-xs font-bold cursor-pointer"
+          >
+            ×
+          </button>
         </div>
+      )}
 
-        {/* AREA 2: EXPENSES */}
-        <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-border-warm">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-status-amber">
-                  Area 2: Expenses
-                </span>
-                <h3 className="text-sm font-semibold text-brand-navy mt-0.5">
-                  {area2Views[area2Index].title}
-                </h3>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-ink-slate">
-                <span className="font-mono text-[11px] text-ink-muted">{area2Index + 1}/4</span>
-                <button
-                  onClick={() => setArea2Index((area2Index - 1 + 4) % 4)}
-                  className="p-1 rounded hover:bg-bg-ivory transition-colors text-ink-slate"
-                  title="Previous view"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setArea2Index((area2Index + 1) % 4)}
-                  className="p-1 rounded hover:bg-bg-ivory transition-colors text-ink-slate"
-                  title="Next view"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-ink-muted mt-2">
-              {area2Views[area2Index].sub}
-            </p>
-
-            {/* Area 2 Graph Slot */}
-            <div className="h-44 w-full pt-3 flex items-center justify-center">
-              {area2Index === 0 && (
-                <svg viewBox="0 0 300 120" className="w-full h-full">
-                  <line x1="20" y1="20" x2="280" y2="20" stroke="#EEF0EB" strokeWidth="1" />
-                  <line x1="20" y1="60" x2="280" y2="60" stroke="#EEF0EB" strokeWidth="1" />
-                  <line x1="20" y1="100" x2="280" y2="100" stroke="#E3E5E0" strokeWidth="1" />
-                  <path d="M 30 75 L 90 78 L 150 72 L 210 68 L 270 62" fill="none" stroke="#536168" strokeWidth="2.5" />
-                  <circle cx="270" cy="62" r="3.5" fill="#536168" />
-                  <text x="30" y="115" textAnchor="middle" className="text-[9px] fill-ink-slate">Jun</text>
-                  <text x="150" y="115" textAnchor="middle" className="text-[9px] fill-ink-slate">Aug</text>
-                  <text x="270" y="115" textAnchor="middle" className="text-[9px] fill-ink-slate">Oct</text>
-                </svg>
-              )}
-              {area2Index === 1 && (
-                <div className="w-full space-y-2 text-xs">
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-0.5">
-                      <span>Inventory Procurement</span>
-                      <span className="font-semibold text-brand-navy">46% · ₹2.40L</span>
-                    </div>
-                    <div className="w-full h-2 bg-bg-ivory rounded-full overflow-hidden">
-                      <div className="h-full bg-status-amber" style={{ width: '46%' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-0.5">
-                      <span>Staff & Store Wages</span>
-                      <span className="font-semibold text-brand-navy">23% · ₹1.20L</span>
-                    </div>
-                    <div className="w-full h-2 bg-bg-ivory rounded-full overflow-hidden">
-                      <div className="h-full bg-ink-slate" style={{ width: '23%' }} />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-[11px] mb-0.5">
-                      <span>Rent & Electricity</span>
-                      <span className="font-semibold text-brand-navy">13% · ₹0.65L</span>
-                    </div>
-                    <div className="w-full h-2 bg-bg-ivory rounded-full overflow-hidden">
-                      <div className="h-full bg-border-warm" style={{ width: '13%' }} />
-                    </div>
-                  </div>
-                </div>
-              )}
-              {area2Index === 2 && (
-                <div className="w-full space-y-1.5 text-xs">
-                  <div className="p-2 rounded bg-status-amberBg border border-status-amberBorder flex items-center justify-between text-status-amber">
-                    <span>Raw Silk Warps (Supplier)</span>
-                    <span className="font-bold">+14.2%</span>
-                  </div>
-                  <div className="p-2 rounded bg-bg-ivory flex items-center justify-between text-ink-slate">
-                    <span>Electricity & Air Con</span>
-                    <span className="font-medium">+4.0%</span>
-                  </div>
-                  <div className="p-2 rounded bg-status-greenBg border border-status-greenBorder flex items-center justify-between text-status-green">
-                    <span>Carded Cotton Yarn</span>
-                    <span className="font-bold">-2.1%</span>
-                  </div>
-                </div>
-              )}
-              {area2Index === 3 && (
-                <div className="w-full flex items-center justify-around text-center">
-                  <div>
-                    <div className="text-xl font-bold text-brand-navy">36%</div>
-                    <div className="text-[11px] text-ink-slate mt-0.5">Fixed (Rent, Core Staff)</div>
-                  </div>
-                  <div className="h-10 w-px bg-border-warm" />
-                  <div>
-                    <div className="text-xl font-bold text-status-amber">64%</div>
-                    <div className="text-[11px] text-ink-slate mt-0.5">Variable (Raw Goods, Packaging)</div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-border-warm/60 flex items-center justify-between text-[11px] text-ink-slate">
-            <span>Deterministic bank reconciliation</span>
-            <span className="text-status-green font-medium">✓ Verified</span>
-          </div>
-        </div>
-
-        {/* AREA 3: PROFITABILITY */}
-        <div className="p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-border-warm">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
-                  Area 3: Profitability
-                </span>
-                <h3 className="text-sm font-semibold text-brand-navy mt-0.5">
-                  {area3Views[area3Index].title}
-                </h3>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-ink-slate">
-                <span className="font-mono text-[11px] text-ink-muted">{area3Index + 1}/4</span>
-                <button
-                  onClick={() => setArea3Index((area3Index - 1 + 4) % 4)}
-                  className="p-1 rounded hover:bg-bg-ivory transition-colors text-ink-slate"
-                  title="Previous view"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setArea3Index((area3Index + 1) % 4)}
-                  className="p-1 rounded hover:bg-bg-ivory transition-colors text-ink-slate"
-                  title="Next view"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-ink-muted mt-2">
-              {area3Views[area3Index].sub}
-            </p>
-
-            {/* Area 3 Graph Slot */}
-            <div className="h-44 w-full pt-3 flex items-center justify-center">
-              {area3Index === 0 && (
-                <div className="w-full text-center space-y-2">
-                  <div className="text-3xl font-bold text-action-teal">
-                    {FINANCE_METRICS.profit_margin_pct}%
-                  </div>
-                  <div className="text-xs text-ink-slate">
-                    Net Operating Margin (₹3.26L on ₹8.42L revenue)
-                  </div>
-                  <div className="text-[11px] text-status-green font-medium">
-                    +4.2 percentage points over preceding quarter
-                  </div>
-                </div>
-              )}
-              {area3Index === 1 && (
-                <div className="w-full space-y-1.5 text-xs">
-                  {FINANCE_METRICS.products.map((p) => (
-                    <div key={p.id} className="p-2 rounded bg-bg-ivory flex items-center justify-between">
-                      <div>
-                        <div className="font-semibold text-brand-navy">{p.name}</div>
-                        <div className="text-[10px] text-ink-muted">{p.units} units sold</div>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-bold text-action-teal">{p.margin_pct}%</div>
-                        <div className="text-[10px] text-ink-slate">₹{(p.gross_profit / 1000).toFixed(0)}K profit</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {area3Index === 2 && (
-                <div className="w-full space-y-2 text-xs">
-                  <div className="p-2.5 rounded bg-bg-ivory">
-                    <div className="flex justify-between font-semibold text-brand-navy">
-                      <span>Top 10 Wholesale Buyers</span>
-                      <span>38% of total profit</span>
-                    </div>
-                    <p className="text-[10px] text-ink-muted mt-0.5">High repeat frequency with steady payment terms.</p>
-                  </div>
-                  <div className="p-2.5 rounded bg-bg-ivory">
-                    <div className="flex justify-between font-semibold text-brand-navy">
-                      <span>Walk-in Retail Shoppers</span>
-                      <span>62% of total profit</span>
-                    </div>
-                    <p className="text-[10px] text-ink-muted mt-0.5">Full retail margin without bulk discounting.</p>
-                  </div>
-                </div>
-              )}
-              {area3Index === 3 && (
-                <div className="w-full space-y-2 text-xs">
-                  <div className="p-2 rounded bg-bg-sage border border-action-teal/20 text-brand-navy">
-                    <span className="font-semibold text-action-teal">Price Adjustment: </span>
-                    <span>Adjust Poly-Cotton Blend by +₹35/m to recover 30% gross margin.</span>
-                  </div>
-                  <div className="p-2 rounded bg-bg-sage border border-action-teal/20 text-brand-navy">
-                    <span className="font-semibold text-action-teal">Bulk Bundling: </span>
-                    <span>Combine Rice 25kg with Festive Oil to lift average order basket by ₹420.</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-border-warm/60 flex items-center justify-between text-[11px] text-ink-slate">
-            <span>Deterministic margin formulas</span>
-            <span className="text-status-green font-medium">✓ Verified</span>
-          </div>
-        </div>
-      </div>
-
-      {/* PROGRESSIVE DISCLOSURE: Additional supported analyses */}
-      <div className="border-t border-border-warm pt-6">
-        <button
-          onClick={() => setShowProgressive(!showProgressive)}
-          className="w-full flex items-center justify-between p-4 rounded-card bg-bg-surface border border-border-warm hover:border-border-warm/80 transition-all text-xs font-semibold text-brand-navy"
+      {/* =========================================================================
+          TOP KPI CARDS: Revenue, Expenses, Profit, Profit margin (4 Cards)
+          ========================================================================= */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Card 1: Revenue */}
+        <div 
+          onClick={() => setActiveTab('revenue')}
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer hover:shadow-sm ${
+            activeTab === 'revenue' ? 'border-[#0a6659] ring-1 ring-[#0a6659]/30' : 'border-gray-100 hover:border-gray-200'
+          }`}
         >
-          <div className="flex items-center gap-2">
-            <span>Additional Financial Details (Cash Flow, Receivables, Supplier Costs)</span>
+          <div className="flex items-start justify-between">
+            <div className="w-10 h-10 rounded-full bg-[#e6f4ea] text-[#137333] flex items-center justify-center shrink-0">
+              <BarChart2 className="w-5 h-5 text-[#137333]" />
+            </div>
+            <div className="text-xs font-semibold text-emerald-600 flex items-center gap-0.5">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+              <span>+{FINANCE_METRICS.revenue_change_pct}%</span>
+            </div>
           </div>
-          <ChevronDown className={`w-4 h-4 text-ink-muted transition-transform ${showProgressive ? 'rotate-180' : ''}`} />
+          <div className="mt-3">
+            <div className="text-xs font-medium text-gray-500">Revenue</div>
+            <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+              ₹{(FINANCE_METRICS.revenue_inr / 100000).toFixed(2)}L
+            </div>
+            <div className="text-[11px] text-gray-400 mt-1">
+              vs ₹7.49L preceding period
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2: Expenses */}
+        <div 
+          onClick={() => setActiveTab('expenses')}
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer hover:shadow-sm ${
+            activeTab === 'expenses' ? 'border-[#e02424] ring-1 ring-[#e02424]/30' : 'border-gray-100 hover:border-gray-200'
+          }`}
+        >
+          <div className="flex items-start justify-between">
+            <div className="w-10 h-10 rounded-full bg-[#fde8e8] text-[#e02424] flex items-center justify-center shrink-0">
+              <Wallet className="w-5 h-5 text-[#e02424]" />
+            </div>
+            <div className="text-xs font-semibold text-emerald-600 flex items-center gap-0.5">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+              <span>+{FINANCE_METRICS.expenses_change_pct}%</span>
+            </div>
+          </div>
+          <div className="mt-3">
+            <div className="text-xs font-medium text-gray-500">Expenses</div>
+            <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+              ₹{(FINANCE_METRICS.expenses_inr / 100000).toFixed(2)}L
+            </div>
+            <div className="text-[11px] text-gray-400 mt-1">
+              vs ₹4.92L preceding period
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3: Profit */}
+        <div 
+          onClick={() => setActiveTab('profit')}
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer hover:shadow-sm ${
+            activeTab === 'profit' ? 'border-[#2563eb] ring-1 ring-[#2563eb]/30' : 'border-gray-100 hover:border-gray-200'
+          }`}
+        >
+          <div className="flex items-start justify-between">
+            <div className="w-10 h-10 rounded-full bg-[#e1effe] text-[#1a56db] flex items-center justify-center shrink-0">
+              <Coins className="w-5 h-5 text-[#1a56db]" />
+            </div>
+            <div className="text-xs font-semibold text-emerald-600 flex items-center gap-0.5">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+              <span>+{FINANCE_METRICS.profit_change_pct}%</span>
+            </div>
+          </div>
+          <div className="mt-3">
+            <div className="text-xs font-medium text-gray-500">Profit</div>
+            <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+              ₹{(FINANCE_METRICS.profit_inr / 100000).toFixed(2)}L
+            </div>
+            <div className="text-[11px] text-gray-400 mt-1">
+              vs ₹2.58L preceding period
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Profit margin */}
+        <div 
+          onClick={() => setActiveTab('margin')}
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer hover:shadow-sm ${
+            activeTab === 'margin' ? 'border-[#d97706] ring-1 ring-[#d97706]/30' : 'border-gray-100 hover:border-gray-200'
+          }`}
+        >
+          <div className="flex items-start justify-between">
+            <div className="w-10 h-10 rounded-full bg-[#fef3c7] text-[#b45309] font-bold text-base flex items-center justify-center shrink-0">
+              <Percent className="w-5 h-5 text-[#b45309]" />
+            </div>
+            <div className="text-xs font-semibold text-emerald-600 flex items-center gap-0.5">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+              <span>+{FINANCE_METRICS.margin_change_pp}pp</span>
+            </div>
+          </div>
+          <div className="mt-3">
+            <div className="text-xs font-medium text-gray-500">Profit margin</div>
+            <div className="text-2xl font-black text-gray-900 tracking-tight mt-0.5">
+              {FINANCE_METRICS.profit_margin_pct}%
+            </div>
+            <div className="text-[11px] text-gray-400 mt-1">
+              Healthy small business benchmark
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      {/* =========================================================================
+          MAIN INTERACTIVE CHART CARD: Revenue Trend & Metric Switcher
+          ========================================================================= */}
+      <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-xs space-y-4">
+        {/* Chart Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
+              <BarChart2 className="w-4 h-4 text-teal-700" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-gray-900 leading-none">
+                {currentDataset.title}
+              </h2>
+              <p className="text-xs text-gray-400 mt-1">
+                {currentDataset.unit}
+              </p>
+            </div>
+          </div>
+
+          {/* Date Range Selector Pill */}
+          <div className="flex items-center gap-2 border border-gray-200/90 rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-50 transition-colors cursor-pointer select-none">
+            <Calendar className="w-3.5 h-3.5 text-gray-400" />
+            <span>Apr 2026 – Sep 2026</span>
+            <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+          </div>
+        </div>
+
+        {/* Chart View with Carousel Navigation Arrows */}
+        <div className="relative flex items-center justify-between gap-3 pt-2">
+          {/* Left Arrow */}
+          <button
+            onClick={handlePrevTab}
+            className="w-9 h-9 rounded-full bg-white border border-gray-200 shadow-xs flex items-center justify-center text-gray-600 hover:text-black hover:bg-gray-50 hover:shadow-sm transition-all cursor-pointer shrink-0 z-10"
+            title="Previous metric"
+            aria-label="Previous metric"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          {/* SVG Line Graph */}
+          <div className="flex-1 overflow-x-auto relative min-h-[180px] flex flex-col justify-center">
+            {/* Tooltip on hover */}
+            {hoveredPoint && (
+              <div 
+                className="absolute z-20 pointer-events-none bg-gray-900 text-white text-[11px] font-semibold py-1 px-2 rounded-lg shadow-lg -translate-x-1/2 -translate-y-full transform"
+                style={{ left: `${hoveredPoint.x}px`, top: `${hoveredPoint.y - 8}px` }}
+              >
+                {hoveredPoint.month}: {hoveredPoint.value}
+              </div>
+            )}
+
+            <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-44 select-none">
+              <defs>
+                <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={currentDataset.gradientStart} stopOpacity="0.32" />
+                  <stop offset="100%" stopColor={currentDataset.gradientEnd} stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+
+              {/* Horizontal Gridlines & Y-axis labels */}
+              {currentDataset.yLabels.map((lbl, idx) => {
+                const yPos = paddingY + (idx / (currentDataset.yLabels.length - 1)) * (chartHeight - paddingY * 2);
+                return (
+                  <g key={lbl}>
+                    <line
+                      x1={paddingX}
+                      y1={yPos}
+                      x2={chartWidth - paddingX}
+                      y2={yPos}
+                      stroke="#f1f5f9"
+                      strokeWidth="1.2"
+                      strokeDasharray={idx === currentDataset.yLabels.length - 1 ? 'none' : '3 3'}
+                    />
+                    <text
+                      x={paddingX - 10}
+                      y={yPos + 3.5}
+                      textAnchor="end"
+                      fill="#94a3b8"
+                      fontSize="9.5"
+                      fontFamily="Inter, sans-serif"
+                    >
+                      {lbl}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Gradient Area Fill */}
+              <path d={areaD} fill="url(#trendGradient)" />
+
+              {/* Line Stroke */}
+              <path
+                d={pathD}
+                fill="none"
+                stroke={currentDataset.color}
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+
+              {/* Data points & X-axis labels */}
+              {points.map((pt) => (
+                <g key={pt.month}>
+                  {/* Point circle */}
+                  <circle
+                    cx={pt.x}
+                    cy={pt.y}
+                    r="4.5"
+                    fill="#ffffff"
+                    stroke={currentDataset.color}
+                    strokeWidth="2.5"
+                    className="cursor-pointer transition-all hover:scale-125"
+                    onMouseEnter={() => setHoveredPoint({ month: pt.month, value: pt.val, x: pt.x, y: pt.y })}
+                    onMouseLeave={() => setHoveredPoint(null)}
+                  />
+
+                  {/* Month Label */}
+                  <text
+                    x={pt.x}
+                    y={chartHeight - 6}
+                    textAnchor="middle"
+                    fill="#64748b"
+                    fontSize="10"
+                    fontWeight="500"
+                    fontFamily="Inter, sans-serif"
+                  >
+                    {pt.month}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </div>
+
+          {/* Right Arrow */}
+          <button
+            onClick={handleNextTab}
+            className="w-9 h-9 rounded-full bg-white border border-gray-200 shadow-xs flex items-center justify-center text-gray-600 hover:text-black hover:bg-gray-50 hover:shadow-sm transition-all cursor-pointer shrink-0 z-10"
+            title="Next metric"
+            aria-label="Next metric"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Carousel Pagination Dots */}
+        <div className="flex items-center justify-center gap-1.5 pt-1">
+          {[0, 1, 2, 3, 4].map((dot) => (
+            <span
+              key={dot}
+              onClick={() => setCarouselIndex(dot)}
+              className={`w-1.5 h-1.5 rounded-full cursor-pointer transition-all ${
+                carouselIndex === dot ? 'bg-gray-900 w-2.5' : 'bg-gray-300 hover:bg-gray-400'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Metric Selector Tabs Row with Radio Dots */}
+        <div className="flex items-center justify-center flex-wrap gap-x-6 gap-y-2 pt-2 border-t border-gray-100">
+          {tabsList.map((tab) => {
+            const isSelected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 text-xs transition-colors cursor-pointer py-1 ${
+                  isSelected ? 'font-bold text-gray-900' : 'text-gray-500 hover:text-gray-900 font-medium'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full transition-all ${
+                    isSelected ? 'bg-gray-900 ring-2 ring-gray-900/20' : 'bg-gray-300'
+                  }`}
+                />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+
+      {/* =========================================================================
+          AI FINANCIAL INSIGHTS CARDS (4 Cards Grid)
+          ========================================================================= */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Insight 1: Revenue is growing */}
+        <div 
+          onClick={() => setActiveTab('revenue')}
+          className="bg-white border border-gray-100 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-gray-200 transition-all cursor-pointer group"
+        >
+          <div>
+            <div className="w-9 h-9 rounded-full bg-[#e6f4ea] text-[#137333] flex items-center justify-center mb-3">
+              <TrendingUp className="w-4.5 h-4.5 text-[#137333]" />
+            </div>
+            <h3 className="font-bold text-sm text-gray-900 leading-snug group-hover:text-[#0a6659] transition-colors">
+              Revenue is growing
+            </h3>
+            <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+              Your revenue increased by 12.4% compared to the previous period.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between pt-4 mt-2 border-t border-gray-50 text-[11px]">
+            <div className="flex items-center gap-1.5 font-semibold text-emerald-700">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Verified by BizCrew</span>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-1 transition-transform" />
+          </div>
+        </div>
+
+        {/* Insight 2: Expenses increased slightly */}
+        <div 
+          onClick={() => setActiveTab('expenses')}
+          className="bg-white border border-gray-100 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-gray-200 transition-all cursor-pointer group"
+        >
+          <div>
+            <div className="w-9 h-9 rounded-full bg-[#fee2e2] text-[#ef4444] flex items-center justify-center mb-3">
+              <TrendingUp className="w-4.5 h-4.5 text-[#ef4444]" />
+            </div>
+            <h3 className="font-bold text-sm text-gray-900 leading-snug group-hover:text-[#0a6659] transition-colors">
+              Expenses increased slightly
+            </h3>
+            <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+              Your expenses are up by 4.8%, mainly due to higher inventory purchases.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between pt-4 mt-2 border-t border-gray-50 text-[11px]">
+            <div className="flex items-center gap-1.5 font-semibold text-emerald-700">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Verified by BizCrew</span>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-1 transition-transform" />
+          </div>
+        </div>
+
+        {/* Insight 3: Profit is up 26.2% */}
+        <div 
+          onClick={() => setActiveTab('profit')}
+          className="bg-white border border-gray-100 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-gray-200 transition-all cursor-pointer group"
+        >
+          <div>
+            <div className="w-9 h-9 rounded-full bg-[#dbeafe] text-[#2563eb] flex items-center justify-center mb-3">
+              <TrendingUp className="w-4.5 h-4.5 text-[#2563eb]" />
+            </div>
+            <h3 className="font-bold text-sm text-gray-900 leading-snug group-hover:text-[#0a6659] transition-colors">
+              Profit is up 26.2%
+            </h3>
+            <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+              Your profit increased significantly compared to the previous period.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between pt-4 mt-2 border-t border-gray-50 text-[11px]">
+            <div className="flex items-center gap-1.5 font-semibold text-emerald-700">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Verified by BizCrew</span>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-1 transition-transform" />
+          </div>
+        </div>
+
+        {/* Insight 4: Margin is healthy */}
+        <div 
+          onClick={() => setActiveTab('margin')}
+          className="bg-white border border-gray-100 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-gray-200 transition-all cursor-pointer group"
+        >
+          <div>
+            <div className="w-9 h-9 rounded-full bg-[#fef3c7] text-[#b45309] font-bold text-sm flex items-center justify-center mb-3">
+              <Percent className="w-4.5 h-4.5 text-[#b45309]" />
+            </div>
+            <h3 className="font-bold text-sm text-gray-900 leading-snug group-hover:text-[#0a6659] transition-colors">
+              Margin is healthy
+            </h3>
+            <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
+              Your operating margin is 38.7%, which is above the small business benchmark.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between pt-4 mt-2 border-t border-gray-50 text-[11px]">
+            <div className="flex items-center gap-1.5 font-semibold text-emerald-700">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Verified by BizCrew</span>
+            </div>
+            <ArrowRight className="w-3.5 h-3.5 text-[#0a6659] group-hover:translate-x-1 transition-transform" />
+          </div>
+        </div>
+      </div>
+
+
+      {/* =========================================================================
+          BOTTOM ACCORDION BAR: More financial details
+          ========================================================================= */}
+      <div className="bg-white border border-gray-100 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          onClick={() => setIsAccordionOpen(!isAccordionOpen)}
+          className="w-full p-4 sm:p-5 flex items-center justify-between text-left hover:bg-gray-50/70 transition-colors cursor-pointer select-none"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#0a6659] flex items-center justify-center shrink-0">
+              <FileText className="w-4 h-4 text-[#0a6659]" />
+            </div>
+            <span className="text-xs sm:text-sm font-semibold text-gray-800">
+              More financial details (Cash Flow, Receivables, Supplier Costs, Transactions)
+            </span>
+          </div>
+          <ChevronDown
+            className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${
+              isAccordionOpen ? 'rotate-180 text-gray-700' : ''
+            }`}
+          />
         </button>
 
-        {showProgressive && (
-          <div className="mt-4 p-5 rounded-card bg-bg-surface border border-border-warm shadow-subtle space-y-4">
-            <div className="flex items-center gap-2 border-b border-border-warm pb-3">
+        {/* Expanded Detailed Breakdown */}
+        {isAccordionOpen && (
+          <div className="p-5 border-t border-gray-100 space-y-4 bg-gray-50/40 animate-in fade-in slide-in-from-top-1 duration-150">
+            {/* Tabs inside details */}
+            <div className="flex items-center gap-2 border-b border-gray-200 pb-2 text-xs">
               <button
-                onClick={() => setActiveProgressiveTab('receivables')}
-                className={`px-3 py-1.5 rounded-btn text-xs font-medium transition-colors ${
-                  activeProgressiveTab === 'receivables' ? 'bg-brand-navy text-white' : 'text-ink-slate hover:bg-bg-ivory'
+                onClick={() => setDetailsSubTab('receivables')}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+                  detailsSubTab === 'receivables' ? 'bg-[#0a4d46] text-white' : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                Receivables & Pending Payments
+                Wholesale Receivables (Overdue)
               </button>
               <button
-                onClick={() => setActiveProgressiveTab('cash_flow')}
-                className={`px-3 py-1.5 rounded-btn text-xs font-medium transition-colors ${
-                  activeProgressiveTab === 'cash_flow' ? 'bg-brand-navy text-white' : 'text-ink-slate hover:bg-bg-ivory'
+                onClick={() => setDetailsSubTab('cash_flow')}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+                  detailsSubTab === 'cash_flow' ? 'bg-[#0a4d46] text-white' : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                Cash Flow
+                Cash Flow Summary
               </button>
               <button
-                onClick={() => setActiveProgressiveTab('supplier_costs')}
-                className={`px-3 py-1.5 rounded-btn text-xs font-medium transition-colors ${
-                  activeProgressiveTab === 'supplier_costs' ? 'bg-brand-navy text-white' : 'text-ink-slate hover:bg-bg-ivory'
+                onClick={() => setDetailsSubTab('supplier_costs')}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+                  detailsSubTab === 'supplier_costs' ? 'bg-[#0a4d46] text-white' : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                Supplier Costs
+                Supplier Procurement Costs
+              </button>
+              <button
+                onClick={() => setDetailsSubTab('products')}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+                  detailsSubTab === 'products' ? 'bg-[#0a4d46] text-white' : 'text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                Unit Economics & Catalog Margins
               </button>
             </div>
 
-            {/* Receivables Table */}
-            {activeProgressiveTab === 'receivables' && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-brand-navy">Uncollected Customer Payments</span>
-                  <span className="text-status-amber font-semibold">₹56,500 overdue past terms</span>
+            {/* Sub-tab 1: Receivables Table */}
+            {detailsSubTab === 'receivables' && (
+              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+                <div className="p-3.5 bg-gray-50 border-b border-gray-200 flex items-center justify-between text-xs">
+                  <div className="font-bold text-gray-900">
+                    Overdue Wholesale Invoices (Total: ₹56,500)
+                  </div>
+                  <button
+                    onClick={() => onTriggerGoal && onTriggerGoal("Send polite payment reminder via WhatsApp connector to overdue accounts", "biz-lakshmi")}
+                    className="text-xs font-semibold text-[#0a6659] hover:underline flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>Request payment reminders</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead>
-                      <tr className="bg-bg-ivory border-b border-border-warm text-ink-slate text-[11px] uppercase tracking-wider">
-                        <th className="py-2.5 px-3">Customer Account</th>
-                        <th className="py-2.5 px-3">Amount Due</th>
-                        <th className="py-2.5 px-3">Due Date</th>
-                        <th className="py-2.5 px-3">Status</th>
-                        <th className="py-2.5 px-3 text-right">Action</th>
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-gray-50/70 text-gray-500 font-semibold border-b border-gray-100">
+                      <tr>
+                        <th className="p-3">Customer Account</th>
+                        <th className="p-3">Amount Due</th>
+                        <th className="p-3">Due Date</th>
+                        <th className="p-3">Status</th>
+                        <th className="p-3 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border-warm">
-                      {FINANCE_METRICS.receivables.map((r) => (
-                        <tr key={r.id}>
-                          <td className="py-2.5 px-3 font-semibold text-brand-navy">{r.customer}</td>
-                          <td className="py-2.5 px-3 font-bold text-brand-navy">₹{r.amount_inr.toLocaleString('en-IN')}</td>
-                          <td className="py-2.5 px-3 text-ink-slate">{r.due_date}</td>
-                          <td className="py-2.5 px-3">
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                              r.status === 'overdue' 
-                                ? 'bg-status-amberBg text-status-amber border border-status-amberBorder' 
-                                : 'bg-bg-ivory text-ink-slate'
-                            }`}>
-                              {r.status === 'overdue' ? `${r.overdue_days}d overdue` : 'Within terms'}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-3 text-right">
-                            {r.status === 'overdue' && onTriggerGoal && (
-                              <button
-                                onClick={() => onTriggerGoal(`Prepare polite payment reminder for ${r.customer} (₹${r.amount_inr})`, 'biz-lakshmi')}
-                                className="text-action-teal font-semibold hover:underline"
-                              >
-                                Draft reminder
-                              </button>
+                    <tbody className="divide-y divide-gray-100">
+                      {FINANCE_METRICS.receivables.map((rec) => (
+                        <tr key={rec.id} className="hover:bg-gray-50/80">
+                          <td className="p-3 font-semibold text-gray-900">{rec.customer}</td>
+                          <td className="p-3 font-bold text-gray-900">₹{rec.amount_inr.toLocaleString()}</td>
+                          <td className="p-3 text-gray-500">{rec.due_date}</td>
+                          <td className="p-3">
+                            {rec.status === 'overdue' ? (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                {rec.overdue_days} days overdue
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-600">
+                                Current
+                              </span>
                             )}
+                          </td>
+                          <td className="p-3 text-right">
+                            <button
+                              onClick={() => onTriggerGoal && onTriggerGoal(`Draft payment reminder for ${rec.customer}`, 'biz-lakshmi')}
+                              className="text-xs font-semibold text-[#0a6659] hover:underline cursor-pointer"
+                            >
+                              Follow up
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -679,41 +783,97 @@ export const FinancePage: React.FC<FinancePageProps> = ({
               </div>
             )}
 
-            {/* Cash Flow */}
-            {activeProgressiveTab === 'cash_flow' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 bg-bg-ivory rounded">
-                  <span className="text-ink-muted">Cash Collected This Month</span>
-                  <div className="text-lg font-bold text-brand-navy mt-1">₹8,10,000</div>
+            {/* Sub-tab 2: Cash Flow Summary */}
+            {detailsSubTab === 'cash_flow' && (
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-xs text-xs">
+                <div className="p-3 rounded-lg bg-gray-50">
+                  <div className="text-gray-400">Total Cash Inflows</div>
+                  <div className="text-lg font-bold text-gray-900 mt-1">₹{(FINANCE_METRICS.cash_in / 100000).toFixed(2)}L</div>
                 </div>
-                <div className="p-3 bg-bg-ivory rounded">
-                  <span className="text-ink-muted">Cash Disbursed</span>
-                  <div className="text-lg font-bold text-ink-slate mt-1">₹4,95,000</div>
+                <div className="p-3 rounded-lg bg-gray-50">
+                  <div className="text-gray-400">Total Cash Outflows</div>
+                  <div className="text-lg font-bold text-gray-900 mt-1">₹{(FINANCE_METRICS.cash_out / 100000).toFixed(2)}L</div>
                 </div>
-                <div className="p-3 bg-status-greenBg border border-status-greenBorder rounded text-status-green">
-                  <span className="font-semibold">Net Cash Surplus</span>
-                  <div className="text-lg font-bold mt-1">+₹3,15,000</div>
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+                  <div className="text-emerald-700 font-medium">Net Cash Surplus</div>
+                  <div className="text-lg font-bold text-emerald-800 mt-1">+₹{(FINANCE_METRICS.net_cash_flow / 100000).toFixed(2)}L</div>
+                </div>
+                <div className="p-3 rounded-lg bg-gray-50">
+                  <div className="text-gray-400">Total Cash Reserves</div>
+                  <div className="text-lg font-bold text-gray-900 mt-1">₹{(FINANCE_METRICS.cash_position / 100000).toFixed(2)}L</div>
                 </div>
               </div>
             )}
 
-            {/* Supplier Costs */}
-            {activeProgressiveTab === 'supplier_costs' && (
-              <div className="space-y-2 text-xs">
-                {FINANCE_METRICS.suppliers.map((s) => (
-                  <div key={s.id} className="p-3 rounded bg-bg-ivory flex items-center justify-between">
-                    <div>
-                      <span className="font-semibold text-brand-navy">{s.name}</span>
-                      <p className="text-[11px] text-ink-muted">Products: {s.products.join(', ')}</p>
-                    </div>
-                    <div className="text-right">
-                      <span className="font-bold text-brand-navy">₹{(s.purchase_volume / 1000).toFixed(0)}K volume</span>
-                      <div className={`text-[11px] font-semibold ${s.cost_change_pct > 0 ? 'text-status-amber' : 'text-status-green'}`}>
-                        {s.cost_change_pct > 0 ? `+${s.cost_change_pct}% price increase` : `${s.cost_change_pct}% price drop`}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+            {/* Sub-tab 3: Supplier Costs */}
+            {detailsSubTab === 'supplier_costs' && (
+              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-gray-50 text-gray-500 font-semibold border-b border-gray-100">
+                      <tr>
+                        <th className="p-3">Supplier Name</th>
+                        <th className="p-3">Monthly Outlay</th>
+                        <th className="p-3">Avg Unit Cost</th>
+                        <th className="p-3">Price Trend</th>
+                        <th className="p-3">Key Products Procured</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {FINANCE_METRICS.suppliers.map((sup) => (
+                        <tr key={sup.id} className="hover:bg-gray-50/80">
+                          <td className="p-3 font-semibold text-gray-900">{sup.name}</td>
+                          <td className="p-3 font-bold text-gray-900">₹{(sup.purchase_volume / 1000).toFixed(1)}k</td>
+                          <td className="p-3 text-gray-600">₹{sup.avg_cost}</td>
+                          <td className="p-3">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              sup.cost_change_pct > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'
+                            }`}>
+                              {sup.cost_change_pct > 0 ? `+${sup.cost_change_pct}%` : `${sup.cost_change_pct}%`}
+                            </span>
+                          </td>
+                          <td className="p-3 text-gray-500">{sup.products.join(', ')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Sub-tab 4: Product Profitability Margins */}
+            {detailsSubTab === 'products' && (
+              <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-gray-50 text-gray-500 font-semibold border-b border-gray-100">
+                      <tr>
+                        <th className="p-3">Product Name</th>
+                        <th className="p-3">Monthly Revenue</th>
+                        <th className="p-3">Gross Profit</th>
+                        <th className="p-3">Margin %</th>
+                        <th className="p-3">Units Sold</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {FINANCE_METRICS.products.map((prod) => (
+                        <tr key={prod.id} className="hover:bg-gray-50/80">
+                          <td className="p-3 font-semibold text-gray-900">{prod.name}</td>
+                          <td className="p-3 font-bold text-gray-900">₹{(prod.revenue / 1000).toFixed(1)}k</td>
+                          <td className="p-3 font-bold text-emerald-700">₹{(prod.gross_profit / 1000).toFixed(1)}k</td>
+                          <td className="p-3">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              prod.margin_pct > 35 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                            }`}>
+                              {prod.margin_pct}%
+                            </span>
+                          </td>
+                          <td className="p-3 text-gray-500">{prod.units} units</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </div>

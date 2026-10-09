@@ -17,6 +17,12 @@ class BaseTenantRepository(Generic[T]):
         self.db = db
         self.tenant_context = tenant_context
         self.business_id = tenant_context.business_id
+        self.set_active_tenant_context()
+
+    def set_active_tenant_context(self) -> None:
+        """Sets the transaction-local PostgreSQL tenant context for active database operations."""
+        from backend.app.db.session import set_transaction_tenant_context
+        set_transaction_tenant_context(self.db, self.business_id)
 
     def _verify_tenant(self, entity_business_id: uuid.UUID):
         if entity_business_id != self.business_id:

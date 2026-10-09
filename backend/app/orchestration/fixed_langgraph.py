@@ -783,6 +783,14 @@ def node_final_verify(state: FixedWorkflowState, config: RunnableConfig) -> Dict
         wf_id = uuid.UUID(state["workflow_id"])
         wf_repo = WorkflowRepository(db, tenant)
         wf_repo.update_workflow_status(wf_id, "COMPLETED")
+        AuditService.log_event(
+            workflow_id=wf_id,
+            event_type="WORKFLOW_COMPLETED",
+            actor="orchestrator",
+            payload={"status": "COMPLETED"},
+            tenant_context=tenant,
+            db=db
+        )
         return {
             "routing_action": "FINISHED",
             "status": "COMPLETED"

@@ -43,6 +43,7 @@ export function App() {
   const [currentView, setCurrentView] = useState<ViewMode>('overview');
   const [activeBusiness, setActiveBusiness] = useState<BusinessProfile | null>(null);
   const [language, setLanguage] = useState<LanguageMode>('en');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // State for data
   const [businesses, setBusinesses] = useState<BusinessProfile[]>(BUSINESSES_LIST);
@@ -246,8 +247,8 @@ export function App() {
   const pendingApprovalsCount = approvals.filter((a: ApprovalItem) => a.status === 'pending').length;
 
   return (
-    <div className="min-h-screen bg-bg-ivory text-ink-charcoal flex font-sans">
-      {/* 1. Global Sidebar (Section 6) */}
+    <div className="min-h-screen bg-[#fafcfb] text-gray-900 flex font-sans">
+      {/* 1. Sidebar (Persistent on Desktop, Drawer on Mobile) */}
       <Sidebar
         currentView={currentView}
         onSelectView={(view) => {
@@ -257,19 +258,32 @@ export function App() {
         activeBusiness={activeBusiness}
         onClearActiveBusiness={handleClearActiveBusiness}
         pendingApprovalsCount={pendingApprovalsCount}
+        isMobileOpen={isSidebarOpen}
+        onCloseMobile={() => setIsSidebarOpen(false)}
       />
 
       {/* Main Container */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* 2. Topbar (Business context, notifications) */}
+        {/* 2. Topbar (Store switcher, connected badge, date, notifications, profile) */}
         <Topbar
           activeBusiness={activeBusiness}
+          businesses={businesses}
+          onSelectBusiness={(biz) => {
+            if (biz) {
+              handleSelectBusiness(biz);
+            } else {
+              handleClearActiveBusiness();
+            }
+          }}
           pendingApprovalsCount={pendingApprovalsCount}
           onNavigateToApprovals={() => setCurrentView('approvals')}
+          onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+          isSidebarOpen={isSidebarOpen}
+          onNavigateToSettings={() => setCurrentView('settings')}
         />
 
         {/* 3. Main Dynamic Content Area */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto">
           {/* Global Overview (Section 7) */}
           {currentView === 'overview' && (
             <GlobalOverviewPage
@@ -289,6 +303,8 @@ export function App() {
               onNavigateToInventory={() => setCurrentView('inventory')}
               onNavigateToFinance={() => setCurrentView('finance')}
               onNavigateToMarketing={() => setCurrentView('marketing')}
+              onNavigateToCustomers={() => setCurrentView('customers')}
+              onNavigateToApprovals={() => setCurrentView('approvals')}
               language={language}
             />
           )}
