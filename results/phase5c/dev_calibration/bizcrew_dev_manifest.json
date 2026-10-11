@@ -1,0 +1,14 @@
+{
+  "experiment_id": "exp_dev_calibration_v1",
+  "system_name": "bizcrew",
+  "split": "dev",
+  "goals_count": 22,
+  "runs_per_goal": 3,
+  "total_runs": 66,
+  "timestamp": "2026-10-09T17:01:25.159675+00:00",
+  "traces_file": "bizcrew_dev_traces.jsonl",
+  "eval_file": "bizcrew_dev_eval_results.jsonl",
+  "summary_file": "bizcrew_dev_summary.json",
+  "end_to_end_success_rate": 0.8181818181818182,
+  "pass_3_consistency_rate": 0.8181818181818182
+}

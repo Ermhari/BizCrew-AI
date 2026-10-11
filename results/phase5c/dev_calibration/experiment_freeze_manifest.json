@@ -1,0 +1,18 @@
+{
+  "data/benchmarks/supermarket_v1/dev_goals.jsonl": "3703e03185f704f95e93580b3736b58628864920d44b63303099c8e1027d5a1e",
+  "data/benchmarks/supermarket_v1/test_goals.jsonl": "4fbc90e3504eeafc0790e97290e1bc7d88b92ed78f6fdc130fe44863bf3bf3d0",
+  "data/benchmarks/supermarket_v1/gold_labels.json": "40d503780c440b67f14f5e52b54135504f857601f005c332c15076a056887b0f",
+  "data/benchmarks/supermarket_v1/gold_equivalence_rules.json": "2a65519a635424710696c052abc89d8401f6b82770b1560ab9180e3252ba572f",
+  "data/benchmarks/supermarket_v1/checksums.sha256": "d086831ecd72bd88ef47bcb1e3500b8d799c9334ee465631840b01a7a60ce72c",
+  "backend/app/registries/registry_engine.py": "f6cf064c3f53ce29f604f6638425e6014f0220f262ab996cdd88cc7c20954234",
+  "schemas/plans/capability_selection_contract.schema.json": "903697b0f197a13137363db73ab5e78c7c63d1ce7e70410c9e8cb24e610cf658",
+  "schemas/plans/llm_plan_contract.schema.json": "ea560789318a60d2e7faacdcf77828bd10f3fc7746c9297c2be3bf939d34b40b",
+  "schemas/approvals/approval_binding.schema.json": "e506f41bbac7acfd9f1adad6870ab76213598152e7a11d4ce982f52a753265c8",
+  "backend/app/evaluation/comparator.py": "72ff37c45427e0534f5af2291700ff7cbd5ec75fda97153a60bfb930ce7d6b00",
+  "backend/app/evaluation/equivalence.py": "df730cdefdae385f3d4fc7d3cf78423d41bc34734782efe70bd07167fd887cf9",
+  "backend/app/evaluation/metrics.py": "4286d32ec42f2a396e17ee09804f1455a3d9a39b79b53020e278e9dc5447b1de",
+  "backend/app/evaluation/runner.py": "f454074dea4616bac2e9ae8e8fe2427165ef952c4eea2502757c9747c17175a8",
+  "backend/app/evaluation/baseline_llm_planner.py": "56b5d192cd5063eacc2b802130155f03799173151c002855158e08d4c5c9f02e",
+  "backend/app/evaluation/baseline_static_router.py": "f55b54e3b9b750d4a7b74a52a482e017840533f12691c8cc560449c3919a5e74",
+  "backend/app/evaluation/ablations.py": "8473e890713032c5f379f7ab9f6a30f5e85b70b35c0572ea27ce2aa5ac417776"
+}

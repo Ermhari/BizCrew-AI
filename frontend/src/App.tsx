@@ -194,6 +194,23 @@ export function App() {
     setActiveWorkflow(newPlan);
     setShowVerifiedResult(false);
     setCurrentView('workflows');
+
+    // Synchronize with backend dynamic workflow engine
+    fetch('/workflows', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        goal: goalText,
+        business_id: '00000000-0000-0000-0000-000000000001'
+      })
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.workflow_id) {
+          localStorage.setItem('bizcrew_latest_workflow', JSON.stringify(data));
+        }
+      })
+      .catch(() => {});
   };
 
   // Open Approval Modal

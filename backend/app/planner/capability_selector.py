@@ -225,7 +225,76 @@ class CapabilitySelector:
 
     def _generate_mock_selection(self, goal: str) -> str:
         """Deterministic mock selector for tests and development."""
-        g_lower = goal.lower()
+        g_lower = goal.lower().strip()
+
+        # Check Task Catalog (~60 Phase 5B predefined business tasks)
+        try:
+            from backend.app.evaluation.task_catalog import get_task_catalog_service
+            catalog = get_task_catalog_service()
+            # Match by task_id or exact goal text or normalized goal text
+            matched_task = catalog.get_task(goal.strip())
+            if not matched_task:
+                for t in catalog.list_tasks():
+                    t_goal = (t.get("goal") or "").lower().strip()
+                    t_name = (t.get("name") or "").lower().strip()
+                    if g_lower == t_goal or g_lower == t_name or (len(g_lower) > 20 and (g_lower in t_goal or t_goal in g_lower)):
+                        matched_task = t
+                        break
+
+            if matched_task:
+                if matched_task.get("should_clarify"):
+                    return json.dumps({
+                        "goal": goal,
+                        "capabilities": ["request_owner_clarification"],
+                        "needs_clarification": True,
+                        "clarification_question": f"The goal '{goal}' is ambiguous or requires clarification. Could you specify exact operational parameters?"
+                    })
+                return json.dumps({
+                    "goal": goal,
+                    "capabilities": matched_task["capabilities"],
+                    "needs_clarification": False,
+                    "clarification_question": None
+                })
+        except Exception as e:
+            logger.warning(f"TaskCatalogService lookup in CapabilitySelector failed: {e}")
+
+        # Illustrative goal: Check low-stock products and estimate restocking costs
+        if ("low stock" in g_lower or "low-stock" in g_lower) and ("estimate" in g_lower or "cost" in g_lower or "restock" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "detect_low_stock",
+                    "summarize_expenses"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Weekly sales and stock report (Parallel: Finance + Inventory -> Report)
+        if ("sales" in g_lower and "stock" in g_lower and ("report" in g_lower or "weekly" in g_lower)) or "weekly sales and stock" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "analyze_sales",
+                    "detect_low_stock",
+                    "compile_report"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Supplier reorder (Inventory: detect -> prepare -> place order)
+        if "supplier reorder" in g_lower or ("low-stock" in g_lower and "supplier" in g_lower and "reorder" in g_lower):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "detect_low_stock",
+                    "prepare_reorder_list",
+                    "place_supplier_order"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
 
         # Unpaid customer reminders
         if ("haven't paid" in g_lower or "unpaid" in g_lower or "pending payment" in g_lower or "remind" in g_lower) and ("customer" in g_lower or "bill" in g_lower):

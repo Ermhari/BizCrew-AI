@@ -18,6 +18,38 @@ async def lifespan(app: FastAPI):
     caps = registry.list_capabilities()
     agents = registry.list_agents()
     logger.info(f"Loaded {len(caps)} capabilities across {len(agents)} agents.")
+
+    # Ensure demo business exists
+    try:
+        from backend.app.db.session import SessionLocal
+        from backend.app.db.models.core import Business, User
+        from backend.app.core.tenant import TenantContext
+        from backend.app.db.repositories.business_repo import BusinessRepository
+        import uuid
+        with SessionLocal() as db:
+            biz_id = uuid.UUID("00000000-0000-0000-0000-000000000001")
+            biz = db.query(Business).filter(Business.business_id == biz_id).first()
+            if not biz:
+                biz = Business(
+                    business_id=biz_id,
+                    name="Sri Lakshmi Stores",
+                    slug="sri-lakshmi-stores"
+                )
+                user_id = uuid.UUID("00000000-0000-0000-0000-000000000002")
+                user = User(
+                    user_id=user_id,
+                    email="operator@bizcrew.local",
+                    full_name="Hariharan S. (Owner)",
+                    role="owner"
+                )
+                db.add_all([biz, user])
+                db.commit()
+                tenant = TenantContext(business_id=biz_id, user_id=user_id, user_email="operator@bizcrew.local")
+                BusinessRepository(db, tenant).seed_demo_data()
+                logger.info("Seeded initial demo business 'Sri Lakshmi Stores'.")
+    except Exception as e:
+        logger.warning(f"Demo business check/seeding skipped: {e}")
+
     yield
     logger.info("BizCrew AI runtime shutting down.")
 

@@ -1,0 +1,107 @@
+{
+  "manifest_name": "runtime_manifest",
+  "description": "SHA-256 and modification timestamps of runtime modules under planner, orchestration, and api",
+  "reference_held_out_run_timestamp": "2026-10-09T17:13:31.382420+00:00",
+  "total_files_scanned": 16,
+  "files_modified_after_run_count": 0,
+  "runtime_frozen_before_eval_run": true,
+  "modified_after_files": [],
+  "files": {
+    "backend/app/planner\\__init__.py": {
+      "sha256": "6c7e74412253aaaf327f80157843ac5bb50a43f923c6fdcf8d6517c6c5e78fa3",
+      "size_bytes": 18,
+      "mtime_iso": "2026-10-01T19:25:19.881278+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/planner\\capability_selector.py": {
+      "sha256": "af92c8977f1d7af2e79064b46ba144e7382b39815e1f09cce1971ec18df5d070",
+      "size_bytes": 24174,
+      "mtime_iso": "2026-10-09T13:36:15.640740+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/planner\\glm_client.py": {
+      "sha256": "db19e84639e0fcfcb6245b4b40f970087304e5b719b8c4d0a72c35ba4b816bd0",
+      "size_bytes": 33222,
+      "mtime_iso": "2026-10-09T13:36:27.095136+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\fixed_langgraph.py": {
+      "sha256": "c94a822a8de78d236390e774efb67f52808d4bf90002b8b603455d7bf4665754",
+      "size_bytes": 38758,
+      "mtime_iso": "2026-10-06T19:04:42.340743+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\langgraph_workflow.py": {
+      "sha256": "c56cc5fd27d1f360feb638dfe695ddb633e0d076e14c2b028426fd8ef8819f4a",
+      "size_bytes": 33220,
+      "mtime_iso": "2026-10-05T17:39:28.331636+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\metrics.py": {
+      "sha256": "4c565716f00923c2a38ab90092bb04cc59b57b19fe7572117e42000a177ccd2e",
+      "size_bytes": 11058,
+      "mtime_iso": "2026-10-05T17:30:27.368440+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\orchestrator.py": {
+      "sha256": "8fa5b5717f95d23f50404da9a1600f77e4d9d397ce96cfcfd21cd3ba3f011bc7",
+      "size_bytes": 11477,
+      "mtime_iso": "2026-10-05T18:55:09.641830+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\plan_repair.py": {
+      "sha256": "0931fe821bceb4b2ca1edc866798667fe21e59b2f7fc4d5991b17880f823cff9",
+      "size_bytes": 4348,
+      "mtime_iso": "2026-10-05T17:26:52.025950+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\runtime.py": {
+      "sha256": "0568e080c4152d22f7b0cb6037949896051afd88415ac43a616d01add02245d7",
+      "size_bytes": 9481,
+      "mtime_iso": "2026-10-05T19:12:43.352545+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\state.py": {
+      "sha256": "6ca06f8ff04dc0d3c182405f2f51bb128c8fae17b5c72f0f8e5590f7c2e29ea1",
+      "size_bytes": 5675,
+      "mtime_iso": "2026-10-05T17:44:08.518657+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\workflow_engine.py": {
+      "sha256": "ba96f856066f8bd721348f9e39b0640e483c98b3dfc6dda0e71a44ead6add396",
+      "size_bytes": 26068,
+      "mtime_iso": "2026-10-09T15:29:18.730847+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/orchestration\\workflow_graph_formatter.py": {
+      "sha256": "b03b1d67b8e342385a52dabf7e83660835d429a1fc4d35f1209c8e042a7ddbb2",
+      "size_bytes": 10486,
+      "mtime_iso": "2026-10-09T13:39:07.662080+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/api\\deps.py": {
+      "sha256": "f8fe310fc3cc894c9ece36f799883200ef60bfaa3b906fa8f40950f80a61c42a",
+      "size_bytes": 985,
+      "mtime_iso": "2026-10-01T19:48:31.885149+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/api\\routes\\approvals.py": {
+      "sha256": "e4c069a1dfaf950c86f10d823a1d64a6074be0fa973d30228b9aab37b1f4b192",
+      "size_bytes": 2814,
+      "mtime_iso": "2026-10-01T19:48:55.408092+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/api\\routes\\health.py": {
+      "sha256": "d5c16ad4a887cde162769e8811a441d0df0cfd48f7927beb47a5f84160fac6e8",
+      "size_bytes": 871,
+      "mtime_iso": "2026-10-01T19:48:38.663167+00:00",
+      "modified_after_run": false
+    },
+    "backend/app/api\\routes\\workflows.py": {
+      "sha256": "36137be8fa01de0072f9a94041c3b8bbc6824c1221d2274ebfb37b154f319f58",
+      "size_bytes": 7650,
+      "mtime_iso": "2026-10-09T13:48:04.593924+00:00",
+      "modified_after_run": false
+    }
+  }
+}

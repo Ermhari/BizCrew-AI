@@ -134,11 +134,91 @@ class GLMClient:
         allowed_capabilities: Optional[List[str]] = None
     ) -> str:
         """Deterministic mock planner producing gold plans for vertical slices and tests."""
-        g_lower = goal.lower()
+        g_lower = goal.lower().strip()
+
+        # Check Task Catalog (~60 Phase 5B predefined business tasks)
+        try:
+            from backend.app.evaluation.task_catalog import get_task_catalog_service
+            catalog = get_task_catalog_service()
+            matched_task = catalog.get_task(goal.strip())
+            if not matched_task:
+                for t in catalog.list_tasks():
+                    t_goal = (t.get("goal") or "").lower().strip()
+                    t_name = (t.get("name") or "").lower().strip()
+                    if g_lower == t_goal or g_lower == t_name or (len(g_lower) > 20 and (g_lower in t_goal or t_goal in g_lower)):
+                        matched_task = t
+                        break
+
+            if matched_task and matched_task.get("plan"):
+                return json.dumps({
+                    "goal": goal,
+                    "tasks": matched_task["plan"]
+                })
+        except Exception as e:
+            logger.warning(f"TaskCatalogService lookup in GLMClient failed: {e}")
 
         # Check allowed_capabilities specific sets first
         if allowed_capabilities:
             caps_set = set(allowed_capabilities)
+
+            # Illustrative goal: Check low-stock products and estimate restocking costs
+            if caps_set == {"detect_low_stock", "summarize_expenses"}:
+                return json.dumps({
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "detect_low_stock",
+                            "inputs": {"buffer_percentage": 10.0},
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "summarize_expenses",
+                            "inputs": {
+                                "start_date": "2026-09-01",
+                                "end_date": "2026-09-30"
+                            },
+                            "depends_on": ["t1"]
+                        }
+                    ]
+                })
+
+            # Parallel workflow: Weekly Sales and Stock Report (Finance + Inventory in parallel -> Report)
+            if caps_set == {"analyze_sales", "detect_low_stock", "compile_report"}:
+                return json.dumps({
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "analyze_sales",
+                            "inputs": {
+                                "start_date": "2026-09-01",
+                                "end_date": "2026-09-30"
+                            },
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "detect_low_stock",
+                            "inputs": {"buffer_percentage": 10.0},
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t3",
+                            "capability": "compile_report",
+                            "inputs": {
+                                "report_title": "Weekly Sales and Stock Operational Report",
+                                "report_type": "sales_summary",
+                                "sections_data": {
+                                    "sales_gross": "$t1.total_gross_sales",
+                                    "low_stock_items": "$t2.critical_items"
+                                }
+                            },
+                            "depends_on": ["t1", "t2"]
+                        }
+                    ]
+                })
 
             # Unpaid customer reminders
             if caps_set == {"list_pending_payments", "prepare_message_batch", "send_message_batch", "check_delivery_status"}:

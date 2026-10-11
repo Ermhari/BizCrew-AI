@@ -1,0 +1,14 @@
+{
+  "experiment_id": "exp_dev_calibration_v1",
+  "system_name": "baseline_1_llm_only",
+  "split": "dev",
+  "goals_count": 22,
+  "runs_per_goal": 3,
+  "total_runs": 66,
+  "timestamp": "2026-10-09T17:01:25.172729+00:00",
+  "traces_file": "baseline_1_llm_only_dev_traces.jsonl",
+  "eval_file": "baseline_1_llm_only_dev_eval_results.jsonl",
+  "summary_file": "baseline_1_llm_only_dev_summary.json",
+  "end_to_end_success_rate": 0.09090909090909091,
+  "pass_3_consistency_rate": 0.09090909090909091
+}

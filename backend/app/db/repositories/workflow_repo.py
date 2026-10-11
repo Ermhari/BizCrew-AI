@@ -47,6 +47,36 @@ class WorkflowRepository(BaseTenantRepository[Workflow]):
         )
         return self.db.scalars(stmt).first()
 
+    def get_latest_workflow(self) -> Optional[Workflow]:
+        """Returns the most recent workflow scoped to this tenant."""
+        stmt = (
+            select(Workflow)
+            .where(Workflow.business_id == self.business_id)
+            .order_by(desc(Workflow.created_at))
+        )
+        return self.db.scalars(stmt).first()
+
+    def list_workflows(self, limit: int = 20, offset: int = 0) -> List[Workflow]:
+        """Returns chronological list of recent workflows for this tenant."""
+        stmt = (
+            select(Workflow)
+            .where(Workflow.business_id == self.business_id)
+            .order_by(desc(Workflow.created_at))
+            .limit(limit)
+            .offset(offset)
+        )
+        return list(self.db.scalars(stmt).all())
+
+    def get_workflow_dependencies(self, workflow_id: uuid.UUID) -> List[WorkflowTaskDependency]:
+        """Returns all dependency edges for tasks within a workflow."""
+        stmt = select(WorkflowTaskDependency).where(
+            and_(
+                WorkflowTaskDependency.workflow_id == workflow_id,
+                WorkflowTaskDependency.business_id == self.business_id
+            )
+        )
+        return list(self.db.scalars(stmt).all())
+
     def update_workflow_status(
         self,
         workflow_id: uuid.UUID,

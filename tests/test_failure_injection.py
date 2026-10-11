@@ -11,8 +11,8 @@ from backend.app.db.models.core import Business, User, Workflow
 @pytest.fixture
 def fi_env():
     session = SessionLocal()
-    biz = Business(business_id=uuid.uuid4(), name="Failure Injection Biz", slug=f"fi-{uuid.uuid4().hex[:4]}")
-    user = User(user_id=uuid.uuid4(), email=f"fi-{uuid.uuid4().hex[:4]}@test.local", full_name="FI User", role="owner")
+    biz = Business(business_id=uuid.uuid4(), name="Failure Injection Biz", slug=f"fi-{uuid.uuid4().hex}")
+    user = User(user_id=uuid.uuid4(), email=f"fi-{uuid.uuid4().hex}@test.local", full_name="FI User", role="owner")
     session.add_all([biz, user])
     session.commit()
     tenant = TenantContext(business_id=biz.business_id, user_id=user.user_id, user_email=user.email)

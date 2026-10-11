@@ -1,0 +1,14 @@
+{
+  "experiment_id": "exp_held_out_test_v1",
+  "system_name": "ablation_2_no_approval",
+  "split": "test",
+  "goals_count": 38,
+  "runs_per_goal": 3,
+  "total_runs": 114,
+  "timestamp": "2026-10-09T17:13:31.487125+00:00",
+  "traces_file": "ablation_2_no_approval_test_traces.jsonl",
+  "eval_file": "ablation_2_no_approval_test_eval_results.jsonl",
+  "summary_file": "ablation_2_no_approval_test_summary.json",
+  "end_to_end_success_rate": 0.42105263157894735,
+  "pass_3_consistency_rate": 0.42105263157894735
+}

@@ -1,0 +1,14 @@
+{
+  "experiment_id": "exp_dev_calibration_v1",
+  "system_name": "ablation_1_no_validator",
+  "split": "dev",
+  "goals_count": 22,
+  "runs_per_goal": 3,
+  "total_runs": 66,
+  "timestamp": "2026-10-09T17:01:25.197431+00:00",
+  "traces_file": "ablation_1_no_validator_dev_traces.jsonl",
+  "eval_file": "ablation_1_no_validator_dev_eval_results.jsonl",
+  "summary_file": "ablation_1_no_validator_dev_summary.json",
+  "end_to_end_success_rate": 0.8181818181818182,
+  "pass_3_consistency_rate": 0.8181818181818182
+}

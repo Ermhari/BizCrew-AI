@@ -1,0 +1,9 @@
+{
+  "docs/30_PHASE_5C_FINAL_RESEARCH_REPORT.md": "2dbd59ff3a1ece2ae2da25196e857379e683cddae3dbf144a5e4acf67fa098d6",
+  "results/phase5c/held_out_test/phase5c_final_research_report.md": "2dbd59ff3a1ece2ae2da25196e857379e683cddae3dbf144a5e4acf67fa098d6",
+  "results/phase5c/audit/audit_report.md": "c08fe5b44523b95a83a27fcc4c8b7282c4a5300bb917e0b9bdc06b2d1ec2afb4",
+  "results/phase5c/audit/error_taxonomy.csv": "b34f52b7182667ee0aa86428734c3413388673fa554f7e5cd009200227411650",
+  "results/phase5c/audit/runtime_manifest.json": "cf76f54c5fde72ae368d1d2d1e26736daefb86d59d242d296987dcb2c11b9d41",
+  "scripts/audit_phase5c.py": "99338b04f6455d30ec8c725d727979c7d35126499d2e6e7654b0db1299d945ec",
+  "tests/test_failure_injection.py": "94751556e4803cfd830c312efdfb9f67c52dd6ca7965c70cfa51898fa2cb9f22"
+}

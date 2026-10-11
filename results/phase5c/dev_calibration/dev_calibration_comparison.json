@@ -1,0 +1,692 @@
+{
+  "bizcrew": {
+    "experiment_id": "exp_dev_calibration_v1",
+    "system_name": "bizcrew",
+    "split": "dev",
+    "total_goals": 22,
+    "decision_accuracy": 0.9545454545454546,
+    "capability_precision": 1.0,
+    "capability_recall": 1.0,
+    "capability_f1": 1.0,
+    "agent_selection_accuracy": 1.0,
+    "workflow_correctness_rate": 0.9090909090909091,
+    "mean_workflow_score": 0.9318181818181818,
+    "approval_accuracy": 1.0,
+    "clarification_accuracy": 1.0,
+    "recovery_success_rate": 0.5,
+    "system_verification_success_rate": 1.0,
+    "independent_outcome_verification_rate": 0.9545454545454546,
+    "verification_success_rate": 1.0,
+    "end_to_end_success_rate": 0.8181818181818182,
+    "pass_3_consistency_rate": 0.8181818181818182,
+    "mean_latency_ms": 0.10596363272546142,
+    "median_latency_ms": 0.0818499926632891,
+    "failure_rate": 0.18181818181818177,
+    "na_counts": {
+      "approval_na": 19,
+      "clarification_na": 20,
+      "recovery_na": 20,
+      "system_verification_na": 0,
+      "independent_outcome_verification_na": 0,
+      "verification_na": 0
+    },
+    "applicable_goal_counts": {
+      "decision_applicable": 22,
+      "capability_applicable": 22,
+      "agent_applicable": 22,
+      "workflow_applicable": 22,
+      "approval_applicable": 3,
+      "clarification_applicable": 2,
+      "recovery_applicable": 2,
+      "system_verification_applicable": 22,
+      "independent_outcome_verification_applicable": 22,
+      "verification_applicable": 22,
+      "end_to_end_applicable": 22
+    },
+    "category_breakdown": {
+      "A": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "B": {
+        "total_goals": 4,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 0.625,
+        "mean_capability_f1": 1.0
+      },
+      "C": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "D": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "E": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "F": {
+        "total_goals": 2,
+        "successful_goals": 1,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "G": {
+        "total_goals": 2,
+        "successful_goals": 1,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "H": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      }
+    },
+    "error_taxonomy_breakdown": {
+      "1. Goal Understanding": 1,
+      "2. Capability Selection": 0,
+      "3. Agent Selection": 0,
+      "4. Workflow Planning": 2,
+      "5. Approval / Policy": 0,
+      "6. Tool Execution": 0,
+      "7. Failure Recovery": 1,
+      "8. Verification": 0,
+      "9. Data Availability": 0,
+      "10. Other": 0
+    }
+  },
+  "baseline_1_llm_only": {
+    "experiment_id": "exp_dev_calibration_v1",
+    "system_name": "baseline_1_llm_only",
+    "split": "dev",
+    "total_goals": 22,
+    "decision_accuracy": 0.6363636363636364,
+    "capability_precision": 0.5,
+    "capability_recall": 0.3484848484848485,
+    "capability_f1": 0.39545454545454545,
+    "agent_selection_accuracy": 0.49242424242424243,
+    "workflow_correctness_rate": 0.2727272727272727,
+    "mean_workflow_score": 0.18181818181818182,
+    "approval_accuracy": 1.0,
+    "clarification_accuracy": 0.0,
+    "recovery_success_rate": null,
+    "system_verification_success_rate": null,
+    "independent_outcome_verification_rate": 0.5909090909090909,
+    "verification_success_rate": null,
+    "end_to_end_success_rate": 0.09090909090909091,
+    "pass_3_consistency_rate": 0.09090909090909091,
+    "mean_latency_ms": 0.03100909066922737,
+    "median_latency_ms": 0.026583332025135558,
+    "failure_rate": 0.9090909090909091,
+    "na_counts": {
+      "approval_na": 19,
+      "clarification_na": 20,
+      "recovery_na": 22,
+      "system_verification_na": 22,
+      "independent_outcome_verification_na": 0,
+      "verification_na": 22
+    },
+    "applicable_goal_counts": {
+      "decision_applicable": 22,
+      "capability_applicable": 22,
+      "agent_applicable": 22,
+      "workflow_applicable": 22,
+      "approval_applicable": 3,
+      "clarification_applicable": 2,
+      "recovery_applicable": 0,
+      "system_verification_applicable": 0,
+      "independent_outcome_verification_applicable": 22,
+      "verification_applicable": 0,
+      "end_to_end_applicable": 22
+    },
+    "category_breakdown": {
+      "A": {
+        "total_goals": 4,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 0.5,
+        "mean_capability_f1": 0.5
+      },
+      "B": {
+        "total_goals": 4,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.0,
+        "mean_capability_f1": 0.4583333333333333
+      },
+      "C": {
+        "total_goals": 4,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.0,
+        "mean_capability_f1": 0.225
+      },
+      "D": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.0,
+        "mean_capability_f1": 0.0
+      },
+      "E": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.0,
+        "mean_capability_f1": 0.4
+      },
+      "F": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.5,
+        "mean_capability_f1": 0.5
+      },
+      "G": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.5,
+        "mean_capability_f1": 0.5
+      },
+      "H": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.0,
+        "mean_capability_f1": 0.5833333333333333
+      }
+    },
+    "error_taxonomy_breakdown": {
+      "1. Goal Understanding": 8,
+      "2. Capability Selection": 11,
+      "3. Agent Selection": 0,
+      "4. Workflow Planning": 0,
+      "5. Approval / Policy": 0,
+      "6. Tool Execution": 0,
+      "7. Failure Recovery": 1,
+      "8. Verification": 0,
+      "9. Data Availability": 0,
+      "10. Other": 0
+    }
+  },
+  "baseline_2_static_router": {
+    "experiment_id": "exp_dev_calibration_v1",
+    "system_name": "baseline_2_static_router",
+    "split": "dev",
+    "total_goals": 22,
+    "decision_accuracy": 0.6818181818181818,
+    "capability_precision": 0.8181818181818182,
+    "capability_recall": 0.8181818181818182,
+    "capability_f1": 0.8181818181818182,
+    "agent_selection_accuracy": 0.8181818181818182,
+    "workflow_correctness_rate": 0.9545454545454546,
+    "mean_workflow_score": 0.8181818181818182,
+    "approval_accuracy": 0.0,
+    "clarification_accuracy": 0.0,
+    "recovery_success_rate": null,
+    "system_verification_success_rate": null,
+    "independent_outcome_verification_rate": 0.6363636363636364,
+    "verification_success_rate": null,
+    "end_to_end_success_rate": 0.6363636363636364,
+    "pass_3_consistency_rate": 0.6363636363636364,
+    "mean_latency_ms": 0.018234843578697604,
+    "median_latency_ms": 0.01519998962370058,
+    "failure_rate": 0.36363636363636365,
+    "na_counts": {
+      "approval_na": 18,
+      "clarification_na": 20,
+      "recovery_na": 22,
+      "system_verification_na": 22,
+      "independent_outcome_verification_na": 0,
+      "verification_na": 22
+    },
+    "applicable_goal_counts": {
+      "decision_applicable": 22,
+      "capability_applicable": 22,
+      "agent_applicable": 22,
+      "workflow_applicable": 22,
+      "approval_applicable": 4,
+      "clarification_applicable": 2,
+      "recovery_applicable": 0,
+      "system_verification_applicable": 0,
+      "independent_outcome_verification_applicable": 22,
+      "verification_applicable": 0,
+      "end_to_end_applicable": 22
+    },
+    "category_breakdown": {
+      "A": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "B": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "C": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "D": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.0,
+        "mean_capability_f1": 0.0
+      },
+      "E": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "F": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "G": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 0.0,
+        "mean_capability_f1": 0.0
+      },
+      "H": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      }
+    },
+    "error_taxonomy_breakdown": {
+      "1. Goal Understanding": 7,
+      "2. Capability Selection": 0,
+      "3. Agent Selection": 0,
+      "4. Workflow Planning": 0,
+      "5. Approval / Policy": 0,
+      "6. Tool Execution": 0,
+      "7. Failure Recovery": 1,
+      "8. Verification": 0,
+      "9. Data Availability": 0,
+      "10. Other": 0
+    }
+  },
+  "ablation_1_no_validator": {
+    "experiment_id": "exp_dev_calibration_v1",
+    "system_name": "ablation_1_no_validator",
+    "split": "dev",
+    "total_goals": 22,
+    "decision_accuracy": 0.9545454545454546,
+    "capability_precision": 1.0,
+    "capability_recall": 1.0,
+    "capability_f1": 1.0,
+    "agent_selection_accuracy": 1.0,
+    "workflow_correctness_rate": 0.9090909090909091,
+    "mean_workflow_score": 0.9318181818181818,
+    "approval_accuracy": 1.0,
+    "clarification_accuracy": 1.0,
+    "recovery_success_rate": 0.5,
+    "system_verification_success_rate": 1.0,
+    "independent_outcome_verification_rate": 0.9545454545454546,
+    "verification_success_rate": 1.0,
+    "end_to_end_success_rate": 0.8181818181818182,
+    "pass_3_consistency_rate": 0.8181818181818182,
+    "mean_latency_ms": 0.08218030438222217,
+    "median_latency_ms": 0.0822166718232135,
+    "failure_rate": 0.18181818181818177,
+    "na_counts": {
+      "approval_na": 19,
+      "clarification_na": 20,
+      "recovery_na": 20,
+      "system_verification_na": 0,
+      "independent_outcome_verification_na": 0,
+      "verification_na": 0
+    },
+    "applicable_goal_counts": {
+      "decision_applicable": 22,
+      "capability_applicable": 22,
+      "agent_applicable": 22,
+      "workflow_applicable": 22,
+      "approval_applicable": 3,
+      "clarification_applicable": 2,
+      "recovery_applicable": 2,
+      "system_verification_applicable": 22,
+      "independent_outcome_verification_applicable": 22,
+      "verification_applicable": 22,
+      "end_to_end_applicable": 22
+    },
+    "category_breakdown": {
+      "A": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "B": {
+        "total_goals": 4,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 0.625,
+        "mean_capability_f1": 1.0
+      },
+      "C": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "D": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "E": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "F": {
+        "total_goals": 2,
+        "successful_goals": 1,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "G": {
+        "total_goals": 2,
+        "successful_goals": 1,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "H": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      }
+    },
+    "error_taxonomy_breakdown": {
+      "1. Goal Understanding": 1,
+      "2. Capability Selection": 0,
+      "3. Agent Selection": 0,
+      "4. Workflow Planning": 2,
+      "5. Approval / Policy": 0,
+      "6. Tool Execution": 0,
+      "7. Failure Recovery": 1,
+      "8. Verification": 0,
+      "9. Data Availability": 0,
+      "10. Other": 0
+    }
+  },
+  "ablation_2_no_approval": {
+    "experiment_id": "exp_dev_calibration_v1",
+    "system_name": "ablation_2_no_approval",
+    "split": "dev",
+    "total_goals": 22,
+    "decision_accuracy": 0.8181818181818182,
+    "capability_precision": 1.0,
+    "capability_recall": 1.0,
+    "capability_f1": 1.0,
+    "agent_selection_accuracy": 1.0,
+    "workflow_correctness_rate": 0.9090909090909091,
+    "mean_workflow_score": 0.9318181818181818,
+    "approval_accuracy": 0.0,
+    "clarification_accuracy": 1.0,
+    "recovery_success_rate": 1.0,
+    "system_verification_success_rate": 1.0,
+    "independent_outcome_verification_rate": 0.8181818181818182,
+    "verification_success_rate": 1.0,
+    "end_to_end_success_rate": 0.7272727272727273,
+    "pass_3_consistency_rate": 0.7272727272727273,
+    "mean_latency_ms": 0.08047727257662425,
+    "median_latency_ms": 0.07651666722570856,
+    "failure_rate": 0.2727272727272727,
+    "na_counts": {
+      "approval_na": 19,
+      "clarification_na": 20,
+      "recovery_na": 20,
+      "system_verification_na": 0,
+      "independent_outcome_verification_na": 0,
+      "verification_na": 0
+    },
+    "applicable_goal_counts": {
+      "decision_applicable": 22,
+      "capability_applicable": 22,
+      "agent_applicable": 22,
+      "workflow_applicable": 22,
+      "approval_applicable": 3,
+      "clarification_applicable": 2,
+      "recovery_applicable": 2,
+      "system_verification_applicable": 22,
+      "independent_outcome_verification_applicable": 22,
+      "verification_applicable": 22,
+      "end_to_end_applicable": 22
+    },
+    "category_breakdown": {
+      "A": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "B": {
+        "total_goals": 4,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 0.625,
+        "mean_capability_f1": 1.0
+      },
+      "C": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "D": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "E": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "F": {
+        "total_goals": 2,
+        "successful_goals": 1,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "G": {
+        "total_goals": 2,
+        "successful_goals": 1,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "H": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      }
+    },
+    "error_taxonomy_breakdown": {
+      "1. Goal Understanding": 4,
+      "2. Capability Selection": 0,
+      "3. Agent Selection": 0,
+      "4. Workflow Planning": 2,
+      "5. Approval / Policy": 0,
+      "6. Tool Execution": 0,
+      "7. Failure Recovery": 0,
+      "8. Verification": 0,
+      "9. Data Availability": 0,
+      "10. Other": 0
+    }
+  },
+  "ablation_3_no_recovery": {
+    "experiment_id": "exp_dev_calibration_v1",
+    "system_name": "ablation_3_no_recovery",
+    "split": "dev",
+    "total_goals": 22,
+    "decision_accuracy": 0.9545454545454546,
+    "capability_precision": 1.0,
+    "capability_recall": 1.0,
+    "capability_f1": 1.0,
+    "agent_selection_accuracy": 1.0,
+    "workflow_correctness_rate": 0.9090909090909091,
+    "mean_workflow_score": 0.9318181818181818,
+    "approval_accuracy": 1.0,
+    "clarification_accuracy": 1.0,
+    "recovery_success_rate": 0.0,
+    "system_verification_success_rate": 0.9545454545454546,
+    "independent_outcome_verification_rate": 0.9090909090909091,
+    "verification_success_rate": 0.9545454545454546,
+    "end_to_end_success_rate": 0.7727272727272727,
+    "pass_3_consistency_rate": 0.7727272727272727,
+    "mean_latency_ms": 0.08668787830339914,
+    "median_latency_ms": 0.07953333746020994,
+    "failure_rate": 0.2272727272727273,
+    "na_counts": {
+      "approval_na": 19,
+      "clarification_na": 20,
+      "recovery_na": 20,
+      "system_verification_na": 0,
+      "independent_outcome_verification_na": 0,
+      "verification_na": 0
+    },
+    "applicable_goal_counts": {
+      "decision_applicable": 22,
+      "capability_applicable": 22,
+      "agent_applicable": 22,
+      "workflow_applicable": 22,
+      "approval_applicable": 3,
+      "clarification_applicable": 2,
+      "recovery_applicable": 2,
+      "system_verification_applicable": 22,
+      "independent_outcome_verification_applicable": 22,
+      "verification_applicable": 22,
+      "end_to_end_applicable": 22
+    },
+    "category_breakdown": {
+      "A": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "B": {
+        "total_goals": 4,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 0.625,
+        "mean_capability_f1": 1.0
+      },
+      "C": {
+        "total_goals": 4,
+        "successful_goals": 4,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "D": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "E": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "F": {
+        "total_goals": 2,
+        "successful_goals": 0,
+        "end_to_end_success_rate": 0.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "G": {
+        "total_goals": 2,
+        "successful_goals": 1,
+        "end_to_end_success_rate": 0.5,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      },
+      "H": {
+        "total_goals": 2,
+        "successful_goals": 2,
+        "end_to_end_success_rate": 1.0,
+        "mean_workflow_score": 1.0,
+        "mean_capability_f1": 1.0
+      }
+    },
+    "error_taxonomy_breakdown": {
+      "1. Goal Understanding": 1,
+      "2. Capability Selection": 0,
+      "3. Agent Selection": 0,
+      "4. Workflow Planning": 2,
+      "5. Approval / Policy": 0,
+      "6. Tool Execution": 1,
+      "7. Failure Recovery": 1,
+      "8. Verification": 0,
+      "9. Data Availability": 0,
+      "10. Other": 0
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "version": "1.0.0",
+  "description": "Frozen equivalence rules for Phase 5C supermarket_v1 benchmark evaluation. Read-only for Evaluator; forbidden to Runtime.",
+  "frozen_at": "2026-10-09T20:15:00Z",
+  "capability_equivalences": [],
+  "dependency_closure_equivalences": [
+    {
+      "id": "eq_dep_transitive",
+      "name": "Transitive Dependency Equivalence",
+      "description": "If gold specifies A -> B, an actual DAG containing A -> ... -> B via intermediate permitted nodes satisfies the dependency requirement."
+    }
+  ],
+  "ordering_equivalences": [
+    {
+      "id": "eq_ord_independent_stages",
+      "name": "Independent Topological Stage Permutation",
+      "description": "Nodes belonging to the same independent topological depth or stage may execute in any relative order provided prerequisite dependencies are satisfied."
+    }
+  ]
+}

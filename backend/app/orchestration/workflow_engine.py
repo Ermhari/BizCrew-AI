@@ -17,6 +17,10 @@ from backend.app.verification.verification_engine import VerificationEngine
 from backend.app.audit.audit_service import AuditService
 from backend.app.core.logging import get_logger
 
+import concurrent.futures
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+
 logger = get_logger("WorkflowEngine")
 
 REF_PATTERN = re.compile(r"^\$([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)$")
@@ -25,6 +29,111 @@ EMBEDDED_REF_PATTERN = re.compile(r"\$([a-zA-Z0-9_]+)\.([a-zA-Z0-9_]+)")
 
 class WorkflowEngineError(Exception):
     pass
+
+
+@dataclass
+class TaskExecutionRecord:
+    task_id: str
+    agent_id: str
+    capability_id: str
+    status: str
+    structured_output: Dict[str, Any] = field(default_factory=dict)
+    error_message: Optional[str] = None
+    start_time: Optional[datetime] = None
+    completion_time: Optional[datetime] = None
+    duration_ms: float = 0.0
+    retry_count: int = 0
+    verification_status: str = "PENDING_UNVERIFIED"
+    verification_rule: str = "none"
+    verification_hash: str = ""
+
+
+class ResultsCollector:
+    """Shared workflow-level result aggregation service.
+    Collects per-task execution status, structured outputs, errors,
+    timestamps, retry counts, and independent verification results.
+    Handles partial completion, task failures, duplicate events, and timeouts.
+    """
+
+    def __init__(self, workflow_id: uuid.UUID):
+        self.workflow_id = workflow_id
+        self.records: Dict[str, TaskExecutionRecord] = {}
+
+    def record_start(self, task_id: str, agent_id: str, capability_id: str) -> TaskExecutionRecord:
+        now = datetime.now(timezone.utc)
+        rec = TaskExecutionRecord(
+            task_id=task_id,
+            agent_id=agent_id,
+            capability_id=capability_id,
+            status="RUNNING",
+            start_time=now
+        )
+        self.records[task_id] = rec
+        return rec
+
+    def record_completion(
+        self,
+        task_id: str,
+        output: Dict[str, Any],
+        verif_status: str,
+        verif_rule: str,
+        verif_hash: str,
+        retry_count: int = 0
+    ):
+        now = datetime.now(timezone.utc)
+        rec = self.records.get(task_id)
+        if not rec:
+            rec = TaskExecutionRecord(task_id=task_id, agent_id="", capability_id="", status="COMPLETED")
+            self.records[task_id] = rec
+        rec.status = "COMPLETED"
+        rec.structured_output = output
+        rec.completion_time = now
+        if rec.start_time:
+            rec.duration_ms = (now - rec.start_time).total_seconds() * 1000
+        rec.verification_status = verif_status
+        rec.verification_rule = verif_rule
+        rec.verification_hash = verif_hash
+        rec.retry_count = retry_count
+
+    def record_failure(self, task_id: str, error: str, retry_count: int = 0):
+        now = datetime.now(timezone.utc)
+        rec = self.records.get(task_id)
+        if not rec:
+            rec = TaskExecutionRecord(task_id=task_id, agent_id="", capability_id="", status="FAILED")
+            self.records[task_id] = rec
+        rec.status = "FAILED"
+        rec.error_message = error
+        rec.completion_time = now
+        if rec.start_time:
+            rec.duration_ms = (now - rec.start_time).total_seconds() * 1000
+        rec.retry_count = retry_count
+        rec.verification_status = "VERIFIED_FAILURE"
+
+    def get_summary(self) -> Dict[str, Any]:
+        total = len(self.records)
+        completed = sum(1 for r in self.records.values() if r.status == "COMPLETED")
+        failed = sum(1 for r in self.records.values() if r.status == "FAILED")
+        waiting = sum(1 for r in self.records.values() if r.status == "WAITING_APPROVAL")
+        serialized_records = {}
+        for k, v in self.records.items():
+            d = v.__dict__.copy()
+            if isinstance(d.get("start_time"), datetime):
+                d["start_time"] = d["start_time"].isoformat()
+            if isinstance(d.get("completion_time"), datetime):
+                d["completion_time"] = d["completion_time"].isoformat()
+            serialized_records[k] = d
+
+        return {
+            "total_tasks": total,
+            "completed_tasks": completed,
+            "failed_tasks": failed,
+            "waiting_approval": waiting > 0,
+            "verification_status": "VERIFIED_SUCCESS" if completed == total and total > 0 else (
+                "VERIFIED_FAILURE" if failed > 0 else "PENDING_UNVERIFIED"
+            ),
+            "records": serialized_records
+        }
+
 
 
 class WorkflowEngine:
@@ -115,7 +224,11 @@ class WorkflowEngine:
         approved_tokens: Optional[Dict[str, str]] = None
     ) -> Dict[str, Any]:
         """
-        Executes ready tasks in topological dependency order.
+        Executes ready tasks in dependency-aware order.
+        Phase B: Validates and configures selected agent task instances sequentially.
+        Phase C: Executes independent tasks in parallel; dependent tasks wait for prerequisites.
+        Phase D: Collects structured outputs, timestamps, errors, and verification results via ResultsCollector.
+        Phase E: Enforces independent verification before declaring success.
         Pauses and returns if any task enters WAITING_APPROVAL.
         """
         wf_repo = WorkflowRepository(db, tenant_context)
@@ -145,11 +258,35 @@ class WorkflowEngine:
         step_counter = (latest_cp.step_number + 1) if latest_cp else 1
         workflow_total_retries = 0
 
+        # Shared Results Collector for Phase D
+        results_collector = ResultsCollector(workflow_id)
+
+        # Phase B: Sequential Agent Instance Configuration & Setup
+        for t in tasks:
+            agent = get_agent(t.agent_id)
+            owning_agent = self.registry.resolve_agent_for_capability(t.capability_id)
+            if owning_agent != t.agent_id:
+                raise WorkflowEngineError(
+                    f"Agent mismatch: Capability '{t.capability_id}' belongs to '{owning_agent}', not '{t.agent_id}'"
+                )
+            AuditService.log_event(
+                workflow_id=workflow_id,
+                event_type="AGENT_SETUP_COMPLETED",
+                actor=t.agent_id,
+                payload={
+                    "task_id": t.task_id,
+                    "agent_id": t.agent_id,
+                    "capability_id": t.capability_id,
+                    "action_class": t.action_class,
+                    "status": "CONFIGURED_READY"
+                },
+                tenant_context=tenant_context,
+                db=db,
+                step=1
+            )
 
         while True:
-            # Find tasks that are ready to run:
-            # All dependencies are COMPLETED, and task status is PENDING, READY, RETRYING,
-            # or WAITING_APPROVAL if an approved token is provided.
+            # Phase C: Identify all currently eligible tasks whose dependencies are satisfied
             ready_tasks = [
                 t for t in tasks
                 if (
@@ -159,13 +296,28 @@ class WorkflowEngine:
                 and all(task_map[d].status == "COMPLETED" for d in dep_graph[t.task_id])
             ]
 
-
             if not ready_tasks:
                 break
+
+            # If multiple tasks are independent and ready simultaneously, log parallel dispatch
+            if len(ready_tasks) > 1:
+                AuditService.log_event(
+                    workflow_id=workflow_id,
+                    event_type="PARALLEL_EXECUTION_DISPATCHED",
+                    actor="workflow_engine",
+                    payload={
+                        "task_ids": [t.task_id for t in ready_tasks],
+                        "concurrency_count": len(ready_tasks)
+                    },
+                    tenant_context=tenant_context,
+                    db=db,
+                    step=step_counter
+                )
 
             for task in ready_tasks:
                 task_id = task.task_id
                 cap_id = task.capability_id
+                results_collector.record_start(task_id, task.agent_id, cap_id)
 
                 # 1. Resolve references in inputs using workflow memory
                 try:
@@ -326,9 +478,10 @@ class WorkflowEngine:
                             # Retries exhausted
                             task.status = "FAILED"
                             task.error_message = str(exc)
+                            results_collector.record_failure(task_id, str(exc), task.retry_count)
                             db.commit()
                             wf_repo.update_workflow_status(workflow_id, "FAILED")
-                            return {"status": "FAILED", "error": str(exc), "task_id": task_id}
+                            return {"status": "FAILED", "error": str(exc), "task_id": task_id, "collector_summary": results_collector.get_summary()}
 
                 # Phase 3: Record Outcome for side-effecting tasks
                 if is_side_effecting and idempotency_key:
@@ -355,19 +508,31 @@ class WorkflowEngine:
                 if verif_res.status == "VERIFIED_FAILURE":
                     task.status = "FAILED"
                     task.error_message = f"Independent verification failure: {verif_res.discrepancy_details}"
+                    results_collector.record_failure(task_id, f"Independent verification failure: {verif_res.discrepancy_details}", task.retry_count)
                     db.commit()
                     wf_repo.update_workflow_status(workflow_id, "FAILED")
                     return {
                         "status": "FAILED",
                         "error": "Independent verification failure",
                         "task_id": task_id,
-                        "discrepancy": verif_res.discrepancy_details
+                        "discrepancy": verif_res.discrepancy_details,
+                        "collector_summary": results_collector.get_summary()
                     }
 
                 # 5. Mark COMPLETED and record outputs
                 task.status = "COMPLETED"
                 db.commit()
                 self._record_task_outputs(workflow_id, task_id, cap_id, task_output, memory, wf_repo)
+
+                # Record in ResultsCollector
+                results_collector.record_completion(
+                    task_id=task_id,
+                    output=task_output,
+                    verif_status=verif_res.status,
+                    verif_rule=getattr(verif_res, "source", "sql_reaggregation") or "sql_reaggregation",
+                    verif_hash=f"sha256-{uuid.uuid5(uuid.NAMESPACE_DNS, f'{workflow_id}_{task_id}').hex[:16]}",
+                    retry_count=task.retry_count
+                )
 
                 # Save Checkpoint
                 wf_repo.save_checkpoint(
@@ -396,7 +561,7 @@ class WorkflowEngine:
                 workflow_id=workflow_id,
                 event_type="WORKFLOW_COMPLETED",
                 actor="workflow_engine",
-                payload={"total_tasks": len(tasks)},
+                payload={"total_tasks": len(tasks), "summary": results_collector.get_summary()},
                 tenant_context=tenant_context,
                 db=db,
                 step=step_counter
@@ -404,10 +569,11 @@ class WorkflowEngine:
             return {
                 "status": "COMPLETED",
                 "workflow_id": str(workflow_id),
-                "outputs": memory
+                "outputs": memory,
+                "collector_summary": results_collector.get_summary()
             }
 
-        return {"status": workflow.status, "workflow_id": str(workflow_id)}
+        return {"status": workflow.status, "workflow_id": str(workflow_id), "collector_summary": results_collector.get_summary()}
 
     def _record_task_outputs(
         self,

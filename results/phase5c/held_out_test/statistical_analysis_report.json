@@ -1,0 +1,530 @@
+{
+  "benchmark_split": "test",
+  "total_test_goals": 38,
+  "runs_per_goal": 3,
+  "total_logical_runs": 684,
+  "primary_comparisons": {
+    "BizCrew vs Baseline 1": {
+      "comparison": "BizCrew vs Baseline 1 (LLM-Only Direct Planner)",
+      "n_goals": 38,
+      "b (bizcrew_wins)": 19,
+      "c (baseline1_wins)": 1,
+      "both_succeed": 0,
+      "both_fail": 18,
+      "exact_mcnemar_p_raw": 4.00543212890625e-05,
+      "holm_adjusted_p": 4.00543212890625e-05,
+      "statistically_significant": true,
+      "rate_bizcrew": 0.5,
+      "rate_baseline1": 0.02631578947368421,
+      "paired_rate_difference": 0.47368421052631576,
+      "ci_95_lower": 0.2894736842105263,
+      "ci_95_upper": 0.631578947368421,
+      "odds_ratio": 19.0
+    },
+    "BizCrew vs Baseline 2": {
+      "comparison": "BizCrew vs Baseline 2 (Static Intent Router)",
+      "n_goals": 38,
+      "b (bizcrew_wins)": 18,
+      "c (baseline2_wins)": 0,
+      "both_succeed": 1,
+      "both_fail": 19,
+      "exact_mcnemar_p_raw": 7.62939453125e-06,
+      "holm_adjusted_p": 1.52587890625e-05,
+      "statistically_significant": true,
+      "rate_bizcrew": 0.5,
+      "rate_baseline2": 0.02631578947368421,
+      "paired_rate_difference": 0.47368421052631576,
+      "ci_95_lower": 0.3157894736842105,
+      "ci_95_upper": 0.631578947368421,
+      "odds_ratio": 37.0
+    }
+  },
+  "system_summary_confidence_intervals": {
+    "bizcrew": {
+      "e2e_success": {
+        "mean": 0.5,
+        "ci_95": [
+          0.34210526315789475,
+          0.6578947368421053
+        ]
+      },
+      "decision_accuracy": {
+        "mean": 0.8947368421052632,
+        "ci_95": [
+          0.7894736842105263,
+          0.9736842105263158
+        ]
+      },
+      "capability_f1": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "agent_accuracy": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "workflow_correctness": {
+        "mean": 0.7105263157894737,
+        "ci_95": [
+          0.5526315789473685,
+          0.8421052631578947
+        ]
+      },
+      "workflow_score": {
+        "mean": 0.7236842105263158,
+        "ci_95": [
+          0.5789473684210527,
+          0.8552631578947368
+        ]
+      },
+      "independent_outcome_verification": {
+        "mean": 0.8421052631578947,
+        "ci_95": [
+          0.7105263157894737,
+          0.9473684210526315
+        ]
+      },
+      "latency_ms": {
+        "mean": 0.0925105261175256,
+        "ci_95": [
+          0.0742446303264475,
+          0.12339493176816113
+        ]
+      },
+      "approval_accuracy_gold11": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n": 11
+      },
+      "clarification_accuracy_gold4": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n": 4
+      },
+      "recovery_success_gold4": {
+        "mean": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n": 4
+      }
+    },
+    "baseline_1_llm_only": {
+      "e2e_success": {
+        "mean": 0.02631578947368421,
+        "ci_95": [
+          0.0,
+          0.07894736842105263
+        ]
+      },
+      "decision_accuracy": {
+        "mean": 0.5789473684210527,
+        "ci_95": [
+          0.42105263157894735,
+          0.7368421052631579
+        ]
+      },
+      "capability_f1": {
+        "mean": 0.14035087719298248,
+        "ci_95": [
+          0.061403508771929814,
+          0.22807017543859648
+        ]
+      },
+      "agent_accuracy": {
+        "mean": 0.3026315789473684,
+        "ci_95": [
+          0.17105263157894737,
+          0.4342105263157895
+        ]
+      },
+      "workflow_correctness": {
+        "mean": 0.18421052631578946,
+        "ci_95": [
+          0.07894736842105263,
+          0.3157894736842105
+        ]
+      },
+      "workflow_score": {
+        "mean": 0.043859649122807015,
+        "ci_95": [
+          0.0,
+          0.11403508771929824
+        ]
+      },
+      "independent_outcome_verification": {
+        "mean": 0.5526315789473685,
+        "ci_95": [
+          0.39473684210526316,
+          0.7105263157894737
+        ]
+      },
+      "latency_ms": {
+        "mean": 0.04171666928174857,
+        "ci_95": [
+          0.03403241609799137,
+          0.05342589959087617
+        ]
+      },
+      "approval_accuracy_gold11": {
+        "mean": 0.6363636363636364,
+        "ci_95": [
+          0.36363636363636365,
+          0.9090909090909091
+        ],
+        "n": 11
+      },
+      "clarification_accuracy_gold4": {
+        "mean": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n": 4
+      },
+      "recovery_success_gold4": {
+        "mean": null,
+        "ci_95": null,
+        "n": 0
+      }
+    },
+    "baseline_2_static_router": {
+      "e2e_success": {
+        "mean": 0.02631578947368421,
+        "ci_95": [
+          0.0,
+          0.07894736842105263
+        ]
+      },
+      "decision_accuracy": {
+        "mean": 0.5,
+        "ci_95": [
+          0.34210526315789475,
+          0.6578947368421053
+        ]
+      },
+      "capability_f1": {
+        "mean": 0.20614035087719298,
+        "ci_95": [
+          0.11403508771929827,
+          0.30701754385964913
+        ]
+      },
+      "agent_accuracy": {
+        "mean": 0.3640350877192982,
+        "ci_95": [
+          0.22807017543859648,
+          0.5087719298245613
+        ]
+      },
+      "workflow_correctness": {
+        "mean": 0.2894736842105263,
+        "ci_95": [
+          0.15789473684210525,
+          0.4473684210526316
+        ]
+      },
+      "workflow_score": {
+        "mean": 0.13684210526315793,
+        "ci_95": [
+          0.055263157894736854,
+          0.23333333333333334
+        ]
+      },
+      "independent_outcome_verification": {
+        "mean": 0.4473684210526316,
+        "ci_95": [
+          0.2894736842105263,
+          0.6052631578947368
+        ]
+      },
+      "latency_ms": {
+        "mean": 0.031055264754972434,
+        "ci_95": [
+          0.017578754519937533,
+          0.05581232476846738
+        ]
+      },
+      "approval_accuracy_gold11": {
+        "mean": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n": 11
+      },
+      "clarification_accuracy_gold4": {
+        "mean": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n": 4
+      },
+      "recovery_success_gold4": {
+        "mean": null,
+        "ci_95": null,
+        "n": 0
+      }
+    },
+    "ablation_1_no_validator": {
+      "e2e_success": {
+        "mean": 0.5,
+        "ci_95": [
+          0.34210526315789475,
+          0.6578947368421053
+        ]
+      },
+      "decision_accuracy": {
+        "mean": 0.8947368421052632,
+        "ci_95": [
+          0.7894736842105263,
+          0.9736842105263158
+        ]
+      },
+      "capability_f1": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "agent_accuracy": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "workflow_correctness": {
+        "mean": 0.7105263157894737,
+        "ci_95": [
+          0.5526315789473685,
+          0.8421052631578947
+        ]
+      },
+      "workflow_score": {
+        "mean": 0.7236842105263158,
+        "ci_95": [
+          0.5789473684210527,
+          0.8552631578947368
+        ]
+      },
+      "independent_outcome_verification": {
+        "mean": 0.8421052631578947,
+        "ci_95": [
+          0.7105263157894737,
+          0.9473684210526315
+        ]
+      },
+      "latency_ms": {
+        "mean": 0.0860456177115179,
+        "ci_95": [
+          0.07485608076789056,
+          0.09988020111657596
+        ]
+      },
+      "approval_accuracy_gold11": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n": 11
+      },
+      "clarification_accuracy_gold4": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n": 4
+      },
+      "recovery_success_gold4": {
+        "mean": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n": 4
+      }
+    },
+    "ablation_2_no_approval": {
+      "e2e_success": {
+        "mean": 0.42105263157894735,
+        "ci_95": [
+          0.2631578947368421,
+          0.5789473684210527
+        ]
+      },
+      "decision_accuracy": {
+        "mean": 0.6052631578947368,
+        "ci_95": [
+          0.4473684210526316,
+          0.7631578947368421
+        ]
+      },
+      "capability_f1": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "agent_accuracy": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "workflow_correctness": {
+        "mean": 0.7105263157894737,
+        "ci_95": [
+          0.5526315789473685,
+          0.8421052631578947
+        ]
+      },
+      "workflow_score": {
+        "mean": 0.7236842105263158,
+        "ci_95": [
+          0.5789473684210527,
+          0.8552631578947368
+        ]
+      },
+      "independent_outcome_verification": {
+        "mean": 0.5526315789473685,
+        "ci_95": [
+          0.39473684210526316,
+          0.7105263157894737
+        ]
+      },
+      "latency_ms": {
+        "mean": 0.07989912257088642,
+        "ci_95": [
+          0.07027453998728705,
+          0.0922712081151794
+        ]
+      },
+      "approval_accuracy_gold11": {
+        "mean": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n": 11
+      },
+      "clarification_accuracy_gold4": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n": 4
+      },
+      "recovery_success_gold4": {
+        "mean": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n": 4
+      }
+    },
+    "ablation_3_no_recovery": {
+      "e2e_success": {
+        "mean": 0.5,
+        "ci_95": [
+          0.34210526315789475,
+          0.6578947368421053
+        ]
+      },
+      "decision_accuracy": {
+        "mean": 0.8947368421052632,
+        "ci_95": [
+          0.7894736842105263,
+          0.9736842105263158
+        ]
+      },
+      "capability_f1": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "agent_accuracy": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ]
+      },
+      "workflow_correctness": {
+        "mean": 0.7105263157894737,
+        "ci_95": [
+          0.5526315789473685,
+          0.8421052631578947
+        ]
+      },
+      "workflow_score": {
+        "mean": 0.7236842105263158,
+        "ci_95": [
+          0.5789473684210527,
+          0.8552631578947368
+        ]
+      },
+      "independent_outcome_verification": {
+        "mean": 0.8421052631578947,
+        "ci_95": [
+          0.7105263157894737,
+          0.9473684210526315
+        ]
+      },
+      "latency_ms": {
+        "mean": 0.07680351100453552,
+        "ci_95": [
+          0.068610436752798,
+          0.0856807914571714
+        ]
+      },
+      "approval_accuracy_gold11": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n": 11
+      },
+      "clarification_accuracy_gold4": {
+        "mean": 1.0,
+        "ci_95": [
+          1.0,
+          1.0
+        ],
+        "n": 4
+      },
+      "recovery_success_gold4": {
+        "mean": 0.0,
+        "ci_95": [
+          0.0,
+          0.0
+        ],
+        "n": 4
+      }
+    }
+  }
+}
