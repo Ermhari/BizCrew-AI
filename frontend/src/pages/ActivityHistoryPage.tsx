@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   History, 
   ChevronDown, 
@@ -9,16 +9,33 @@ import {
   Clock
 } from 'lucide-react';
 import { ACTIVITY_HISTORY } from '../data/mockData';
+import { api } from '../services/api';
 
 export const ActivityHistoryPage: React.FC = () => {
+  const [activities, setActivities] = useState<any[]>(ACTIVITY_HISTORY);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    api.listActivity()
+      .then((data: any[]) => {
+        if (data && data.length > 0) {
+          setActivities(data);
+        }
+      })
+      .catch(() => {
+        // Keep fallback data if API is unavailable
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const toggle = (id: string) => {
     setExpandedId(expandedId === id ? null : id);
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-4xl mx-auto" data-testid="activity-history-page">
       {/* Header */}
       <div className="pb-4 border-b border-border-warm">
         <h1 className="text-2xl sm:text-3xl font-semibold text-brand-navy tracking-tight">
@@ -31,7 +48,7 @@ export const ActivityHistoryPage: React.FC = () => {
 
       {/* Clean Timeline (Section 30) */}
       <div className="space-y-3">
-        {ACTIVITY_HISTORY.map((ev) => {
+        {activities.map((ev) => {
           const isExpanded = expandedId === ev.id;
 
           return (

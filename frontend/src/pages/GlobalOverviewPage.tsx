@@ -141,6 +141,7 @@ export const GlobalOverviewPage: React.FC<GlobalOverviewPageProps> = ({
                 {/* Input Text Box */}
                 <input
                   type="text"
+                  data-testid="hero-goal-input"
                   value={goalInput}
                   onChange={(e) => setGoalInput(e.target.value)}
                   placeholder="Tell BizCrew what you need..."
@@ -161,6 +162,7 @@ export const GlobalOverviewPage: React.FC<GlobalOverviewPageProps> = ({
                 {/* "Get it done ->" Button */}
                 <button
                   type="submit"
+                  data-testid="hero-goal-submit"
                   className="bg-[#0a4d46] hover:bg-[#073d37] text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2 sm:py-2.5 rounded-full flex items-center gap-2 shrink-0 transition-all shadow-sm cursor-pointer hover:shadow-md active:scale-98"
                 >
                   <span>Get it done</span>

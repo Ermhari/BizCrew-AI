@@ -104,13 +104,16 @@ export interface WorkflowPlan {
   business_id: string;
   business_name: string;
   goal: string;
-  status: 'running' | 'needs_approval' | 'completed' | 'partial' | 'failed' | 'planning';
+  status: 'running' | 'needs_approval' | 'completed' | 'partial' | 'failed' | 'planning' | 'needs_clarification' | 'denied' | 'expired' | 'cancelled' | string;
+  raw_status?: string;
   started_at: string;
   last_activity: string;
   tasks: TaskItem[];
   result_summary?: string;
   affected_items_label?: string;
   affected_items_count?: number;
+  clarification_question?: string | null;
+  approval_id?: string | null;
 }
 
 export interface ApprovalItem {
@@ -120,7 +123,7 @@ export interface ApprovalItem {
   business_name: string;
   title: string;
   description: string;
-  action_type: 'money' | 'send' | 'modify';
+  action_type: 'money' | 'send' | 'modify' | string;
   action_label: string;
   supplier_name?: string;
   amount_inr?: number;
@@ -128,9 +131,15 @@ export interface ApprovalItem {
   customer_count?: number;
   channel?: string;
   content_preview?: string;
+  content_hash?: string;
   recipient_hash: string;
   expires_in: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected' | string;
+  content_details?: {
+    inputs: Record<string, any>;
+    exact_hashed_content: string;
+    recipient_count?: number;
+  };
 }
 
 export interface ReceivableItem {

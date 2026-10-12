@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ViewMode,
   BusinessProfile,
@@ -7,6 +7,7 @@ import {
   TaskItem,
   LanguageMode
 } from './types';
+import { UserProfile, BusinessSummary } from './types/api';
 import { Sidebar } from './components/layout/Sidebar';
 import { Topbar } from './components/layout/Topbar';
 import { GlobalOverviewPage } from './pages/GlobalOverviewPage';
@@ -38,14 +39,20 @@ import {
   RUNNING_WORKFLOWS,
   COMPLETED_WORKFLOW
 } from './data/mockData';
+import { api } from './services/api';
+import { convertBackendWorkflowToPlan } from './utils/workflowConverter';
 
 export function App() {
-  const [currentView, setCurrentView] = useState<ViewMode>('overview');
+  const initialView = (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('view') as ViewMode : null) || 'overview';
+  const [currentView, setCurrentView] = useState<ViewMode>(initialView);
   const [activeBusiness, setActiveBusiness] = useState<BusinessProfile | null>(null);
   const [language, setLanguage] = useState<LanguageMode>('en');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // State for data
+  // Authentication & Session
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(api.getStoredUser());
+
+  // Data state
   const [businesses, setBusinesses] = useState<BusinessProfile[]>(BUSINESSES_LIST);
   const [approvals, setApprovals] = useState<ApprovalItem[]>(INITIAL_APPROVALS);
   const [runningWorkflows, setRunningWorkflows] = useState<WorkflowPlan[]>(RUNNING_WORKFLOWS);
@@ -61,156 +68,169 @@ export function App() {
     { id: 'al-1', business: 'Sri Lakshmi Stores', text: 'Supplier catalog synchronization delayed (3 retries capped)' }
   ]);
 
+  const pollIntervalRef = useRef<any>(null);
+
+  const stopPolling = () => {
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => stopPolling();
+  }, []);
+
+  // Fetch real approvals from backend
+  const refreshApprovals = async () => {
+    try {
+      const data = await api.listApprovals();
+      if (data && Array.isArray(data)) {
+        const mapped: ApprovalItem[] = data.map((a) => ({
+          id: a.approval_id,
+          workflow_id: a.workflow_id,
+          business_id: a.business_id || activeBusiness?.id || '00000000-0000-0000-0000-000000000001',
+          business_name: activeBusiness?.name || 'Sri Lakshmi Stores',
+          title: a.title || 'Authorization Required',
+          description: a.description || 'Consequential action requiring deterministic authorization.',
+          action_type: (a.action_type || 'send') as any,
+          action_label: a.action_label || 'Authorize Action',
+          channel: a.channel,
+          content_preview: a.content_details?.exact_hashed_content || (a.preview_data && JSON.stringify(a.preview_data)) || undefined,
+          content_hash: a.content_hash,
+          recipient_hash: a.recipient_hash || a.content_hash,
+          expires_in: a.expires_at ? new Date(a.expires_at).toLocaleTimeString() : '15 mins',
+          status: a.status as any,
+          customer_count: a.content_details?.recipient_count,
+          amount_inr: a.preview_data?.amount_inr
+        }));
+        setApprovals(mapped);
+      }
+    } catch (e) {
+      console.warn('Approvals fetch skipped:', e);
+    }
+  };
+
+  // Initial App Startup & Session Bootstrap
+  useEffect(() => {
+    const bootstrap = async () => {
+      try {
+        let user = api.getStoredUser();
+        if (!user || !api.getToken()) {
+          const authRes = await api.login('owner@srilakshmi.in');
+          user = authRes.user;
+          setCurrentUser(user);
+        } else {
+          setCurrentUser(user);
+        }
+
+        // Fetch real authorized businesses
+        const bizList = await api.listBusinesses();
+        if (bizList && bizList.length > 0) {
+          const mappedBiz: BusinessProfile[] = bizList.map((b: any) => ({
+            id: b.business_id || b.id || '00000000-0000-0000-0000-000000000001',
+            name: b.name,
+            location: b.location || 'Chennai, Tamil Nadu',
+            category: b.category || 'Retail Store',
+            statusText: b.statusText || 'Active Operations',
+            statusType: b.statusType || 'clear',
+            activeIssuesCount: b.activeIssuesCount || 0,
+            monthlyRevenueInr: b.monthlyRevenueInr || 284500,
+            inventoryHealthPct: b.inventoryHealthPct || 94.2
+          }));
+          setBusinesses(mappedBiz);
+
+          const storedBizId = api.getActiveBusinessId();
+          const targetBiz = mappedBiz.find((b: BusinessProfile) => b.id === storedBizId) || mappedBiz[0];
+          setActiveBusiness(targetBiz);
+          api.setActiveBusinessId(targetBiz.id);
+        }
+
+        // Refresh approvals
+        await refreshApprovals();
+
+        // Check latest workflow
+        const latestWf = await api.getLatestWorkflow();
+        if (latestWf) {
+          const plan = convertBackendWorkflowToPlan(latestWf, activeBusiness?.name || 'Sri Lakshmi Stores');
+          setActiveWorkflow(plan);
+          if (latestWf.status === 'COMPLETED') setShowVerifiedResult(true);
+        }
+      } catch (err) {
+        console.warn('Backend bootstrap fallback to mock mode:', err);
+      }
+    };
+
+    bootstrap();
+  }, []);
+
+  const startPolling = (wfId: string, bizName: string) => {
+    stopPolling();
+    let pollCount = 0;
+    pollIntervalRef.current = setInterval(async () => {
+      pollCount++;
+      try {
+        const wf = await api.getWorkflow(wfId);
+        const plan = convertBackendWorkflowToPlan(wf, bizName);
+        setActiveWorkflow(plan);
+
+        if (wf.status === 'COMPLETED') {
+          stopPolling();
+          setShowVerifiedResult(true);
+          refreshApprovals();
+        } else if (wf.status === 'WAITING_APPROVAL') {
+          stopPolling();
+          refreshApprovals();
+        } else if (
+          ['FAILED', 'DENIED', 'EXPIRED', 'CANCELLED', 'NEEDS_CLARIFICATION', 'PARTIAL'].includes(wf.status)
+        ) {
+          stopPolling();
+          refreshApprovals();
+        }
+      } catch {
+        if (pollCount > 20) stopPolling();
+      }
+    }, 1500);
+  };
+
   // Handler: Select a specific business to drill into
   const handleSelectBusiness = (business: BusinessProfile) => {
     setActiveBusiness(business);
+    api.setActiveBusinessId(business.id);
+    refreshApprovals();
     setCurrentView('business_detail');
   };
 
   // Handler: Clear business context back to global
   const handleClearActiveBusiness = () => {
     setActiveBusiness(null);
+    api.setActiveBusinessId(null);
+    refreshApprovals();
     setCurrentView('overview');
   };
 
   // Handler: Goal created (via text or voice)
-  const handleGoalSubmit = (goalText: string, businessId: string) => {
-    const targetBiz = businesses.find((b: BusinessProfile) => b.id === businessId) || businesses[0];
-
-    const newPlan: WorkflowPlan = {
-      id: `wf-${Date.now().toString().slice(-4)}`,
-      business_id: targetBiz.id,
-      business_name: targetBiz.name,
-      goal: goalText,
-      status: 'running',
-      started_at: 'Just now',
-      last_activity: 'Selected agents executing validated plan',
-      affected_items_count: 142,
-      affected_items_label: 'items',
-      tasks: [
-        {
-          id: 't-new-1',
-          task_number: 1,
-          title: 'Understand request & identify customers',
-          description: 'Queried recent buyers matching goal criteria from database repository.',
-          status: 'completed',
-          specialist_label: 'Customer Agent',
-          result_summary: '142 customer accounts identified',
-          verification_status: 'VERIFIED',
-          verification_notes: ['Customer count matched database re-aggregation query'],
-          technical: {
-            agent: 'customer_agent',
-            capability: 'segment_customers',
-            action_class: 'read',
-            tool: 'postgres_repo.customers',
-            data_scope: `tenant:${targetBiz.id}:customers`,
-            verification_method: 'ledger_reaggregation',
-            execution_time_ms: 840,
-            tenant_id: `biz_${targetBiz.id}_01`
-          }
-        },
-        {
-          id: 't-new-2',
-          task_number: 2,
-          title: 'Check inventory stock buffer',
-          description: 'Checked current stock levels against safe sales velocity buffer.',
-          status: 'completed',
-          specialist_label: 'Inventory Agent',
-          result_summary: '84 units available in store warehouse',
-          verification_status: 'VERIFIED',
-          verification_notes: ['Physical inventory counts matched warehouse database read'],
-          technical: {
-            agent: 'inventory_agent',
-            capability: 'get_stock_level',
-            action_class: 'read',
-            tool: 'postgres_repo.inventory',
-            data_scope: `tenant:${targetBiz.id}:stock`,
-            verification_method: 'ledger_reaggregation',
-            execution_time_ms: 920,
-            tenant_id: `biz_${targetBiz.id}_01`
-          }
-        },
-        {
-          id: 't-new-3',
-          task_number: 3,
-          title: 'Review pricing and margin guardrails',
-          description: 'Verified that proposed offer respects the 15% discount limit policy.',
-          status: 'completed',
-          specialist_label: 'Finance Agent',
-          result_summary: 'Gross margin maintained at 34.2%',
-          verification_status: 'VERIFIED',
-          technical: {
-            agent: 'finance_agent',
-            capability: 'check_discount_guardrail',
-            action_class: 'read',
-            tool: 'policy_bound_checker',
-            data_scope: `tenant:${targetBiz.id}:finance`,
-            verification_method: 'deterministic_formula',
-            execution_time_ms: 310,
-            tenant_id: `biz_${targetBiz.id}_01`
-          }
-        },
-        {
-          id: 't-new-4',
-          task_number: 4,
-          title: 'Create offer and promotional template',
-          description: 'Composed offer copy for WhatsApp broadcast.',
-          status: 'completed',
-          specialist_label: 'Marketing Agent',
-          result_summary: 'Offer created: ₹250 flat off on bulk bundle',
-          verification_status: 'VERIFIED',
-        },
-        {
-          id: 't-new-5',
-          task_number: 5,
-          title: 'Request owner approval',
-          description: 'Consequential action (SEND broadcast to 142 clients) halted at deterministic gate.',
-          status: 'awaiting_approval',
-          requires_approval: true,
-          specialist_label: 'BizCrew Approval Gate',
-          result_summary: 'Waiting for your authorization',
-          technical: {
-            agent: 'approval_gate',
-            capability: 'verify_authorization_token',
-            action_class: 'send',
-            tool: 'hmac_sha256_verifier',
-            data_scope: `tenant:${targetBiz.id}:approvals`,
-            verification_method: 'single_use_nonce_validation',
-            execution_time_ms: 120,
-            tenant_id: `biz_${targetBiz.id}_01`
-          }
-        },
-        {
-          id: 't-new-6',
-          task_number: 6,
-          title: 'Publish and verify delivery',
-          description: 'Transmit messages via WhatsApp connector and verify with delivery ledger.',
-          status: 'pending',
-          specialist_label: 'Communication Agent',
-        }
-      ]
-    };
-
-    setActiveWorkflow(newPlan);
+  const handleGoalSubmit = async (goalText: string, businessId?: string) => {
+    const targetBiz = businesses.find((b: BusinessProfile) => b.id === businessId) || activeBusiness || businesses[0];
     setShowVerifiedResult(false);
     setCurrentView('workflows');
 
-    // Synchronize with backend dynamic workflow engine
-    fetch('/workflows', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        goal: goalText,
-        business_id: '00000000-0000-0000-0000-000000000001'
-      })
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && data.workflow_id) {
-          localStorage.setItem('bizcrew_latest_workflow', JSON.stringify(data));
-        }
-      })
-      .catch(() => {});
+    try {
+      const data = await api.submitGoal(goalText, targetBiz.id);
+      const plan = convertBackendWorkflowToPlan(data, targetBiz.name);
+      setActiveWorkflow(plan);
+
+      if (data.status === 'COMPLETED') {
+        setShowVerifiedResult(true);
+        refreshApprovals();
+      } else if (data.status === 'WAITING_APPROVAL') {
+        refreshApprovals();
+      } else if (data.status === 'RUNNING' || data.status === 'PLANNING') {
+        startPolling(data.workflow_id, targetBiz.name);
+      }
+    } catch (err: any) {
+      console.error('Goal submission error:', err);
+    }
   };
 
   // Open Approval Modal
@@ -220,45 +240,63 @@ export function App() {
   };
 
   // Handle Approval from Modal
-  const handleApproveAction = (approvalId: string) => {
-    setApprovals(approvals.filter((a: ApprovalItem) => a.id !== approvalId));
-
-    // Update active workflow
-    const updatedTasks = activeWorkflow.tasks.map((t: TaskItem) => {
-      if (t.status === 'awaiting_approval') {
-        return {
-          ...t,
-          status: 'completed' as const,
-          result_summary: 'Approved by Hari (Owner) with single-use nonce'
-        };
+  const handleApproveAction = async (approvalId: string) => {
+    try {
+      await api.approveAction(approvalId);
+      setApprovals((prev) => prev.filter((a) => a.id !== approvalId));
+      if (activeWorkflow && activeWorkflow.id) {
+        startPolling(activeWorkflow.id, activeBusiness?.name || 'Sri Lakshmi Stores');
       }
-      if (t.task_number === 6) {
-        return {
-          ...t,
-          status: 'completed' as const,
-          result_summary: '142 messages dispatched to WhatsApp connector · Reconciled in ledger',
-          verification_status: 'VERIFIED' as const,
-          verification_notes: ['Outbound delivery receipt matched cryptographic nonce hash']
-        };
-      }
-      return t;
-    });
-
-    const completedWf: WorkflowPlan = {
-      ...activeWorkflow,
-      status: 'completed',
-      last_activity: 'Completed & Independently Verified',
-      result_summary: '142 recipients reached · Verified against WhatsApp delivery receipts',
-      tasks: updatedTasks
-    };
-
-    setActiveWorkflow(completedWf);
-    setShowVerifiedResult(true);
-    setCurrentView('workflows');
+    } catch (err) {
+      console.error('Approve failed:', err);
+    }
   };
 
-  const handleRejectAction = (approvalId: string) => {
-    setApprovals(approvals.filter((a: ApprovalItem) => a.id !== approvalId));
+  const handleRejectAction = async (approvalId: string) => {
+    try {
+      await api.denyAction(approvalId, 'Declined by business owner');
+      setApprovals((prev) => prev.filter((a) => a.id !== approvalId));
+      setActiveWorkflow((prev) => ({
+        ...prev,
+        status: 'denied',
+        raw_status: 'DENIED',
+        last_activity: 'Operation Declined'
+      }));
+    } catch (err) {
+      console.error('Deny failed:', err);
+    }
+  };
+
+  const handleClarificationSubmit = (clarificationText: string) => {
+    const enrichedGoal = `${activeWorkflow.goal}. (Clarification: ${clarificationText})`;
+    handleGoalSubmit(enrichedGoal, activeBusiness?.id);
+  };
+
+  const handleLogin = async (email: string) => {
+    const res = await api.login(email);
+    setCurrentUser(res.user);
+    if (res.businesses && res.businesses.length > 0) {
+      const mappedBiz: BusinessProfile[] = res.businesses.map((b: any) => ({
+        id: b.business_id,
+        name: b.name,
+        location: b.location || 'Chennai, Tamil Nadu',
+        category: b.category || 'Retail Store',
+        statusText: b.statusText || 'Active Operations',
+        statusType: b.statusType || 'clear',
+        activeIssuesCount: b.activeIssuesCount || 0,
+        monthlyRevenueInr: b.monthlyRevenueInr || 284500,
+        inventoryHealthPct: b.inventoryHealthPct || 94.2
+      }));
+      setBusinesses(mappedBiz);
+      setActiveBusiness(mappedBiz[0]);
+      api.setActiveBusinessId(mappedBiz[0].id);
+      refreshApprovals();
+    }
+  };
+
+  const handleLogout = () => {
+    api.logout();
+    setCurrentUser(null);
   };
 
   const pendingApprovalsCount = approvals.filter((a: ApprovalItem) => a.status === 'pending').length;
@@ -297,6 +335,9 @@ export function App() {
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
           isSidebarOpen={isSidebarOpen}
           onNavigateToSettings={() => setCurrentView('settings')}
+          currentUser={currentUser}
+          onLogin={handleLogin}
+          onLogout={handleLogout}
         />
 
         {/* 3. Main Dynamic Content Area */}
@@ -393,7 +434,7 @@ export function App() {
                 if (sampleApp) handleOpenApprovalModal(sampleApp);
               }}
               onSelectWorkDetail={(goal) => {
-                handleGoalSubmit(goal, 'biz-lakshmi');
+                handleGoalSubmit(goal, activeBusiness?.id || '00000000-0000-0000-0000-000000000001');
               }}
             />
           )}
@@ -412,25 +453,25 @@ export function App() {
                 onBack={() => setCurrentView('overview')}
                 onOpenApprovalModal={() => {
                   const sampleApp: ApprovalItem = approvals[0] || {
-                    id: 'app-auto',
+                    id: activeWorkflow.approval_id || 'app-auto',
                     workflow_id: activeWorkflow.id,
                     business_id: activeWorkflow.business_id,
                     business_name: activeWorkflow.business_name,
-                    title: 'Supplier order authorization',
-                    description: 'Authorization required before placing purchase order for 50 bags Ponni Rice.',
-                    action_type: 'money',
-                    action_label: 'Place supplier order',
-                    supplier_name: 'Thanjavur Mills Co.',
-                    amount_inr: 18500,
-                    products_count: 1,
-                    content_preview: 'Purchase Order PO-7821 for 50 bags Ponni Boiled Rice 25kg. Net 30 terms.',
-                    recipient_hash: 'thanjavur_mills_nonce_hash',
-                    expires_in: 'Today, 6:00 PM',
+                    title: 'Consequential Action Authorization',
+                    description: 'Authorization required before proceeding with consequential action.',
+                    action_type: 'send',
+                    action_label: 'Authorize Consequential Action',
+                    content_preview: 'Consequential action payload held at approval gate.',
+                    recipient_hash: 'sha256_mock_nonce_binding',
+                    expires_in: '15 mins',
                     status: 'pending'
                   };
                   handleOpenApprovalModal(sampleApp);
                 }}
                 onViewVerifiedResult={() => setShowVerifiedResult(true)}
+                onSubmitClarification={handleClarificationSubmit}
+                onRetry={() => handleGoalSubmit(activeWorkflow.goal, activeWorkflow.business_id)}
+                onStartNewGoal={() => setCurrentView('overview')}
               />
             )
           )}

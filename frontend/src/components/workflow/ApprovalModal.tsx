@@ -125,14 +125,39 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
           </div>
 
           {/* Content Preview */}
-          {approval.content_preview && (
+          {(approval.content_preview || approval.content_details?.exact_hashed_content) && (
             <div>
-              <div className="text-[11px] font-semibold text-ink-slate uppercase tracking-wider mb-1.5">
-                Exact Order / Message Content
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-semibold text-ink-slate uppercase tracking-wider">
+                  Exact Order / Message Content
+                </span>
+                {approval.channel && (
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-bg-ivory border border-border-warm text-brand-navy">
+                    Channel: {approval.channel}
+                  </span>
+                )}
               </div>
-              <div className="p-3.5 rounded-lg bg-bg-ivory border border-border-warm font-sans text-xs text-ink-charcoal leading-relaxed whitespace-pre-line">
-                {approval.content_preview}
+              <div 
+                data-testid="approval-content-preview"
+                className="p-3.5 rounded-lg bg-bg-ivory border border-border-warm font-sans text-xs text-ink-charcoal leading-relaxed whitespace-pre-line"
+              >
+                {approval.content_preview || approval.content_details?.exact_hashed_content}
               </div>
+            </div>
+          )}
+
+          {/* Cryptographic Content Hash Display */}
+          {(approval.content_hash || approval.recipient_hash) && (
+            <div className="p-3 rounded-lg bg-bg-ivory border border-border-warm text-xs flex flex-col gap-1">
+              <span className="text-[11px] font-semibold text-ink-slate uppercase tracking-wider">
+                Cryptographic Content Hash
+              </span>
+              <code 
+                data-testid="approval-content-hash"
+                className="font-mono text-[11px] text-action-teal break-all bg-white px-2 py-1 rounded border border-border-warm/60"
+              >
+                {approval.content_hash || approval.recipient_hash}
+              </code>
             </div>
           )}
 
@@ -152,6 +177,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
             size="md"
             onClick={handleReject}
             disabled={isSubmitting}
+            data-testid="approval-deny-button"
           >
             Decline
           </Button>
@@ -173,6 +199,7 @@ export const ApprovalModal: React.FC<ApprovalModalProps> = ({
               isLoading={isSubmitting}
               icon={<ArrowRight className="w-4 h-4" />}
               iconPosition="right"
+              data-testid="approval-confirm-button"
             >
               Approve
             </Button>

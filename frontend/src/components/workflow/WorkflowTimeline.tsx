@@ -11,16 +11,22 @@ import {
   Sparkles, 
   Lock,
   Layers,
-  ArrowLeft
+  ArrowLeft,
+  HelpCircle,
+  RotateCcw
 } from 'lucide-react';
 import { WorkflowPlan, TaskItem } from '../../types';
 import { Button } from '../common/Button';
+import { getWorkflowStateMeta } from '../../utils/stateMapping';
 
 interface WorkflowTimelineProps {
   plan: WorkflowPlan;
   onOpenApprovalModal?: (task: TaskItem) => void;
   onViewVerifiedResult?: () => void;
   onBack?: () => void;
+  onSubmitClarification?: (clarificationText: string) => void;
+  onRetry?: () => void;
+  onStartNewGoal?: () => void;
 }
 
 export const WorkflowTimeline: React.FC<WorkflowTimelineProps> = ({
@@ -28,9 +34,14 @@ export const WorkflowTimeline: React.FC<WorkflowTimelineProps> = ({
   onOpenApprovalModal,
   onViewVerifiedResult,
   onBack,
+  onSubmitClarification,
+  onRetry,
+  onStartNewGoal,
 }) => {
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(plan.tasks[1]?.id || plan.tasks[0]?.id || null);
   const [showTechnicalDetails, setShowTechnicalDetails] = useState<Record<string, boolean>>({});
+  const [clarificationText, setClarificationText] = useState('');
+  const [isSubmittingClarification, setIsSubmittingClarification] = useState(false);
 
   const toggleExpand = (id: string) => {
     setExpandedTaskId(expandedTaskId === id ? null : id);
@@ -43,8 +54,10 @@ export const WorkflowTimeline: React.FC<WorkflowTimelineProps> = ({
 
   const completedCount = plan.tasks.filter(t => t.status === 'completed').length;
   const totalCount = plan.tasks.length;
-  const isCompleted = plan.status === 'completed';
-  const hasPendingApproval = plan.tasks.some(t => t.status === 'awaiting_approval');
+  const stateMeta = getWorkflowStateMeta(plan.raw_status || plan.status);
+  const isCompleted = stateMeta.status === 'COMPLETED';
+  const hasPendingApproval = stateMeta.status === 'WAITING_APPROVAL' || plan.tasks.some(t => t.status === 'awaiting_approval');
+  const isNeedsClarification = stateMeta.status === 'NEEDS_CLARIFICATION' || !!plan.clarification_question;
 
   // Friendly tool name translator (Section 18)
   const getFriendlyToolName = (tool?: string) => {
@@ -57,8 +70,17 @@ export const WorkflowTimeline: React.FC<WorkflowTimelineProps> = ({
     return 'Authorized Business Tool';
   };
 
+  const handleClarificationSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clarificationText.trim() || !onSubmitClarification) return;
+    setIsSubmittingClarification(true);
+    onSubmitClarification(clarificationText.trim());
+    setClarificationText('');
+    setIsSubmittingClarification(false);
+  };
+
   return (
-    <div className="space-y-8 max-w-4xl mx-auto pb-16">
+    <div className="space-y-8 max-w-4xl mx-auto pb-16" data-testid="workflow-timeline">
       {/* Top Breadcrumb / Back button */}
       {onBack && (
         <button
@@ -90,30 +112,35 @@ export const WorkflowTimeline: React.FC<WorkflowTimelineProps> = ({
 
             <div className="text-xs text-ink-slate mt-2 flex items-center gap-2">
               <span className={`inline-block w-2 h-2 rounded-full ${
-                isCompleted 
+                stateMeta.badgeVariant === 'green'
                   ? 'bg-status-green' 
-                  : hasPendingApproval 
+                  : stateMeta.badgeVariant === 'amber'
                   ? 'bg-status-amber animate-pulse' 
+                  : stateMeta.badgeVariant === 'red'
+                  ? 'bg-red-600'
+                  : stateMeta.badgeVariant === 'purple'
+                  ? 'bg-purple-600 animate-pulse'
                   : 'bg-action-teal animate-pulse'
               }`} />
-              <span className="font-medium text-brand-navy">
-                {isCompleted ? 'Completed' : hasPendingApproval ? 'Waiting for your approval' : 'Running'}
+              <span className="font-semibold text-brand-navy" data-testid="workflow-status-label">
+                {stateMeta.plainLabel}
               </span>
               <span>·</span>
               <span>{completedCount} of {totalCount} steps completed</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start">
+          <div className="flex items-center gap-2 self-start flex-wrap">
             {hasPendingApproval && onOpenApprovalModal && (
               <Button
                 variant="teal"
                 size="sm"
                 onClick={() => {
-                  const task = plan.tasks.find((t) => t.status === 'awaiting_approval');
+                  const task = plan.tasks.find((t) => t.status === 'awaiting_approval') || plan.tasks[0];
                   if (task) onOpenApprovalModal(task);
                 }}
                 icon={<AlertTriangle className="w-3.5 h-3.5" />}
+                data-testid="review-approval-button"
               >
                 Review Approval
               </Button>
@@ -125,17 +152,83 @@ export const WorkflowTimeline: React.FC<WorkflowTimelineProps> = ({
                 size="sm"
                 onClick={onViewVerifiedResult}
                 icon={<ShieldCheck className="w-3.5 h-3.5" />}
+                data-testid="view-verified-result-button"
               >
                 Verified Result
+              </Button>
+            )}
+
+            {stateMeta.availableActions.includes('retry') && onRetry && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={onRetry}
+                icon={<RotateCcw className="w-3.5 h-3.5" />}
+                data-testid="retry-workflow-button"
+              >
+                Retry
+              </Button>
+            )}
+
+            {stateMeta.availableActions.includes('try_new_goal') && onStartNewGoal && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={onStartNewGoal}
+                data-testid="start-new-goal-button"
+              >
+                Start New Goal
               </Button>
             )}
           </div>
         </div>
 
-        {plan.result_summary && (
+        {/* Clarification prompt panel (Section 5.3) */}
+        {isNeedsClarification && (
+          <div 
+            className="p-4 rounded-card bg-purple-50/70 border border-purple-200 text-xs space-y-3"
+            data-testid="clarification-panel"
+          >
+            <div className="flex items-start gap-2.5">
+              <HelpCircle className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+              <div>
+                <span className="font-semibold text-purple-900 block text-sm">
+                  More Information Needed
+                </span>
+                <p className="text-purple-800 mt-1 leading-relaxed">
+                  {plan.clarification_question || 'Please specify the exact parameters or audience for this business goal.'}
+                </p>
+              </div>
+            </div>
+
+            {onSubmitClarification && (
+              <form onSubmit={handleClarificationSubmit} className="flex items-center gap-2 pt-1">
+                <input
+                  type="text"
+                  placeholder="Type clarification here (e.g., '15% discount limit for loyal customers')..."
+                  value={clarificationText}
+                  onChange={(e) => setClarificationText(e.target.value)}
+                  className="flex-1 px-3 py-1.5 rounded-lg border border-purple-300 text-xs bg-white focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  data-testid="clarification-input"
+                />
+                <Button
+                  variant="teal"
+                  size="sm"
+                  type="submit"
+                  isLoading={isSubmittingClarification}
+                  data-testid="submit-clarification-button"
+                >
+                  Send Clarification
+                </Button>
+              </form>
+            )}
+          </div>
+        )}
+
+        {plan.result_summary && !isNeedsClarification && (
           <div className="p-3.5 rounded-btn bg-bg-sage border border-action-teal/20 text-xs font-medium text-brand-navy flex items-center justify-between">
-            <span>Result: {plan.result_summary}</span>
-            <CheckCircle2 className="w-4 h-4 text-action-teal shrink-0" />
+            <span>{plan.result_summary}</span>
+            {isCompleted && <CheckCircle2 className="w-4 h-4 text-action-teal shrink-0" />}
           </div>
         )}
       </div>

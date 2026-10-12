@@ -136,7 +136,7 @@ export const WorkflowsListPage: React.FC<WorkflowsListPageProps> = ({
                     </span>
                   </td>
                   <td className="py-3 px-4">
-                    <StatusBadge status={wf.status} size="sm" />
+                    <StatusBadge status={wf.status as any} size="sm" />
                   </td>
                   <td className="py-3 px-4 text-ink-slate">{wf.started_at}</td>
                   <td className="py-3 px-4 text-ink-slate">{wf.last_activity}</td>

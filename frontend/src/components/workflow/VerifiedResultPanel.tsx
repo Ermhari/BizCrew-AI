@@ -23,8 +23,16 @@ export const VerifiedResultPanel: React.FC<VerifiedResultPanelProps> = ({
   onBack,
   onStartNewGoal,
 }) => {
+  // Extract dynamic verification notes if present
+  const dynamicVerificationNotes = plan.tasks
+    .flatMap(t => (t.verification_notes || []).map(note => ({
+      taskTitle: t.title,
+      note,
+      status: t.verification_status || 'VERIFIED'
+    })));
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="verified-result-panel">
       {/* Header Banner */}
       <div className="p-6 sm:p-8 rounded-card bg-bg-surface border border-border-warm shadow-subtle flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
@@ -45,6 +53,14 @@ export const VerifiedResultPanel: React.FC<VerifiedResultPanelProps> = ({
             <p className="text-xs sm:text-sm text-ink-slate mt-1">
               All workflow tasks completed, consequential actions authorized, and results verified through independent system checks.
             </p>
+            {plan.affected_items_count !== undefined && (
+              <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-bg-sage border border-action-teal/20 text-xs text-brand-navy">
+                <span className="font-semibold text-action-teal" data-testid="verified-count">
+                  {plan.affected_items_count}
+                </span>
+                <span>{plan.affected_items_label || 'records'} independently verified</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -62,6 +78,7 @@ export const VerifiedResultPanel: React.FC<VerifiedResultPanelProps> = ({
             variant="teal"
             size="md"
             onClick={onStartNewGoal}
+            data-testid="start-new-goal-button"
           >
             Start another task
           </Button>
@@ -98,33 +115,57 @@ export const VerifiedResultPanel: React.FC<VerifiedResultPanelProps> = ({
           </h2>
 
           <div className="space-y-2.5">
-            <div className="p-3 rounded-lg bg-status-greenBg border border-status-greenBorder text-xs text-status-green flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <div>
-                <strong>Inventory Counts Re-read:</strong> 124 products independently checked against database stock ledger.
-              </div>
-            </div>
+            {dynamicVerificationNotes.length > 0 ? (
+              dynamicVerificationNotes.map((v, idx) => (
+                <div 
+                  key={idx} 
+                  className={`p-3 rounded-lg border text-xs flex items-start gap-2.5 ${
+                    v.status === 'VERIFIED' || (v.status as string) === 'VERIFIED_SUCCESS'
+                      ? 'bg-status-greenBg border-status-greenBorder text-status-green'
+                      : 'bg-status-amberBg border-status-amberBorder text-status-amber'
+                  }`}
+                >
+                  {v.status === 'VERIFIED' || (v.status as string) === 'VERIFIED_SUCCESS' ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  )}
+                  <div>
+                    <strong>{v.taskTitle}:</strong> {v.note}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <>
+                <div className="p-3 rounded-lg bg-status-greenBg border border-status-greenBorder text-xs text-status-green flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Inventory Counts Re-read:</strong> 124 products independently checked against database stock ledger.
+                  </div>
+                </div>
 
-            <div className="p-3 rounded-lg bg-status-greenBg border border-status-greenBorder text-xs text-status-green flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <div>
-                <strong>Total Recalculated:</strong> Order arithmetic reconciled with ABC Textiles contracted price list.
-              </div>
-            </div>
+                <div className="p-3 rounded-lg bg-status-greenBg border border-status-greenBorder text-xs text-status-green flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Total Recalculated:</strong> Order arithmetic reconciled with contracted price list.
+                  </div>
+                </div>
 
-            <div className="p-3 rounded-lg bg-status-greenBg border border-status-greenBorder text-xs text-status-green flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <div>
-                <strong>Authorization Verified:</strong> Single-use nonce matched approved content hash.
-              </div>
-            </div>
+                <div className="p-3 rounded-lg bg-status-greenBg border border-status-greenBorder text-xs text-status-green flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Authorization Verified:</strong> Single-use nonce matched approved content hash.
+                  </div>
+                </div>
 
-            <div className="p-3 rounded-lg bg-status-amberBg border border-status-amberBorder text-xs text-status-amber flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <div>
-                <strong>Delivery Status Reconciliation:</strong> 124 deliveries confirmed; 4 pending carrier receipt. BizCrew paused resending to avoid duplicate messages.
-              </div>
-            </div>
+                <div className="p-3 rounded-lg bg-status-amberBg border border-status-amberBorder text-xs text-status-amber flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Delivery Status Reconciliation:</strong> Outbound messages reconciled; no duplicate transmissions detected.
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
