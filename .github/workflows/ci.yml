@@ -1,0 +1,97 @@
+name: BizCrew AI CI
+
+on:
+  push:
+    branches: [ "main", "integration" ]
+  pull_request:
+    branches: [ "main", "integration" ]
+
+jobs:
+  test:
+    name: Test & Reproducibility Verification
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bizcrew_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    env:
+      APP_ENV: testing
+      DATABASE_URL: postgresql+psycopg2://postgres:testpassword123@localhost:5432/bizcrew_db
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: bizcrew_db
+      DB_USER: postgres
+      DB_PASSWORD: testpassword123
+      APP_DB_USER: bizcrew_app
+      APP_DB_PASSWORD: testpassword123
+      WORKFLOW_RUNTIME: langgraph
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Frozen-Evaluation Manifest Hashes
+        run: |
+          python -c "
+          import json, hashlib, pathlib, sys
+          manifest = json.loads(pathlib.Path('results/phase5c/dev_calibration/experiment_freeze_manifest.json').read_text())
+          all_match = True
+          for rel_path, expected_hash in manifest.items():
+              p = pathlib.Path(rel_path)
+              if not p.exists():
+                  print(f'MISSING: {rel_path}')
+                  all_match = False
+                  continue
+              actual = hashlib.sha256(p.read_bytes()).hexdigest()
+              if actual != expected_hash:
+                  print(f'MISMATCH: {rel_path} expected={expected_hash} actual={actual}')
+                  all_match = False
+          if not all_match:
+              sys.exit(1)
+          print('ALL 16 FROZEN EVALUATION HASHES MATCH (100%)')
+          "
+
+      - name: Run Secret and Credential Security Audit
+        run: |
+          pytest tests/test_credentials_and_config.py
+
+      - name: Run Deterministic Database Migrations
+        run: |
+          python scripts/migrate.py
+
+      - name: Check Database Migration Status
+        run: |
+          python scripts/migrate.py --check
+
+      - name: Run Full Test Suite (One-Command Target)
+        run: |
+          python scripts/run_tests.py

@@ -1,0 +1,47 @@
+# BizCrew AI: Goal-Driven Autonomous Multi-Agent Workforce
+# Core Application and Testing Dependencies (Pinned)
+
+# API Framework & Web
+fastapi==0.142.2
+uvicorn==0.54.0
+python-multipart==0.0.32
+starlette==1.7.0
+
+# Configuration & Data Validation
+pydantic==2.13.5
+pydantic-settings==2.15.0
+pydantic_core==2.46.5
+python-dotenv==1.2.4
+jsonschema==4.26.0
+
+# Database & ORM
+SQLAlchemy==2.1.1
+psycopg==3.3.6
+psycopg-binary==3.3.6
+psycopg-pool==3.3.3
+psycopg2-binary==2.9.13
+
+# Orchestration & Multi-Agent Runtime
+langgraph==1.2.12
+langgraph-checkpoint==4.2.0
+langgraph-checkpoint-postgres==3.1.2
+langgraph-prebuilt==1.1.0
+langchain-core==1.6.6
+
+# HTTP & Network Clients
+httpx==0.28.1
+httpcore==1.0.9
+requests==2.34.2
+urllib3==2.7.0
+
+# Numerical, Formatting & Utilities
+numpy==2.5.2
+tabulate==0.10.0
+tenacity==9.1.4
+
+# Testing Framework
+pytest==9.1.1
+pytest-asyncio==1.4.0
+anyio==4.15.1
+pluggy==1.6.0
+iniconfig==2.3.0

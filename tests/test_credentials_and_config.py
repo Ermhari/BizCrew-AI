@@ -5,8 +5,9 @@ from backend.app.core.config import Settings
 from backend.app.core.logging import mask_pii
 
 
-def test_no_hardcoded_passwords_in_config_defaults():
+def test_no_hardcoded_passwords_in_config_defaults(monkeypatch):
     """Proves that default Settings instantiated without env has no embedded passwords."""
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     s = Settings(_env_file=None)
     assert "admin123" not in s.DATABASE_URL
     assert "password" not in s.DATABASE_URL.lower() or "<" in s.DATABASE_URL

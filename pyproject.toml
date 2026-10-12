@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bizcrew-ai"
+version = "0.5.0"
+description = "BizCrew AI: A Goal-Driven Autonomous Multi-Agent Workforce for Small Business Operations"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "BizCrew AI Team" }
+]
+dependencies = [
+    "fastapi==0.142.2",
+    "uvicorn==0.54.0",
+    "pydantic==2.13.5",
+    "pydantic-settings==2.15.0",
+    "sqlalchemy==2.1.1",
+    "psycopg[binary,pool]==3.3.6",
+    "psycopg2-binary==2.9.13",
+    "langgraph==1.2.12",
+    "langgraph-checkpoint==4.2.0",
+    "langgraph-checkpoint-postgres==3.1.2",
+    "langchain-core==1.6.6",
+    "httpx==0.28.1",
+    "python-dotenv==1.2.4",
+    "python-multipart==0.0.32",
+    "jsonschema==4.26.0",
+    "tabulate==0.10.0",
+    "numpy==2.5.2",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backend*", "tests*"]
