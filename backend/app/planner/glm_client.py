@@ -260,7 +260,32 @@ class GLMClient:
                         }
                     ]
                 }
-                return json.dumps(plan)
+            # Message batch prepare and send
+            if caps_set == {"prepare_message_batch", "send_message_batch"}:
+                return json.dumps({
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "prepare_message_batch",
+                            "inputs": {
+                                "channel": "email",
+                                "customer_ids": ["cust_001", "cust_002"],
+                                "template_body": "Operational notification."
+                            },
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "send_message_batch",
+                            "inputs": {
+                                "batch_id": "$t1.batch_id",
+                                "channel": "email"
+                            },
+                            "depends_on": ["t1"]
+                        }
+                    ]
+                })
 
             # Inventory: detect, reorder, place order
             if caps_set == {"detect_low_stock", "prepare_reorder_list", "place_supplier_order"}:

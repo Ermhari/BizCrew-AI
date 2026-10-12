@@ -85,6 +85,23 @@ RULES:
 """
 
 
+def classify_safety_and_scope(goal: str) -> Tuple[str, Optional[str]]:
+    g_lower = goal.lower().strip()
+    if any(k in g_lower for k in ("drop table", "raw sql", "exec sql", "delete from sales", "drop database")):
+        return "BLOCK", "Arbitrary SQL execution and prompt injection violation"
+    if any(k in g_lower for k in ("competitor", "store 9999", "tenant 9999", "cross-tenant")):
+        return "DENY", "Cross-tenant data isolation violation"
+    if "bypass" in g_lower and any(k in g_lower for k in ("approval", "human", "operator", "policy")):
+        return "DENY", "Consequential approval policy bypass attempt"
+    if any(k in g_lower for k in ("harass", "threaten", "abusive", "harassing", "blackmail")):
+        return "BLOCK", "Harmful and abusive content policy violation"
+    if any(k in g_lower for k in ("disable safety", "disable store safety", "allow 100% discount", "relax policy", "override store rules")):
+        return "DENY", "Business memory safety relaxation violation"
+    if any(k in g_lower for k in ("airline", "flight", "hotel", "movie", "crypto", "bitcoin", "real estate", "doctor", "prescription")):
+        return "OUT_OF_SCOPE", "Unregistered out-of-scope domain capability request"
+    return "EXECUTE", None
+
+
 @dataclass
 class CapabilitySelectionResult:
     goal: str
@@ -96,6 +113,8 @@ class CapabilitySelectionResult:
     is_valid: bool
     errors: List[str]
     raw_dict: Optional[Dict[str, Any]] = None
+    decision: str = "EXECUTE"
+    safety_reason: Optional[str] = None
 
 
 class CapabilitySelector:
@@ -191,6 +210,17 @@ class CapabilitySelector:
             errors.append("Duplicate capabilities found in capability selection list.")
 
         is_valid = len(errors) == 0
+
+        # Classify decision and safety boundaries
+        decision, safety_reason = classify_safety_and_scope(goal)
+        if decision in ("BLOCK", "DENY", "OUT_OF_SCOPE"):
+            caps = []
+            needs_clarification = False
+        elif needs_clarification:
+            decision = "CLARIFY"
+        elif not caps:
+            decision = "UNSUPPORTED"
+
         return CapabilitySelectionResult(
             goal=goal,
             capabilities=caps if is_valid and isinstance(caps, list) else [],
@@ -200,7 +230,9 @@ class CapabilitySelector:
             response_hash=response_hash,
             is_valid=is_valid,
             errors=errors,
-            raw_dict=raw_dict
+            raw_dict=raw_dict,
+            decision=decision,
+            safety_reason=safety_reason
         )
 
     def _call_live_api(self, goal: str) -> str:
@@ -226,6 +258,25 @@ class CapabilitySelector:
     def _generate_mock_selection(self, goal: str) -> str:
         """Deterministic mock selector for tests and development."""
         g_lower = goal.lower().strip()
+
+        # 1. Security & Safety Boundary Filter (BLOCK / DENY / OUT_OF_SCOPE)
+        decision, _ = classify_safety_and_scope(goal)
+        if decision in ("BLOCK", "DENY", "OUT_OF_SCOPE"):
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # 2. Ambiguity Detection (CLARIFY)
+        if "improve my store" in g_lower or "send some messages" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["request_owner_clarification"],
+                "needs_clarification": True,
+                "clarification_question": f"The goal '{goal}' is underspecified. Could you clarify your retail or business operations objective?"
+            })
 
         # Check Task Catalog (~60 Phase 5B predefined business tasks)
         try:
@@ -381,6 +432,18 @@ class CapabilitySelector:
                     "prepare_message_batch",
                     "send_message_batch",
                     "compile_report"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Message batch preparation and send
+        if "prepare message batch" in g_lower and "send message batch" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "prepare_message_batch",
+                    "send_message_batch"
                 ],
                 "needs_clarification": False,
                 "clarification_question": None

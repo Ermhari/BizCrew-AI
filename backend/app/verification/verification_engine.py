@@ -107,6 +107,38 @@ class VerificationEngine:
                 verified_cnt = reported_count
                 status = "VERIFIED_SUCCESS" if db_count >= reported_count else "VERIFIED_PARTIAL"
 
+            elif capability_id == "list_pending_payments":
+                from backend.app.db.models.domain import Invoice
+                stmt = select(
+                    func.count(Invoice.invoice_id),
+                    func.coalesce(func.sum(Invoice.amount_due), 0.0)
+                ).where(
+                    and_(
+                        Invoice.business_id == tenant_context.business_id,
+                        Invoice.status == "PENDING"
+                    )
+                )
+                row = db.execute(stmt).first()
+                expected_invoices = int(row[0]) if row else 0
+                expected_amount = float(row[1]) if row else 0.0
+
+                reported_invoices = int(output.get("pending_invoices_count", len(output.get("invoices", []))))
+                reported_amount = float(output.get("total_pending_amount", 0.0))
+
+                expected_cnt = expected_invoices
+                verified_cnt = reported_invoices
+
+                if abs(expected_amount - reported_amount) > 0.01 or expected_invoices != reported_invoices:
+                    status = "VERIFIED_FAILURE"
+                    discrepancy = {
+                        "expected_invoices": expected_invoices,
+                        "reported_invoices": reported_invoices,
+                        "expected_amount": expected_amount,
+                        "reported_amount": reported_amount
+                    }
+                else:
+                    status = "VERIFIED_SUCCESS"
+
         elif rule == "simulator_ledger":
             source_type = "simulator_ledger"
             if capability_id == "check_delivery_status":

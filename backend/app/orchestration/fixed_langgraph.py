@@ -222,9 +222,11 @@ def node_select_ready_task(state: FixedWorkflowState, config: RunnableConfig) ->
 
         # If any task is FAILED
         if any(t.status == "FAILED" for t in tasks):
+            has_completed = any(t.status == "COMPLETED" for t in tasks)
+            final_status = "PARTIAL" if has_completed else "FAILED"
             return {
                 "routing_action": "TERMINAL",
-                "status": "FAILED"
+                "status": final_status
             }
 
         return {
@@ -257,8 +259,13 @@ def node_check_approval(state: FixedWorkflowState, config: RunnableConfig) -> Di
         if not needs_approval:
             return {"routing_action": "EXECUTE_TASK"}
 
+        # If task has already been verified and received approved_ref during this workflow run,
+        # proceed directly to execution to prevent nonce replay rejections during transient retries.
+        if task.approved_ref:
+            return {"routing_action": "EXECUTE_TASK"}
+
         approved_tokens = state.get("approved_tokens", {})
-        token = approved_tokens.get(task_id) or task.approved_ref
+        token = approved_tokens.get(task_id)
 
         if token:
             return {"routing_action": "VERIFY_APPROVAL"}
@@ -718,14 +725,18 @@ def node_recover_or_stop(state: FixedWorkflowState, config: RunnableConfig) -> D
                 "routing_action": "REPLAN"
             }
 
-        # 4. Exhausted Recovery: Safe Terminal Failure
+        # 4. Exhausted Recovery: Safe Terminal Failure / Truthful Partial
+        tasks = wf_repo.get_tasks(wf_id)
+        has_completed = any(t.status == "COMPLETED" for t in tasks)
+        final_wf_status = "PARTIAL" if has_completed else "FAILED"
+
         if task:
             wf_repo.update_task_status(wf_id, task_id, "FAILED", error_message=err_msg)
-        wf_repo.update_workflow_status(wf_id, "FAILED")
+        wf_repo.update_workflow_status(wf_id, final_wf_status)
 
         return {
             "routing_action": "STOP",
-            "status": "FAILED"
+            "status": final_wf_status
         }
     finally:
         if created_db:
@@ -764,10 +775,12 @@ def node_replan(state: FixedWorkflowState, config: RunnableConfig) -> Dict[str, 
                 "status": "RUNNING"
             }
         except ReplanLimitExceeded:
-            wf_repo.update_workflow_status(wf_id, "FAILED")
+            has_completed = any(t.status == "COMPLETED" for t in tasks)
+            final_status = "PARTIAL" if has_completed else "FAILED"
+            wf_repo.update_workflow_status(wf_id, final_status)
             return {
                 "routing_action": "STOP",
-                "status": "FAILED"
+                "status": final_status
             }
     finally:
         if created_db:

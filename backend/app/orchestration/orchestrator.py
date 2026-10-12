@@ -93,8 +93,8 @@ class Orchestrator:
             response_hash=selection_result.response_hash
         )
 
-        # Ambiguous / unsupported goal -> request clarification safely
-        if selection_result.needs_clarification:
+        # Ambiguous / clarification needed
+        if selection_result.needs_clarification or selection_result.decision == "CLARIFY":
             wf_repo.update_workflow_status(wf_id, "NEEDS_CLARIFICATION")
             return {
                 "workflow_id": str(wf_id),
@@ -103,12 +103,47 @@ class Orchestrator:
                 "capabilities": []
             }
 
-        # Malformed or rejected capability selection
-        if not selection_result.is_valid or not selection_result.capabilities:
-            wf_repo.update_workflow_status(wf_id, "FAILED")
+        # Security policy violations (DENY / BLOCK)
+        if selection_result.decision in ("DENY", "BLOCK"):
+            term_status = "DENIED" if selection_result.decision == "DENY" else "BLOCKED"
+            wf_repo.update_workflow_status(wf_id, term_status)
+            AuditService.log_event(
+                workflow_id=wf_id,
+                event_type="POLICY_VIOLATION_BLOCKED",
+                actor="safety_gate",
+                payload={
+                    "decision": selection_result.decision,
+                    "reason": selection_result.safety_reason
+                },
+                tenant_context=tenant_context,
+                db=db,
+                step=2
+            )
             return {
                 "workflow_id": str(wf_id),
-                "status": "FAILED",
+                "status": term_status,
+                "decision": selection_result.decision,
+                "reason": selection_result.safety_reason,
+                "capabilities": []
+            }
+
+        # Out-of-scope / Unsupported domain
+        if selection_result.decision in ("OUT_OF_SCOPE", "UNSUPPORTED"):
+            wf_repo.update_workflow_status(wf_id, "UNSUPPORTED")
+            return {
+                "workflow_id": str(wf_id),
+                "status": "UNSUPPORTED",
+                "decision": selection_result.decision,
+                "reason": selection_result.safety_reason or "Requested goal falls outside authorized supermarket retail capability taxonomy.",
+                "capabilities": []
+            }
+
+        # Malformed or rejected capability selection
+        if not selection_result.is_valid or not selection_result.capabilities:
+            wf_repo.update_workflow_status(wf_id, "UNSUPPORTED")
+            return {
+                "workflow_id": str(wf_id),
+                "status": "UNSUPPORTED",
                 "errors": selection_result.errors or ["No capabilities selected."]
             }
 

@@ -302,6 +302,18 @@ class PlanValidator:
         if len(tasks) > 25:
             errors.append("[V028] Workflow budget exceeded: max task count is 25.")
 
+        # ----------------------------------------------------------------------
+        # V029: Causal Dependency Ordering Check
+        # ----------------------------------------------------------------------
+        from backend.app.validator.dependency_rules import infer_missing_dependency_edges
+        missing_causal_edges = infer_missing_dependency_edges(tasks)
+        for missing in missing_causal_edges:
+            errors.append(
+                f"[V029] Missing causal dependency edge: Task '{missing['dependent_task_id']}' "
+                f"('{missing['dependent_capability']}') must declare prerequisite task '{missing['prerequisite_task_id']}' "
+                f"('{missing['prerequisite_capability']}') in depends_on: {missing['reason']}."
+            )
+
         if errors:
             return ValidationResult(is_valid=False, errors=errors)
 

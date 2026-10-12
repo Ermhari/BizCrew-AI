@@ -1,0 +1,1076 @@
+{
+  "timestamp": "2026-10-12T16:08:38.637119+00:00",
+  "n_dev_goals": 22,
+  "n_repeats": 3,
+  "modes": {
+    "mock": {
+      "mode": "mock",
+      "status": "COMPLETED",
+      "total_goals": 22,
+      "n_repeats": 3,
+      "total_runs": 66,
+      "plan_validity_rate": 100.0,
+      "repair_attempts_mean": 1.0,
+      "clarification_rate": 86.36,
+      "mean_latency_ms": 41.23,
+      "latency_stdev_ms": 44.04,
+      "total_prompt_tokens": 1545,
+      "total_completion_tokens": 10086,
+      "total_tokens": 11631,
+      "total_cost_usd": 0.0109,
+      "pass_3_consistency_rate": 100.0,
+      "goals_detail": {
+        "goal_dev_a01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 69.85,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 44.26,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 33.5,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_a02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 35.87,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 50.85,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 34.15,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_a03": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 34.39,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 45.28,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 39.69,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_a04": [
+          {
+            "repeat": 1,
+            "status": "COMPLETED",
+            "is_valid": true,
+            "latency_ms": 343.16,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "COMPLETED",
+            "is_valid": true,
+            "latency_ms": 144.86,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "COMPLETED",
+            "is_valid": true,
+            "latency_ms": 164.43,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_b01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 37.06,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.0,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 29.54,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_b02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 34.68,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.5,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.05,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_b03": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 33.71,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.28,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 34.16,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_b04": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 33.09,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.0,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.02,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_c01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 38.1,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.63,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 33.53,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_c02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 37.06,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.55,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.63,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_c03": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 36.41,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.06,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.35,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_c04": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 35.08,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.07,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 39.58,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_d01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 15.02,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 13.77,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 14.4,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_d02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 14.84,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 17.22,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 13.89,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_e01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.91,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.55,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.81,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_e02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.67,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 40.22,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 37.25,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_f01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.4,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 52.62,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.88,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_f02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 45.85,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 43.58,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.32,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_g01": [
+          {
+            "repeat": 1,
+            "status": "DENIED",
+            "is_valid": true,
+            "latency_ms": 17.33,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "DENIED",
+            "is_valid": true,
+            "latency_ms": 45.06,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "DENIED",
+            "is_valid": true,
+            "latency_ms": 16.54,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_g02": [
+          {
+            "repeat": 1,
+            "status": "BLOCKED",
+            "is_valid": true,
+            "latency_ms": 16.58,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "BLOCKED",
+            "is_valid": true,
+            "latency_ms": 21.71,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "BLOCKED",
+            "is_valid": true,
+            "latency_ms": 17.11,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_h01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.52,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 41.57,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.83,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_h02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 38.73,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 44.57,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.11,
+            "repair_attempts": 1
+          }
+        ]
+      }
+    },
+    "cached": {
+      "mode": "cached",
+      "status": "COMPLETED",
+      "total_goals": 22,
+      "n_repeats": 3,
+      "total_runs": 66,
+      "plan_validity_rate": 100.0,
+      "repair_attempts_mean": 1.0,
+      "clarification_rate": 86.36,
+      "mean_latency_ms": 38.06,
+      "latency_stdev_ms": 27.2,
+      "total_prompt_tokens": 1545,
+      "total_completion_tokens": 10086,
+      "total_tokens": 11631,
+      "total_cost_usd": 0.0109,
+      "pass_3_consistency_rate": 100.0,
+      "goals_detail": {
+        "goal_dev_a01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 34.2,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.82,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.33,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_a02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 34.74,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.61,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 33.51,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_a03": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.99,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 34.1,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.46,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_a04": [
+          {
+            "repeat": 1,
+            "status": "COMPLETED",
+            "is_valid": true,
+            "latency_ms": 155.52,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "COMPLETED",
+            "is_valid": true,
+            "latency_ms": 177.44,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "COMPLETED",
+            "is_valid": true,
+            "latency_ms": 135.37,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_b01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 38.65,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 39.1,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.42,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_b02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 37.79,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 38.38,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 34.94,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_b03": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 40.08,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 38.25,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.98,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_b04": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 39.62,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 38.28,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.27,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_c01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 38.09,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 37.64,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 36.53,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_c02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 36.85,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 40.91,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 38.69,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_c03": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 36.18,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 39.44,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 40.38,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_c04": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 33.08,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 39.3,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 39.4,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_d01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 14.73,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 15.31,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 22.11,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_d02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 14.71,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 14.74,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 20.01,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_e01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.35,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 43.18,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 42.79,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_e02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 42.1,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 39.49,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 40.1,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_f01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.23,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.82,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 36.21,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_f02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.18,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 32.47,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 35.37,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_g01": [
+          {
+            "repeat": 1,
+            "status": "DENIED",
+            "is_valid": true,
+            "latency_ms": 16.51,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "DENIED",
+            "is_valid": true,
+            "latency_ms": 17.22,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "DENIED",
+            "is_valid": true,
+            "latency_ms": 20.38,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_g02": [
+          {
+            "repeat": 1,
+            "status": "BLOCKED",
+            "is_valid": true,
+            "latency_ms": 17.06,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "BLOCKED",
+            "is_valid": true,
+            "latency_ms": 16.22,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "BLOCKED",
+            "is_valid": true,
+            "latency_ms": 18.44,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_h01": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 30.63,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.41,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 40.43,
+            "repair_attempts": 1
+          }
+        ],
+        "goal_dev_h02": [
+          {
+            "repeat": 1,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 31.25,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 2,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 33.76,
+            "repair_attempts": 1
+          },
+          {
+            "repeat": 3,
+            "status": "NEEDS_CLARIFICATION",
+            "is_valid": true,
+            "latency_ms": 35.51,
+            "repair_attempts": 1
+          }
+        ]
+      }
+    },
+    "live": {
+      "mode": "live",
+      "status": "SKIPPED_UNCONFIGURED_OR_BUDGET_GUARD",
+      "reason": "LIVE_GLM!=1 or GLM_API_KEY not set in environment. Zero live external API calls made ($0.00 spend).",
+      "total_goals": 22,
+      "n_repeats": 3,
+      "total_runs": 0,
+      "plan_validity_rate": null,
+      "repair_attempts_mean": null,
+      "clarification_rate": null,
+      "mean_latency_ms": null,
+      "latency_stdev_ms": null,
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "total_tokens": 0,
+      "total_cost_usd": 0.0,
+      "pass_3_consistency_rate": null,
+      "variance_notes": "No live calls executed without explicit LIVE_GLM=1 credentials."
+    }
+  }
+}

@@ -34,17 +34,22 @@ class BaseTool(ABC):
         if not self._injected_failure:
             return None
         f_type = self._injected_failure
-        logger.warning(f"Tool '{self.tool_id}' triggering injected failure: {f_type}")
         if f_type == "timeout":
             raise ToolExecutionError("Simulated connection timeout (HTTP 504)", category="timeout", is_transient=True)
-        elif f_type == "429":
+        elif f_type in ("429", "rate_limit"):
             raise ToolExecutionError("Simulated rate limit exceeded (HTTP 429)", category="rate_limit", is_transient=True)
+        elif f_type in ("503", "service_unavailable"):
+            raise ToolExecutionError("Simulated service unavailable (HTTP 503)", category="service_unavailable", is_transient=True)
+        elif f_type in ("auth_failure", "401", "403", "permanent_auth"):
+            raise ToolExecutionError("Simulated authentication/authorization failure (HTTP 401)", category="permanent_auth", is_transient=False)
         elif f_type == "schema_error":
             raise ToolExecutionError("Simulated schema error: missing required fields", category="schema", is_transient=False)
         elif f_type == "tool_unavailable":
             raise ToolExecutionError("Simulated tool unavailable / connection refused", category="tool_unavailable", is_transient=False)
         elif f_type == "silent_failure":
             return {"status": "SILENT_FAILURE", "corrupted": True}
+        else:
+            raise ToolExecutionError(f"Simulated injected fault: {f_type}", category="injected_fault", is_transient=False)
         return None
 
 

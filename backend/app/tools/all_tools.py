@@ -6,6 +6,7 @@ from typing import Dict, Any, List, Optional
 from backend.app.tools.base import BaseTool, ToolExecutionError
 from backend.app.core.tenant import TenantContext
 from backend.app.db.repositories.business_repo import BusinessRepository
+from backend.app.db.models.core import ProviderLedger
 from backend.app.core.logging import get_logger
 
 logger = get_logger("Tools")
@@ -361,6 +362,29 @@ class WhatsAppSimulatorTool(BaseTool):
     ) -> Dict[str, Any]:
         self._check_injected_failure()
         disp_id = f"wa_{uuid.uuid4().hex[:8]}"
+        idempotency_key = params.get("idempotency_key")
+        if idempotency_key and db_session:
+            # External simulator records external dispatch in its provider ledger
+            wf_uuid = None
+            if workflow_id:
+                try:
+                    wf_uuid = uuid.UUID(str(workflow_id))
+                except Exception:
+                    pass
+            entry = ProviderLedger(
+                ledger_id=uuid.uuid4(),
+                business_id=tenant_context.business_id,
+                workflow_id=wf_uuid,
+                task_id=task_id,
+                tool_id=self.tool_id,
+                idempotency_key=idempotency_key,
+                dispatch_status="DELIVERED",
+                external_reference_id=disp_id,
+                response_payload={"dispatch_id": disp_id, "status": "DISPATCHED"}
+            )
+            db_session.add(entry)
+            db_session.commit()
+
         return {
             "dispatch_id": disp_id,
             "total_queued": 1,

@@ -59,12 +59,15 @@ def reduce_status(a: Optional[str], b: Optional[str]) -> str:
         return "RUNNING"
 
     priority = {
+        "DENIED": 7,
         "FAILED": 6,
         "BLOCKED": 5,
+        "UNSUPPORTED": 5,
         "WAITING_APPROVAL": 4,
         "COMPLETED": 3,
         "PARTIAL": 3,
         "RUNNING": 2,
+        "NEEDS_CLARIFICATION": 2,
         "READY": 1
     }
     score_a = priority.get(a, 0)
