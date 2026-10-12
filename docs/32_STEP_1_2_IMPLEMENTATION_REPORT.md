@@ -108,7 +108,8 @@ MATCH: backend/app/evaluation/ablations.py
 * Invariant enforced: **Migrations are the only way the schema changes: no manual ALTERs.**
 
 ### 5.4 One-Command Test Runner & CI Workflow
-* **One-Command Target:** `python scripts/run_tests.py` (and `make test`) checks/applies migrations and runs `pytest -v`.
+* **One-Command Target:** `python scripts/run_tests.py` (cross-platform), `run_tests.bat` (Windows Command Prompt), and `make test` (POSIX / Make) check/apply migrations and execute `pytest -v`.
+* **Migration Target:** `python scripts/migrate.py` (cross-platform), `migrate.bat` (Windows), and `make migrate`.
 * **CI Workflow:** `.github/workflows/ci.yml` runs on GitHub Actions `ubuntu-latest` with PostgreSQL 16 and Mailpit services, validating frozen hashes, secret posture, schema migrations, and executing the full test suite.
 
 ---
