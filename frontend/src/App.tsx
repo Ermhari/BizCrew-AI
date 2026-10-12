@@ -487,6 +487,8 @@ export function App() {
       {/* 4. Global Voice Assistant Widget (Section 22: Voice interface layer) */}
       <VoiceAssistant
         language={language}
+        businessName={activeBusiness?.name || 'Sri Lakshmi Stores'}
+        businessId={activeBusiness?.id || '00000000-0000-0000-0000-000000000001'}
         onPlanCreated={(goal, bizId) => handleGoalSubmit(goal, bizId)}
       />
 
