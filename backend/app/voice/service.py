@@ -155,7 +155,7 @@ class VoiceService:
 
         # 3. Application questions are handled by the dedicated Voice Agent.
         # Business tasks continue through the existing Orchestrator pipeline below.
-        app_answer = self.voice_agent.answer_application_question(cleaned_input)
+        app_answer = self.voice_agent.answer_application_question(cleaned_input, language=response_lang)
         if app_answer:
             tts_res = None
             try:
