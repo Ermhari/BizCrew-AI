@@ -40,7 +40,7 @@ def test_tamil_application_answer_is_localized():
     answer = VoiceAgent().answer_application_question("BizCrew AI enna?", language="ta")
     assert answer
     assert "BizCrew AI" in answer
-    assert "small business" in answer or "small business" not in answer
+    assert "என்பது" in answer
 
 
 def test_thanglish_application_answer_is_localized():
