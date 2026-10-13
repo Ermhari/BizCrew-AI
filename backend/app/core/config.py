@@ -52,6 +52,14 @@ class Settings(BaseSettings):
     MAX_WORKFLOW_TASKS: int = Field(default=25)
     WORKFLOW_RUNTIME: str = Field(default="legacy")  # "legacy" | "langgraph"
 
+    # Conversational Voice Interface Configuration
+    VOICE_STT_PROVIDER: str = Field(default="faster-whisper")
+    VOICE_STT_MODEL: str = Field(default="base")
+    VOICE_TTS_PROVIDER: str = Field(default="edge-tts")
+    VOICE_DEFAULT_LANGUAGE: str = Field(default="auto")
+    VOICE_MAX_AUDIO_BYTES: int = Field(default=10485760)  # 10 MB limit
+    VOICE_EPHEMERAL_AUDIO: bool = Field(default=True)
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

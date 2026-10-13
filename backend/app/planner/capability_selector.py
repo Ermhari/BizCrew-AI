@@ -258,6 +258,67 @@ class CapabilitySelector:
         except Exception as e:
             logger.warning(f"TaskCatalogService lookup in CapabilitySelector failed: {e}")
 
+        # Ambiguous customer clarification request
+        if "something about customer" in g_lower or "do something about customer" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["request_owner_clarification"],
+                "needs_clarification": True,
+                "clarification_question": "Sure. Do you want me to identify inactive customers, review purchase history, or segment customers?"
+            })
+
+        # Sales analysis for current month (with or without revenue trend)
+        if "sales for the current month" in g_lower or "this month's sales" in g_lower or "indha month sales" in g_lower or "இந்த மாத விற்பனை" in g_lower:
+            if "compare" in g_lower or "revenue trend" in g_lower or "last month" in g_lower:
+                return json.dumps({
+                    "goal": goal,
+                    "capabilities": ["analyze_sales", "compute_revenue_trend"],
+                    "needs_clarification": False,
+                    "clarification_question": None
+                })
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["analyze_sales"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Profit analysis
+        if "profit margin" in g_lower or "analyze profit" in g_lower or "profit um check" in g_lower or "லாபம்" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["analyze_profit"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Prepare reorder list draft (Read + Draft: detect_low_stock + prepare_reorder_list)
+        if "prepare a reorder list" in g_lower or "prepare reorder list" in g_lower or "reorder list ready" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["detect_low_stock", "prepare_reorder_list"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Check low stock products only (Read: detect_low_stock)
+        if ("check low-stock products" in g_lower or "check low stock" in g_lower or "low-stock products" in g_lower) and "reorder" not in g_lower and "order" not in g_lower and "supplier" not in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["detect_low_stock"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Place supplier order
+        if "place supplier order" in g_lower or "supplier order place" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["detect_low_stock", "prepare_reorder_list", "place_supplier_order"],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
         # Illustrative goal: Check low-stock products and estimate restocking costs
         if ("low stock" in g_lower or "low-stock" in g_lower) and ("estimate" in g_lower or "cost" in g_lower or "restock" in g_lower):
             return json.dumps({

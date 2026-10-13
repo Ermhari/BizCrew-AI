@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from backend.app.core.config import settings
 from backend.app.core.logging import get_logger
 from backend.app.registries.registry_engine import get_registry_engine
-from backend.app.api.routes import health, workflows, approvals
+from backend.app.api.routes import health, workflows, approvals, voice
 
 logger = get_logger("Main")
 
@@ -74,3 +74,4 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(workflows.router)
 app.include_router(approvals.router)
+app.include_router(voice.router)

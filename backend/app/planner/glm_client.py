@@ -353,6 +353,118 @@ class GLMClient:
                 }
                 return json.dumps(plan)
 
+            # Analyze sales and compute revenue trend
+            if caps_set == {"analyze_sales", "compute_revenue_trend"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "analyze_sales",
+                            "inputs": {
+                                "start_date": "2026-09-01",
+                                "end_date": "2026-09-30"
+                            },
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "compute_revenue_trend",
+                            "inputs": {
+                                "interval": "monthly",
+                                "periods": 2
+                            },
+                            "depends_on": ["t1"]
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Single analyze_profit
+            if caps_set == {"analyze_profit"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "analyze_profit",
+                            "inputs": {
+                                "start_date": "2026-09-01",
+                                "end_date": "2026-09-30"
+                            },
+                            "depends_on": []
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Low stock inspection only
+            if caps_set == {"detect_low_stock"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "detect_low_stock",
+                            "inputs": {"buffer_percentage": 10.0},
+                            "depends_on": []
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Reorder list preparation (Read + Draft)
+            if caps_set == {"detect_low_stock", "prepare_reorder_list"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "detect_low_stock",
+                            "inputs": {"buffer_percentage": 10.0},
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "prepare_reorder_list",
+                            "inputs": {"items": "$t1.critical_items"},
+                            "depends_on": ["t1"]
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Full supplier order placement (Read + Draft + Consequential Money)
+            if caps_set == {"detect_low_stock", "prepare_reorder_list", "place_supplier_order"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "detect_low_stock",
+                            "inputs": {"buffer_percentage": 10.0},
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "prepare_reorder_list",
+                            "inputs": {"items": "$t1.critical_items"},
+                            "depends_on": ["t1"]
+                        },
+                        {
+                            "task_id": "t3",
+                            "capability": "place_supplier_order",
+                            "inputs": {
+                                "reorder_draft_id": "$t2.reorder_draft_id",
+                                "supplier_orders": [{"supplier_id": "supp_1", "items": [{"product_id": "prod_1", "quantity": 10}]}],
+                                "max_authorized_amount": 500.0
+                            },
+                            "depends_on": ["t2"]
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
             # Customer Win-back without compile_report
             if caps_set == {"detect_inactive_customers", "create_offer", "prepare_message_batch", "send_message_batch", "check_delivery_status"}:
                 plan = {
