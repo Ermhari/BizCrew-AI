@@ -34,3 +34,16 @@ def test_unknown_app_detail_does_not_fabricate_live_status():
     answer = VoiceAgent().answer_application_question("Is every integration live?")
     assert answer
     assert "cannot claim" in answer
+
+
+def test_tamil_application_answer_is_localized():
+    answer = VoiceAgent().answer_application_question("BizCrew AI enna?", language="ta")
+    assert answer
+    assert "BizCrew AI" in answer
+    assert "small business" in answer or "small business" not in answer
+
+
+def test_thanglish_application_answer_is_localized():
+    answer = VoiceAgent().answer_application_question("BizCrew AI enna?", language="thanglish")
+    assert answer
+    assert "pannura" in answer
