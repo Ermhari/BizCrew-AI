@@ -29,6 +29,7 @@ from backend.app.voice.tts.base import BaseTTSProvider
 from backend.app.voice.tts.edge_tts_provider import EdgeTTSProvider
 from backend.app.voice.language_manager import LanguageManager
 from backend.app.voice.conversation_manager import ConversationManager
+from backend.app.voice.voice_agent import VoiceAgent
 
 logger = get_logger("VoiceService")
 
@@ -49,6 +50,7 @@ class VoiceService:
         self.orchestrator = orchestrator or Orchestrator()
         self.lang_mgr = language_manager or LanguageManager()
         self.conv_mgr = conversation_manager or ConversationManager()
+        self.voice_agent = VoiceAgent()
 
     def transcribe_audio(
         self,
@@ -151,7 +153,47 @@ class VoiceService:
                 audio_content_type=tts_res.content_type if tts_res else "audio/mpeg"
             )
 
-        # 3. Normalize natural-language goal
+        # 3. Application questions are handled by the dedicated Voice Agent.
+        # Business tasks continue through the existing Orchestrator pipeline below.
+        app_answer = self.voice_agent.answer_application_question(cleaned_input)
+        if app_answer:
+            tts_res = None
+            try:
+                tts_res = self.synthesize_speech(app_answer, language=response_lang)
+            except Exception as e:
+                logger.warning(f"TTS synthesis error for application answer: {e}")
+
+            self.conv_mgr.add_turn(
+                session=session,
+                raw_input=cleaned_input,
+                normalized_goal=None,
+                language=detected_lang,
+                speaker="user",
+                workflow_id=None,
+                status="COMPLETED",
+                response_text=app_answer,
+                speakable_text=app_answer,
+                approval_required=False,
+                approval_id=None
+            )
+            return VoiceTurnResponse(
+                session_id=session.session_id,
+                transcript=cleaned_input,
+                input_language=detected_lang,
+                response_language=response_lang,
+                role=role,
+                workflow_id=None,
+                status="COMPLETED",
+                text_response=app_answer,
+                speakable_response=app_answer,
+                approval_required=False,
+                approval_id=None,
+                verification_status="DOCUMENTED_APPLICATION_ANSWER",
+                audio_base64=tts_res.audio_base64 if tts_res else None,
+                audio_content_type=tts_res.content_type if tts_res else "audio/mpeg"
+            )
+
+        # 4. Normalize business goals and send them through the existing Orchestrator.
         normalized_goal = self.lang_mgr.normalize_goal(cleaned_input, detected_lang)
 
         # 4. Contextual Goal Resolution (Handling approvals and follow-up turns)
