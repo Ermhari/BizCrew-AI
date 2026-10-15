@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     APP_DATABASE_URL: str = Field(default="")
 
     # LLM Reasoning Layer (GLM-5.3-Flash)
+    LLM_MODE: str = Field(default="mock")  # "mock" | "live"
     GLM_API_KEY: str = Field(default="")
     GLM_API_BASE_URL: str = Field(default="https://api.example.com/v1")
     GLM_MODEL: str = Field(default="glm-5.3-flash")
@@ -32,6 +33,18 @@ class Settings(BaseSettings):
     SMTP_USER: str = Field(default="")
     SMTP_PASSWORD: str = Field(default="")
     SMTP_FROM_EMAIL: str = Field(default="no-reply@bizcrew.local")
+
+    # Meta Platform (Instagram & Facebook)
+    META_ACCESS_TOKEN: str = Field(default="")
+    META_API_VERSION: str = Field(default="v19.0")
+    INSTAGRAM_ACCOUNT_ID: str = Field(default="")
+    FACEBOOK_PAGE_ID: str = Field(default="")
+
+    # WhatsApp Business Platform
+    WHATSAPP_TOKEN: str = Field(default="")
+    WHATSAPP_PHONE_NUMBER_ID: str = Field(default="")
+    WHATSAPP_BUSINESS_ACCOUNT_ID: str = Field(default="")
+    WHATSAPP_API_VERSION: str = Field(default="v19.0")
 
     # External Simulators
     SIMULATOR_WHATSAPP_ENABLED: bool = Field(default=True)
@@ -51,6 +64,11 @@ class Settings(BaseSettings):
     MAX_WORKFLOW_REPLANS: int = Field(default=1)
     MAX_WORKFLOW_TASKS: int = Field(default=25)
     WORKFLOW_RUNTIME: str = Field(default="legacy")  # "legacy" | "langgraph"
+
+    # Voice Conversational Channel Settings
+    VOICE_STT_MODEL: str = Field(default="base")
+    VOICE_TTS_TIMEOUT: float = Field(default=5.0)
+    VOICE_MAX_AUDIO_BYTES: int = Field(default=10 * 1024 * 1024)
 
     model_config = SettingsConfigDict(
         env_file=".env",

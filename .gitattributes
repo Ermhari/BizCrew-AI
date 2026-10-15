@@ -1,0 +1,16 @@
+# BizCrew AI: Authoritative Line Ending Normalization
+# Preserves exact SHA-256 digests matching Phase 5C freeze manifest and test assertions
+
+# Frozen benchmark goals, labels, and raw datasets (frozen with CRLF)
+data/benchmarks/supermarket_v1/dev_goals.jsonl text eol=crlf
+data/benchmarks/supermarket_v1/test_goals.jsonl text eol=crlf
+data/benchmarks/supermarket_v1/gold_labels.json text eol=crlf
+data/benchmarks/supermarket_v1/checksums.sha256 text eol=crlf
+datasets/raw/* text eol=crlf
+
+# Frozen evaluation rules, registry engine, contracts, and evaluation runner (frozen with LF)
+data/benchmarks/supermarket_v1/gold_equivalence_rules.json text eol=lf
+backend/app/registries/registry_engine.py text eol=lf
+schemas/plans/* text eol=lf
+schemas/approvals/* text eol=lf
+backend/app/evaluation/* text eol=lf

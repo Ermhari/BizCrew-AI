@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from backend.app.main import app
 from backend.app.core.tenant import TenantContext
 from backend.app.db.session import SessionLocal
-from backend.app.db.models.core import Business, User
+from backend.app.db.models.core import Business, User, BusinessUser
 from backend.app.db.repositories.business_repo import BusinessRepository
 
 client = TestClient(app)
@@ -15,6 +15,9 @@ def api_tenant():
     biz = Business(business_id=uuid.uuid4(), name="API Test Store", slug=f"api-{uuid.uuid4().hex[:4]}")
     user = User(user_id=uuid.uuid4(), email=f"api-{uuid.uuid4().hex[:4]}@test.local", full_name="API User", role="owner")
     session.add_all([biz, user])
+    session.flush()
+    bu = BusinessUser(business_id=biz.business_id, user_id=user.user_id, tenant_role="owner")
+    session.add(bu)
     session.commit()
     tenant = TenantContext(business_id=biz.business_id, user_id=user.user_id, user_email=user.email)
     BusinessRepository(session, tenant).seed_demo_data()
@@ -31,7 +34,7 @@ def test_api_health_check():
     assert data["status"] == "HEALTHY"
     assert data["database"] == "CONNECTED"
     assert data["registries"]["capabilities_count"] == 25
-    assert data["registries"]["agents_count"] == 6
+    assert data["registries"]["agents_count"] == 7
 
 def test_api_workflows_and_audit(api_tenant):
     tenant, _ = api_tenant

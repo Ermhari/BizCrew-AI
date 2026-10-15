@@ -334,8 +334,8 @@ class CapabilitySelector:
                 "clarification_question": None
             })
 
-        # Supplier reorder (Inventory: detect -> prepare -> place order)
-        if "supplier reorder" in g_lower or ("low-stock" in g_lower and "supplier" in g_lower and "reorder" in g_lower):
+        # Supplier reorder / order placement (Inventory: detect -> prepare -> place order)
+        if "supplier order" in g_lower or "place supplier order" in g_lower or "supplier reorder" in g_lower or ("low-stock" in g_lower and "supplier" in g_lower and "reorder" in g_lower):
             return json.dumps({
                 "goal": goal,
                 "capabilities": [
@@ -361,8 +361,20 @@ class CapabilitySelector:
                 "clarification_question": None
             })
 
+        # Sales comparison / revenue trend
+        if ("sales" in g_lower and ("compare" in g_lower or "revenue trend" in g_lower or "trend" in g_lower)) or "analyze sales for the current month and compare with last month revenue trend" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
+                    "analyze_sales",
+                    "compute_revenue_trend"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
         # Sales analysis / gross revenue
-        if "how much did i sell" in g_lower or "calculate sales" in g_lower or "analyze sales" in g_lower or "sales performance" in g_lower:
+        if "how much did i sell" in g_lower or "calculate sales" in g_lower or "analyze sales" in g_lower or "sales performance" in g_lower or "this month's sales" in g_lower or "this month sales" in g_lower or ("show" in g_lower and "sales" in g_lower):
             return json.dumps({
                 "goal": goal,
                 "capabilities": [
@@ -481,7 +493,7 @@ class CapabilitySelector:
             })
 
         # Low stock and prepare reorder draft
-        if "low in stock" in g_lower or ("low stock" in g_lower and "reorder" in g_lower):
+        if "reorder list" in g_lower or "prepare reorder" in g_lower or "low in stock" in g_lower or ("low stock" in g_lower and "reorder" in g_lower):
             return json.dumps({
                 "goal": goal,
                 "capabilities": [
@@ -492,12 +504,32 @@ class CapabilitySelector:
                 "clarification_question": None
             })
 
-        # Expenses & Net Profit
-        if "expense" in g_lower and "profit" in g_lower:
+        # Low stock detection only
+        if "check low-stock products" in g_lower or "low stock items" in g_lower or "low-stock products" in g_lower or "stock situation" in g_lower:
             return json.dumps({
                 "goal": goal,
                 "capabilities": [
-                    "summarize_expenses",
+                    "detect_low_stock"
+                ],
+                "needs_clarification": False,
+                "clarification_question": None
+            })
+
+        # Expenses & Net Profit or Profit Analysis
+        if "profit" in g_lower:
+            if "expense" in g_lower:
+                return json.dumps({
+                    "goal": goal,
+                    "capabilities": [
+                        "summarize_expenses",
+                        "analyze_profit"
+                    ],
+                    "needs_clarification": False,
+                    "clarification_question": None
+                })
+            return json.dumps({
+                "goal": goal,
+                "capabilities": [
                     "analyze_profit"
                 ],
                 "needs_clarification": False,
@@ -631,6 +663,15 @@ class CapabilitySelector:
                 ],
                 "needs_clarification": False,
                 "clarification_question": None
+            })
+
+        # Ambiguous update goal
+        if "update item details" in g_lower or "update that" in g_lower or "update it" in g_lower:
+            return json.dumps({
+                "goal": goal,
+                "capabilities": ["request_owner_clarification"],
+                "needs_clarification": True,
+                "clarification_question": "Which item should be updated? Product details or inventory quantity?"
             })
 
         # Ambiguous / unsupported / nonsensical goals

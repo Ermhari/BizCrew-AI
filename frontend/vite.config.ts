@@ -12,6 +12,7 @@ export default defineConfig({
       '/approvals': 'http://127.0.0.1:8000',
       '/activity': 'http://127.0.0.1:8000',
       '/health': 'http://127.0.0.1:8000',
+      '/voice': 'http://127.0.0.1:8000',
       '/api': 'http://127.0.0.1:8000',
     },
   },

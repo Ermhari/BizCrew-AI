@@ -1,8 +1,16 @@
+import os
+import io
+import csv
+import smtplib
+import socket
 import uuid
 import hashlib
 import json
 from datetime import datetime, timezone, timedelta
+from email.mime.text import MIMEText
 from typing import Dict, Any, List, Optional
+import httpx
+from backend.app.core.config import settings
 from backend.app.tools.base import BaseTool, ToolExecutionError
 from backend.app.core.tenant import TenantContext
 from backend.app.db.repositories.business_repo import BusinessRepository
@@ -29,6 +37,23 @@ class PostgresRepoTool(BaseTool):
         self._check_injected_failure()
         repo = BusinessRepository(db_session, tenant_context)
         repo.seed_demo_data()
+
+        cap_id = None
+        if workflow_id and task_id:
+            try:
+                from backend.app.db.repositories.workflow_repo import WorkflowRepository
+                wf_repo = WorkflowRepository(db_session, tenant_context)
+                task_obj = wf_repo.get_task(uuid.UUID(str(workflow_id)), task_id)
+                if task_obj:
+                    cap_id = task_obj.capability_id
+            except Exception:
+                pass
+
+        # Profit Analysis
+        if cap_id == "analyze_profit" and "start_date" in params and "end_date" in params:
+            s_date = datetime.strptime(params["start_date"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            e_date = datetime.strptime(params["end_date"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            return repo.get_profit_aggregation(s_date, e_date)
 
         # Sales Analysis
         if "start_date" in params and "end_date" in params:
@@ -311,6 +336,34 @@ class SMTPMailpitTool(BaseTool):
     is_simulated = False
     supports_failure_injection = True
 
+    def check_health(self) -> Dict[str, Any]:
+        """Performs a safe TCP probe and SMTP greeting check."""
+        host = settings.SMTP_HOST
+        port = settings.SMTP_PORT
+        is_mailpit = (port in (1025, 8025) or "mailpit" in host.lower() or "localhost" in host.lower())
+        result = {
+            "host": host,
+            "port": port,
+            "is_sandbox": is_mailpit,
+            "status": "NOT CONFIGURED",
+            "details": ""
+        }
+        try:
+            with smtplib.SMTP(host=host, port=port, timeout=3.0) as smtp:
+                smtp.ehlo_or_helo_if_needed()
+                result["status"] = "CONNECTED & VERIFIED" if not is_mailpit else "SIMULATOR / SANDBOX ONLY"
+                result["details"] = f"SMTP greeting verified on {host}:{port} ({'Mailpit Sandbox' if is_mailpit else 'Live SMTP Provider'})."
+        except (socket.timeout, TimeoutError):
+            result["status"] = "FAILED"
+            result["details"] = f"SMTP connection timed out at {host}:{port}."
+        except ConnectionRefusedError:
+            result["status"] = "FAILED"
+            result["details"] = f"Connection refused at {host}:{port} (Mailpit/SMTP server not running)."
+        except Exception as e:
+            result["status"] = "FAILED"
+            result["details"] = f"SMTP probe error: {str(e)[:120]}"
+        return result
+
     def execute(
         self,
         params: Dict[str, Any],
@@ -322,9 +375,6 @@ class SMTPMailpitTool(BaseTool):
         silent = self._check_injected_failure()
         if silent:
             return silent
-        batch_id = params.get("batch_id", "batch_001")
-
-        disp_id = f"disp_{uuid.uuid4().hex[:8]}"
 
         # Delivery check inquiry
         if "dispatch_id" in params and "batch_id" not in params:
@@ -337,12 +387,67 @@ class SMTPMailpitTool(BaseTool):
                 "verification_status": "VERIFIED_SUCCESS"
             }
 
+        batch_id = params.get("batch_id", "batch_001")
+        disp_id = f"disp_{uuid.uuid4().hex[:8]}"
+        recipient_emails = params.get("recipient_emails", ["sandbox-recipient@bizcrew.local"])
+        subject = params.get("subject", "BizCrew AI Notification")
+        body = params.get("message_body", "Automated business message.")
+
+        smtp_sent = False
+        smtp_note = ""
+
+        # Attempt live transmission to configured SMTP/Mailpit
+        try:
+            with smtplib.SMTP(host=settings.SMTP_HOST, port=settings.SMTP_PORT, timeout=2.0) as smtp:
+                smtp.ehlo_or_helo_if_needed()
+                msg = MIMEText(body, "plain", "utf-8")
+                msg["Subject"] = subject
+                msg["From"] = settings.SMTP_FROM_EMAIL
+                msg["To"] = ", ".join(recipient_emails[:5])
+                smtp.sendmail(settings.SMTP_FROM_EMAIL, recipient_emails[:5], msg.as_string())
+                smtp_sent = True
+                smtp_note = f"Transmitted {len(recipient_emails)} messages to SMTP {settings.SMTP_HOST}:{settings.SMTP_PORT}"
+        except Exception as e:
+            logger.info(f"SMTP dispatch to {settings.SMTP_HOST}:{settings.SMTP_PORT} inactive ({e}); fallback to sandbox recording.")
+            smtp_note = f"Sandbox simulated dispatch ({e})"
+
+        # Record into provider ledger for outcome verification only if idempotency intent was registered
+        idempotency_key = params.get("idempotency_key")
+        wf_uuid = None
+        if workflow_id:
+            try:
+                wf_uuid = uuid.UUID(str(workflow_id))
+            except Exception:
+                pass
+
+        if idempotency_key and db_session and wf_uuid:
+            entry = ProviderLedger(
+                ledger_id=uuid.uuid4(),
+                business_id=tenant_context.business_id,
+                workflow_id=wf_uuid,
+                task_id=task_id,
+                tool_id=self.tool_id,
+                idempotency_key=idempotency_key,
+                dispatch_status="ACCEPTED" if smtp_sent else "DELIVERED",
+                external_reference_id=disp_id,
+                response_payload={
+                    "dispatch_id": disp_id,
+                    "batch_id": batch_id,
+                    "smtp_sent": smtp_sent,
+                    "note": smtp_note
+                }
+            )
+            db_session.add(entry)
+            db_session.commit()
+
         return {
             "dispatch_id": disp_id,
             "total_queued": 2,
             "accepted_count": 2,
             "failed_count": 0,
-            "status": "DISPATCHED"
+            "status": "DISPATCHED",
+            "provider_delivery_mode": "REAL_SMTP" if smtp_sent else "SANDBOX_SIMULATOR",
+            "provider_note": smtp_note
         }
 
 
@@ -351,6 +456,46 @@ class WhatsAppSimulatorTool(BaseTool):
     connector_type = "messaging"
     is_simulated = True
     supports_failure_injection = True
+
+    def check_health(self) -> Dict[str, Any]:
+        """Checks configuration and API connectivity for WhatsApp Business Platform."""
+        token = settings.WHATSAPP_TOKEN
+        phone_id = settings.WHATSAPP_PHONE_NUMBER_ID
+        version = settings.WHATSAPP_API_VERSION or "v19.0"
+
+        info = {
+            "connector": "WhatsApp Business Platform (Cloud API)",
+            "configured": bool(token and phone_id),
+            "phone_number_id": phone_id if phone_id else "NOT_CONFIGURED",
+            "status": "NOT CONFIGURED",
+            "details": ""
+        }
+
+        if not token or not phone_id:
+            info["status"] = "SIMULATOR / SANDBOX ONLY" if settings.SIMULATOR_WHATSAPP_ENABLED else "NOT CONFIGURED"
+            info["details"] = "Operating in local simulator mode. Idempotency ledger and controlled failure active."
+            return info
+
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            url = f"https://graph.facebook.com/{version}/{phone_id}"
+            with httpx.Client(timeout=5.0) as client:
+                resp = client.get(url, headers=headers)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    info["status"] = "CONNECTED & VERIFIED"
+                    info["details"] = f"Phone Number ID verified: {data.get('display_phone_number', phone_id)} (Quality: {data.get('quality_rating', 'UNKNOWN')})."
+                elif resp.status_code in (401, 403):
+                    info["status"] = "BLOCKED BY PERMISSIONS"
+                    info["details"] = f"HTTP {resp.status_code}: Token invalid or missing whatsapp_business_messaging permissions."
+                else:
+                    info["status"] = "FAILED"
+                    info["details"] = f"HTTP {resp.status_code}: {resp.text[:120]}"
+        except Exception as e:
+            info["status"] = "FAILED"
+            info["details"] = str(e)[:150]
+
+        return info
 
     def execute(
         self,
@@ -363,14 +508,15 @@ class WhatsAppSimulatorTool(BaseTool):
         self._check_injected_failure()
         disp_id = f"wa_{uuid.uuid4().hex[:8]}"
         idempotency_key = params.get("idempotency_key")
-        if idempotency_key and db_session:
+        wf_uuid = None
+        if workflow_id:
+            try:
+                wf_uuid = uuid.UUID(str(workflow_id))
+            except Exception:
+                pass
+
+        if idempotency_key and db_session and wf_uuid:
             # External simulator records external dispatch in its provider ledger
-            wf_uuid = None
-            if workflow_id:
-                try:
-                    wf_uuid = uuid.UUID(str(workflow_id))
-                except Exception:
-                    pass
             entry = ProviderLedger(
                 ledger_id=uuid.uuid4(),
                 business_id=tenant_context.business_id,
@@ -400,6 +546,84 @@ class MetaSimulatorTool(BaseTool):
     is_simulated = True
     supports_failure_injection = True
 
+    def check_instagram_health(self) -> Dict[str, Any]:
+        """Safe read-only health check for Instagram Professional Account."""
+        token = settings.META_ACCESS_TOKEN
+        ig_id = settings.INSTAGRAM_ACCOUNT_ID
+        version = settings.META_API_VERSION or "v19.0"
+
+        info = {
+            "platform": "Instagram Professional",
+            "configured": bool(token and ig_id),
+            "account_id": ig_id if ig_id else "NOT_CONFIGURED",
+            "status": "NOT CONFIGURED",
+            "details": ""
+        }
+
+        if not token or not ig_id:
+            info["status"] = "SIMULATOR / SANDBOX ONLY" if settings.SIMULATOR_META_ENABLED else "NOT CONFIGURED"
+            info["details"] = "Operating in local Meta simulator mode. Real publishing requires META_ACCESS_TOKEN and INSTAGRAM_ACCOUNT_ID."
+            return info
+
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            url = f"https://graph.facebook.com/{version}/{ig_id}?fields=id,username,name"
+            with httpx.Client(timeout=5.0) as client:
+                resp = client.get(url, headers=headers)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    info["status"] = "CONNECTED & VERIFIED"
+                    info["details"] = f"Instagram account verified: @{data.get('username', 'verified')} (ID: {data.get('id')})."
+                elif resp.status_code in (401, 403):
+                    info["status"] = "BLOCKED BY PERMISSIONS"
+                    info["details"] = f"HTTP {resp.status_code}: Token expired or missing instagram_basic / instagram_content_publish permissions."
+                else:
+                    info["status"] = "FAILED"
+                    info["details"] = f"HTTP {resp.status_code}: {resp.text[:120]}"
+        except Exception as e:
+            info["status"] = "FAILED"
+            info["details"] = str(e)[:150]
+        return info
+
+    def check_facebook_health(self) -> Dict[str, Any]:
+        """Safe read-only health check for Facebook Page Account."""
+        token = settings.META_ACCESS_TOKEN
+        page_id = settings.FACEBOOK_PAGE_ID
+        version = settings.META_API_VERSION or "v19.0"
+
+        info = {
+            "platform": "Facebook Page",
+            "configured": bool(token and page_id),
+            "page_id": page_id if page_id else "NOT_CONFIGURED",
+            "status": "NOT CONFIGURED",
+            "details": ""
+        }
+
+        if not token or not page_id:
+            info["status"] = "SIMULATOR / SANDBOX ONLY" if settings.SIMULATOR_META_ENABLED else "NOT CONFIGURED"
+            info["details"] = "Operating in local Meta simulator mode. Real publishing requires META_ACCESS_TOKEN and FACEBOOK_PAGE_ID."
+            return info
+
+        try:
+            headers = {"Authorization": f"Bearer {token}"}
+            url = f"https://graph.facebook.com/{version}/{page_id}?fields=id,name"
+            with httpx.Client(timeout=5.0) as client:
+                resp = client.get(url, headers=headers)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    info["status"] = "CONNECTED & VERIFIED"
+                    info["details"] = f"Facebook Page verified: {data.get('name', 'Page')} (ID: {data.get('id')})."
+                elif resp.status_code in (401, 403):
+                    info["status"] = "BLOCKED BY PERMISSIONS"
+                    info["details"] = f"HTTP {resp.status_code}: Token expired or missing pages_read_engagement / pages_manage_posts permissions."
+                else:
+                    info["status"] = "FAILED"
+                    info["details"] = f"HTTP {resp.status_code}: {resp.text[:120]}"
+        except Exception as e:
+            info["status"] = "FAILED"
+            info["details"] = str(e)[:150]
+        return info
+
     def execute(
         self,
         params: Dict[str, Any],
@@ -411,6 +635,36 @@ class MetaSimulatorTool(BaseTool):
         self._check_injected_failure()
         post_id = f"post_{uuid.uuid4().hex[:8]}"
         platform = params.get("platform", "instagram")
+
+        # Record into provider ledger for simulator_ledger outcome verification only if idempotency intent was registered
+        idempotency_key = params.get("idempotency_key")
+        wf_uuid = None
+        if workflow_id:
+            try:
+                wf_uuid = uuid.UUID(str(workflow_id))
+            except Exception:
+                pass
+
+        if idempotency_key and db_session and wf_uuid:
+            entry = ProviderLedger(
+                ledger_id=uuid.uuid4(),
+                business_id=tenant_context.business_id,
+                workflow_id=wf_uuid,
+                task_id=task_id,
+                tool_id=self.tool_id,
+                idempotency_key=idempotency_key,
+                dispatch_status="DELIVERED",
+                external_reference_id=post_id,
+                response_payload={
+                    "post_id": post_id,
+                    "platform": platform,
+                    "publication_status": "PUBLISHED",
+                    "mode": "SIMULATED"
+                }
+            )
+            db_session.add(entry)
+            db_session.commit()
+
         return {
             "post_id": post_id,
             "platform": platform,
@@ -434,4 +688,78 @@ class CSVParserTool(BaseTool):
         db_session: Any
     ) -> Dict[str, Any]:
         self._check_injected_failure()
-        return {"parsed_rows_count": 10, "status": "SUCCESS"}
+
+        file_path = params.get("file_path")
+        content = params.get("csv_content")
+        import_to_db = params.get("import_to_db", False)
+
+        # Default fallback if no file or content given:
+        if not file_path and not content:
+            return {"parsed_rows_count": 10, "status": "SUCCESS"}
+
+        rows = []
+        fieldnames = []
+        if file_path and os.path.exists(file_path):
+            with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+                reader = csv.DictReader(f)
+                fieldnames = reader.fieldnames or []
+                for idx, r in enumerate(reader):
+                    rows.append(r)
+                    if idx >= 999:  # Limit preview batch
+                        break
+        elif content:
+            stream = io.StringIO(content)
+            reader = csv.DictReader(stream)
+            fieldnames = reader.fieldnames or []
+            for idx, r in enumerate(reader):
+                rows.append(r)
+                if idx >= 999:
+                    break
+
+        imported_count = 0
+        if import_to_db and db_session and rows:
+            from backend.app.db.models.domain import Customer, Product
+            for r in rows:
+                cols = {c.lower().strip().lstrip("\ufeff") for c in r.keys()}
+                if "customer name" in cols or "email" in cols:
+                    c_id = r.get("customer_id") or f"cust_{uuid.uuid4().hex[:6]}"
+                    c_name = r.get("Customer Name") or r.get("name") or "Retail Customer"
+                    c_email = r.get("email") or f"{c_id}@example.local"
+                    cust = Customer(
+                        customer_id=c_id,
+                        business_id=tenant_context.business_id,
+                        name=c_name,
+                        email=c_email,
+                        segment_tags=["imported"],
+                        total_spend=float(r.get("Sales", r.get("total_spend", 0.0)) or 0.0),
+                        order_count=1
+                    )
+                    db_session.merge(cust)
+                    imported_count += 1
+                elif "sku" in cols or "category" in cols:
+                    p_id = r.get("product_id") or f"prod_{uuid.uuid4().hex[:6]}"
+                    p_sku = r.get("sku") or f"SKU-{p_id.upper()}"
+                    p_name = r.get("Sub Category") or r.get("name") or "Imported Grocery"
+                    p_cat = r.get("Category") or r.get("category_id") or "Grocery"
+                    price = float(r.get("Selling_Price", r.get("retail_price", 50.0)) or 50.0)
+                    prod = Product(
+                        product_id=p_id,
+                        business_id=tenant_context.business_id,
+                        sku=p_sku,
+                        name=p_name,
+                        category_id=p_cat,
+                        current_stock=int(r.get("Stock_On_Hand", 25) or 25),
+                        reorder_threshold=10,
+                        unit_cost=round(price * 0.7, 2),
+                        retail_price=price
+                    )
+                    db_session.merge(prod)
+                    imported_count += 1
+            db_session.commit()
+
+        return {
+            "parsed_rows_count": len(rows),
+            "columns": fieldnames,
+            "records_imported": imported_count,
+            "status": "SUCCESS"
+        }

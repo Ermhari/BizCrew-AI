@@ -1,6 +1,6 @@
 import uuid
 from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from sqlalchemy import select, and_
@@ -112,4 +112,53 @@ def get_business(
         activeIssuesCount=0,
         monthlyRevenueInr=284500.0,
         inventoryHealthPct=94.2
+    )
+
+
+class DataImportResponse(BaseModel):
+    status: str
+    filename: str
+    rows_parsed: int
+    records_imported: int
+    columns: List[str]
+
+
+@router.post("/{business_id}/import-data", response_model=DataImportResponse)
+async def import_business_data(
+    business_id: uuid.UUID,
+    file: Optional[UploadFile] = File(None),
+    tenant: TenantContext = Depends(get_tenant_context),
+    db: Session = Depends(get_db)
+):
+    """Imports business data from CSV upload into tenant PostgreSQL database."""
+    if business_id != tenant.business_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cross-tenant access forbidden: user does not have permission for this business."
+        )
+
+    from backend.app.tools.all_tools import CSVParserTool
+    tool = CSVParserTool()
+
+    content_str = None
+    filename = "manual_data.csv"
+    if file:
+        filename = file.filename or "upload.csv"
+        raw_bytes = await file.read()
+        content_str = raw_bytes.decode("utf-8", errors="ignore")
+
+    res = tool.execute(
+        params={"csv_content": content_str, "import_to_db": True},
+        tenant_context=tenant,
+        task_id="import_task",
+        workflow_id=str(uuid.uuid4()),
+        db_session=db
+    )
+
+    return DataImportResponse(
+        status="SUCCESS",
+        filename=filename,
+        rows_parsed=res.get("parsed_rows_count", 0),
+        records_imported=res.get("records_imported", 0),
+        columns=res.get("columns", [])
     )

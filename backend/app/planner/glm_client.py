@@ -81,9 +81,20 @@ class GLMClient:
         prompt_str = f"{SYSTEM_PLANNING_PROMPT}\n{user_prompt}"
         prompt_hash = hashlib.sha256(prompt_str.encode("utf-8")).hexdigest()
 
-        # If live API key is configured and not testing, invoke external API
-        if self.api_key and not self.api_key.startswith("sk-fe21qb31") and settings.APP_ENV == "production":
-            raw_response = self._call_live_api(user_prompt)
+        # If live API mode is explicitly configured and valid credentials exist, invoke external API
+        llm_mode = getattr(settings, "LLM_MODE", "mock").lower().strip()
+        is_live_requested = (llm_mode == "live") or (
+            llm_mode == "auto" and bool(self.api_key) and not self.api_key.startswith("sk-fe21qb31")
+        )
+
+        if is_live_requested:
+            if not self.api_key or self.api_key.startswith("sk-fe21qb31"):
+                logger.warning(
+                    "LLM_MODE is 'live' but valid GLM_API_KEY is not configured. Falling back to deterministic mock planner."
+                )
+                raw_response = self._generate_mock_plan(goal, diagnostic_feedback, allowed_capabilities)
+            else:
+                raw_response = self._call_live_api(user_prompt)
         else:
             raw_response = self._generate_mock_plan(goal, diagnostic_feedback, allowed_capabilities)
 
@@ -105,9 +116,7 @@ class GLMClient:
     ) -> Tuple[Dict[str, Any], str, str]:
         return self.generate_plan(goal, feedback, allowed_capabilities)
 
-
     def _call_live_api(self, user_prompt: str) -> str:
-
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json"
@@ -121,11 +130,81 @@ class GLMClient:
             ],
             "response_format": {"type": "json_object"}
         }
-        with httpx.Client(timeout=self.timeout) as client:
-            resp = client.post(f"{self.base_url}/chat/completions", headers=headers, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-            return data["choices"][0]["message"]["content"]
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                resp = client.post(f"{self.base_url}/chat/completions", headers=headers, json=payload)
+                resp.raise_for_status()
+                data = resp.json()
+                return data["choices"][0]["message"]["content"]
+        except httpx.TimeoutException as exc:
+            logger.error(f"GLM API timeout after {self.timeout}s: {exc}")
+            raise TimeoutError(f"GLM reasoning layer timed out after {self.timeout}s.") from exc
+        except httpx.HTTPStatusError as exc:
+            status_code = exc.response.status_code
+            if status_code in (401, 403):
+                logger.error(f"GLM API authentication failure (HTTP {status_code}).")
+                raise PermissionError(f"GLM API authentication failed (HTTP {status_code}). Please verify GLM_API_KEY.") from exc
+            elif status_code == 429:
+                logger.error("GLM API rate limit exceeded (HTTP 429).")
+                raise RuntimeError("GLM API rate limit exceeded (HTTP 429). Please retry later.") from exc
+            else:
+                logger.error(f"GLM API returned HTTP {status_code}: {exc.response.text[:200]}")
+                raise RuntimeError(f"GLM API error (HTTP {status_code}).") from exc
+        except httpx.RequestError as exc:
+            logger.error(f"GLM API connection error: {exc}")
+            raise ConnectionError(f"Unable to connect to GLM API endpoint at {self.base_url}: {exc}") from exc
+
+    def check_connection_health(self) -> Dict[str, Any]:
+        """Safe non-destructive health check for the GLM/LLM reasoning layer."""
+        llm_mode = getattr(settings, "LLM_MODE", "mock").lower().strip()
+        has_key = bool(self.api_key and not self.api_key.startswith("sk-fe21qb31"))
+
+        status_info = {
+            "mode": llm_mode,
+            "model": self.model,
+            "base_url": self.base_url,
+            "api_key_configured": bool(self.api_key),
+            "is_placeholder_key": bool(self.api_key and self.api_key.startswith("sk-fe21qb31")),
+            "status": "CONFIGURED, NOT VERIFIED"
+        }
+
+        if llm_mode == "mock":
+            status_info["status"] = "SIMULATOR / SANDBOX ONLY"
+            status_info["details"] = "Deterministic gold-standard mock planner active."
+            return status_info
+
+        if not has_key:
+            status_info["status"] = "NOT CONFIGURED"
+            status_info["details"] = "GLM_API_KEY is unset or contains documentation placeholder."
+            return status_info
+
+        try:
+            headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
+            payload = {
+                "model": self.model,
+                "temperature": 0.0,
+                "messages": [{"role": "user", "content": "ping"}],
+                "max_tokens": 5
+            }
+            with httpx.Client(timeout=min(self.timeout, 5)) as client:
+                resp = client.post(f"{self.base_url}/chat/completions", headers=headers, json=payload)
+                if resp.status_code == 200:
+                    status_info["status"] = "CONNECTED & VERIFIED"
+                    status_info["details"] = "Live GLM endpoint reachable and authenticated."
+                elif resp.status_code in (401, 403):
+                    status_info["status"] = "BLOCKED BY PERMISSIONS"
+                    status_info["details"] = f"HTTP {resp.status_code} Unauthorized / Forbidden."
+                else:
+                    status_info["status"] = "FAILED"
+                    status_info["details"] = f"HTTP {resp.status_code}: {resp.text[:120]}"
+        except httpx.TimeoutException:
+            status_info["status"] = "FAILED"
+            status_info["details"] = f"Connection timed out ({self.timeout}s)."
+        except Exception as e:
+            status_info["status"] = "FAILED"
+            status_info["details"] = str(e)[:150]
+
+        return status_info
 
     def _generate_mock_plan(
         self,
@@ -354,6 +433,72 @@ class GLMClient:
                                 "channel": "email",
                                 "promo_details": "15% off next purchase code $t1.promo_code"
                             },
+                            "depends_on": ["t1"]
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Finance: single analyze_profit
+            if caps_set == {"analyze_profit"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "analyze_profit",
+                            "inputs": {
+                                "start_date": "2026-09-01",
+                                "end_date": "2026-09-30"
+                            },
+                            "depends_on": []
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Finance: analyze_sales + compute_revenue_trend
+            if caps_set == {"analyze_sales", "compute_revenue_trend"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "analyze_sales",
+                            "inputs": {
+                                "start_date": "2026-09-01",
+                                "end_date": "2026-09-30"
+                            },
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "compute_revenue_trend",
+                            "inputs": {
+                                "interval": "monthly",
+                                "periods": 2
+                            },
+                            "depends_on": ["t1"]
+                        }
+                    ]
+                }
+                return json.dumps(plan)
+
+            # Inventory: detect_low_stock + prepare_reorder_list
+            if caps_set == {"detect_low_stock", "prepare_reorder_list"}:
+                plan = {
+                    "goal": goal,
+                    "tasks": [
+                        {
+                            "task_id": "t1",
+                            "capability": "detect_low_stock",
+                            "inputs": {"buffer_percentage": 10.0},
+                            "depends_on": []
+                        },
+                        {
+                            "task_id": "t2",
+                            "capability": "prepare_reorder_list",
+                            "inputs": {"items": "$t1.critical_items"},
                             "depends_on": ["t1"]
                         }
                     ]

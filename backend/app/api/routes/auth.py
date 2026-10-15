@@ -9,7 +9,10 @@ from backend.app.api.deps import get_db, get_tenant_context
 from backend.app.core.tenant import TenantContext
 from backend.app.db.models.core import User, Business, BusinessUser
 from backend.app.core.logging import get_logger
+from backend.app.core.security import generate_auth_token
+from backend.app.core.config import Settings
 
+settings = Settings()
 logger = get_logger("AuthRoute")
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -45,6 +48,12 @@ class LoginResponse(BaseModel):
 @router.post("/login", response_model=LoginResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)):
     email = payload.email.strip().lower()
+
+    if settings.APP_ENV == "production" and not payload.password:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Password is required for production authentication. Passwordless login is restricted to development/demo environments."
+        )
 
     # Find user or seed demo user
     user = db.query(User).filter(User.email == email).first()
@@ -115,7 +124,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
         for biz, role in rows
     ]
 
-    token = f"bizcrew_token_{user.user_id}"
+    token = generate_auth_token(user.user_id)
 
     return LoginResponse(
         token=token,

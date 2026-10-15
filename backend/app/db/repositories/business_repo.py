@@ -52,6 +52,53 @@ class BusinessRepository(BaseTenantRepository[Any]):
             "top_product_ids": top_products or ["PROD_DEMO_01"]
         }
 
+    def get_profit_aggregation(
+        self,
+        start_date: datetime,
+        end_date: datetime
+    ) -> Dict[str, Any]:
+        """Calculates tenant-isolated gross revenue, total costs, net profit, and profit margin."""
+        stmt = select(
+            func.coalesce(func.sum(Order.net_amount), 0.0)
+        ).where(
+            and_(
+                Order.business_id == self.business_id,
+                Order.order_date >= start_date,
+                Order.order_date <= end_date,
+                Order.status == "COMPLETED"
+            )
+        )
+        gross_rev = float(self.db.scalar(stmt) or 0.0)
+
+        cost_stmt = select(
+            func.coalesce(func.sum(OrderItem.quantity * Product.unit_cost), 0.0)
+        ).select_from(
+            OrderItem
+        ).join(
+            Product,
+            and_(Product.product_id == OrderItem.product_id, Product.business_id == self.business_id)
+        ).join(
+            Order,
+            and_(Order.order_id == OrderItem.order_id, Order.business_id == self.business_id)
+        ).where(
+            and_(
+                OrderItem.business_id == self.business_id,
+                Order.order_date >= start_date,
+                Order.order_date <= end_date,
+                Order.status == "COMPLETED"
+            )
+        )
+        total_costs = float(self.db.scalar(cost_stmt) or 0.0)
+        net_profit = gross_rev - total_costs
+        margin_pct = (net_profit / gross_rev * 100.0) if gross_rev > 0 else 0.0
+
+        return {
+            "gross_revenue": round(gross_rev, 2),
+            "total_costs": round(total_costs, 2),
+            "net_profit": round(net_profit, 2),
+            "profit_margin_pct": round(margin_pct, 1)
+        }
+
     def get_inactive_customers(
         self,
         inactive_days: int = 60,

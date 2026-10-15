@@ -2,10 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from backend.app.core.config import settings
 from backend.app.core.logging import get_logger
-from backend.app.registries.registry_engine import get_registry_engine
-from backend.app.api.routes import health, workflows, approvals, auth, businesses, activity
+from backend.app.registries.runtime_registry import get_runtime_registry
+from backend.app.api.routes import health, workflows, approvals, auth, businesses, activity, voice
 
 logger = get_logger("Main")
 
@@ -14,7 +13,7 @@ logger = get_logger("Main")
 async def lifespan(app: FastAPI):
     # Startup validation
     logger.info("Initializing BizCrew AI runtime...")
-    registry = get_registry_engine()
+    registry = get_runtime_registry()
     caps = registry.list_capabilities()
     agents = registry.list_agents()
     logger.info(f"Loaded {len(caps)} capabilities across {len(agents)} agents.")
@@ -97,6 +96,7 @@ app.include_router(businesses.router)
 app.include_router(workflows.router)
 app.include_router(approvals.router)
 app.include_router(activity.router)
+app.include_router(voice.router)
 
 # Also include with /api prefix for standard frontend conventions
 app.include_router(auth.router, prefix="/api")
@@ -105,3 +105,4 @@ app.include_router(workflows.router, prefix="/api")
 app.include_router(approvals.router, prefix="/api")
 app.include_router(activity.router, prefix="/api")
 app.include_router(health.router, prefix="/api")
+app.include_router(voice.router, prefix="/api")
